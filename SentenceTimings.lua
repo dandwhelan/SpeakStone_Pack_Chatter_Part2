@@ -6322,6 +6322,7 @@ local T = {
 ["npc8816_gossip1"]="41",
 ["npc88184_gossip1"]="72",
 ["npc88206_gossip1"]="42",
+["npc88228_gossip1"]="36,75",
 ["npc88254_gossip2"]="68",
 ["npc88255_gossip2"]="75",
 ["npc88501_gossip1"]="82",
