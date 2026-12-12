@@ -251,6 +251,7 @@ local C = {
 ["npc124312_gossip4"]="1210",
 ["npc124312_gossip5"]="946",
 ["npc125039_gossip1"]="1223",
+["npc125261_gossip1"]="1218",
 ["npc12656_gossip1"]="1013",
 ["npc126707_gossip1"]="1246",
 ["npc126773_gossip1"]="1238",
