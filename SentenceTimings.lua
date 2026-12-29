@@ -1,5720 +1,9010 @@
--- Sentence start times for the subtitles (tools/build_sentence_timings.py). T[clip] = comma list of the start of
--- sentence 2, 3, ... in 1/10 seconds (sentence 1 starts at 0). Parsed on demand by Subtitles.lua.
+-- When each sentence and word of a clip is spoken (tools/build_sentence_timings.py, tools/word_timings.py). A line is
+-- clip:marks words -- marks: the start of sentence 2, 3, ... in 1/10 s, with an n before them when the stage
+-- directions are read aloud; words: one character a word, unpacked by the base add-on's Subtitles.lua.
 local addonName = ...
-local T = {
-["npc10043_gossip2"]="38",
-["npc10043_gossip3"]="32",
-["npc10060_gossip1"]="17",
-["npc10118_gossip1"]="45",
-["npc10136_gossip1"]="39,78,158,188,221",
-["npc10136_gossip2"]="62,203",
-["npc10162_gossip1"]="n45,61,77,123,158,183",
-["npc10162_gossip2"]="71,127",
-["npc10162_gossip3"]="46,60,77,120,151,171",
-["npc10216_gossip1"]="13",
-["npc10266_gossip1"]="40",
-["npc10266_gossip2"]="43,88",
-["npc10276_gossip1"]="67,132",
-["npc10277_gossip1"]="9",
-["npc10278_gossip2"]="57,85",
-["npc10296_gossip1"]="66,110,124,140,169,210",
-["npc10296_gossip10"]="72,187,238",
-["npc10296_gossip2"]="30,74",
-["npc10296_gossip3"]="n13,61,125,140",
-["npc10296_gossip4"]="25,52",
-["npc10296_gossip5"]="140",
-["npc10296_gossip6"]="13,96,125",
-["npc10296_gossip7"]="45,124,183,242",
-["npc10296_gossip8"]="30,78,119",
-["npc10296_gossip9"]="81",
-["npc10299_gossip1"]="79,126,142,160,186",
-["npc10299_gossip2"]="22",
-["npc10300_gossip1"]="7,50,114,150",
-["npc10300_gossip2"]="20,41",
-["npc10300_gossip4"]="34",
-["npc10301_gossip1"]="44,76",
-["npc10304_gossip4"]="42",
-["npc10305_gossip1"]="112,135",
-["npc10305_gossip2"]="29",
-["npc10307_gossip1"]="14",
-["npc10307_gossip2"]="26",
-["npc10307_gossip3"]="30,118,189",
-["npc10307_gossip4"]="39,90,153,223,245",
-["npc10360_gossip3"]="44",
-["npc10378_gossip1"]="42",
-["npc10378_gossip2"]="25",
-["npc10378_gossip3"]="73",
-["npc10431_gossip1"]="16",
-["npc10432_gossip1"]="29",
-["npc10432_gossip2"]="15",
-["npc10432_gossip3"]="26",
-["npc10433_gossip2"]="21",
-["npc10433_gossip4"]="28",
-["npc10445_gossip1"]="30,78,96",
-["npc10445_gossip2"]="20,52,105,137,192,225,259",
-["npc10445_gossip3"]="14,87,157,201",
-["npc10445_gossip4"]="113,222",
-["npc10445_gossip6"]="131,173,247",
-["npc10445_gossip7"]="35,66",
-["npc10475_gossip1"]="16",
-["npc10475_gossip1_f"]="14",
-["npc10475_gossip4"]="19",
-["npc10475_gossip4_f"]="15",
-["npc10475_gossip5"]="38",
-["npc10475_gossip5_f"]="34",
-["npc10475_gossip6"]="28",
-["npc10475_gossip6_f"]="27",
-["npc10475_gossip7"]="22",
-["npc10475_gossip7_f"]="24",
-["npc10475_gossip7_pf"]="30",
-["npc10475_gossip7_pf_f"]="24",
-["npc10475_gossip8"]="24",
-["npc10475_gossip8_f"]="23",
-["npc10540_gossip1"]="17",
-["npc10578_gossip1"]="14,44",
-["npc10578_gossip2"]="13",
-["npc10578_gossip3"]="52,83",
-["npc10618_gossip1"]="14,118",
-["npc10637_gossip1"]="37",
-["npc10637_gossip2"]="38,111",
-["npc10637_gossip3"]="49,73",
-["npc10665_gossip1"]="82",
-["npc10666_gossip1"]="56",
-["npc10666_gossip2"]="29",
-["npc10667_gossip1"]="22,60,87,119,171,194,218",
-["npc10667_gossip2"]="22,62,93,124,179,202",
-["npc10667_gossip3"]="24,82,127,171",
-["npc10668_gossip1"]="38",
-["npc10739_gossip1"]="26,98,172",
-["npc10739_gossip2"]="88,148,205,277",
-["npc10740_gossip1"]="17",
-["npc10776_gossip1"]="9,61,94,111,125,151",
-["npc10776_gossip2"]="12",
-["npc10776_gossip3"]="12,58,75,118,186",
-["npc10776_gossip5"]="78,144,154,176",
-["npc10776_gossip6"]="33,119,159,209",
-["npc10778_gossip2"]="20",
-["npc10778_gossip6"]="69,118,141,178",
-["npc10781_gossip1"]="54,121,182,223",
-["npc10782_gossip1"]="20,80,132",
-["npc10837_gossip1"]="34,106,164",
-["npc10838_gossip1"]="85",
-["npc10838_gossip2"]="83,126",
-["npc10839_gossip1"]="15,88,170,227,321",
-["npc10839_gossip1_pf"]="17,90,159,202",
-["npc10840_gossip1"]="17,82,147,191",
-["npc10840_gossip1_pf"]="25,93,164,205",
-["npc10840_gossip2"]="16,86,156,198,266",
-["npc10840_gossip2_pf"]="15,79,142,181,249",
-["npc10856_gossip1"]="190",
-["npc10856_gossip2"]="24",
-["npc10857_gossip1"]="32,183",
-["npc10857_gossip2"]="27",
-["npc10877_gossip1"]="28",
-["npc10878_gossip1"]="37",
-["npc10880_gossip1"]="27",
-["npc10917_gossip1"]="72,84,101,180,196,258,303",
-["npc10917_gossip2"]="92",
-["npc10917_gossip3"]="14,67,96,134",
-["npc10922_gossip1"]="91",
-["npc10930_gossip2"]="30",
-["npc10936_gossip1"]="61,89",
-["npc10993_gossip1"]="18,52",
-["npc10993_gossip2"]="20",
-["npc10993_gossip3"]="27",
-["npc11016_gossip1"]="20,43,68,73,84,104,125,135,157,187",
-["npc11016_gossip3"]="53",
-["npc11016_gossip4"]="36,54,153,212,242,259",
-["npc11017_gossip2"]="22,63",
-["npc11017_gossip3"]="44",
-["npc11019_gossip1"]="34",
-["npc11025_gossip1"]="17",
-["npc11025_gossip2"]="23",
-["npc11026_gossip2"]="50,88",
-["npc11028_gossip1"]="49",
-["npc11028_gossip2"]="10,65,84",
-["npc11029_gossip1"]="42",
-["npc11029_gossip2"]="46",
-["npc11029_gossip3"]="20,49",
-["npc11031_gossip2"]="25,55,80",
-["npc11031_gossip3"]="33",
-["npc11037_gossip1"]="11,23",
-["npc11037_gossip2"]="30,66",
-["npc11039_gossip1"]="20",
-["npc11041_gossip1"]="19,34",
-["npc11041_gossip2"]="37",
-["npc11041_gossip3"]="18",
-["npc11042_gossip1"]="47",
-["npc11042_gossip2"]="36,72",
-["npc11042_gossip3"]="42,70",
-["npc11044_gossip1"]="34",
-["npc11044_gossip2"]="15,54",
-["npc11046_gossip1"]="38,67",
-["npc11046_gossip2"]="27,76,94,110",
-["npc11047_gossip1"]="28,102",
-["npc11047_gossip2"]="67,111",
-["npc11048_gossip1"]="30",
-["npc11048_gossip2"]="29,48,78",
-["npc11049_gossip1"]="23",
-["npc11049_gossip2"]="34",
-["npc11049_gossip3"]="27",
-["npc11050_gossip2"]="45,75",
-["npc11051_gossip2"]="24,51",
-["npc11052_gossip1"]="24",
-["npc11053_gossip2"]="51,87,136",
-["npc11053_gossip3"]="70",
-["npc11053_gossip4"]="69",
-["npc11053_gossip5"]="52",
-["npc11053_gossip6"]="63",
-["npc11055_gossip4"]="97",
-["npc11055_gossip5"]="84",
-["npc11055_gossip6"]="84",
-["npc11056_gossip2"]="40,83,157,201,229",
-["npc11056_gossip3"]="98,164",
-["npc11056_gossip4"]="115,184",
-["npc11056_gossip5"]="103,175",
-["npc11057_gossip1"]="54",
-["npc11057_gossip2"]="45,101,165,202,231",
-["npc11057_gossip3"]="122,188",
-["npc11057_gossip4"]="120,192",
-["npc11063_gossip2"]="81",
-["npc11063_gossip3"]="33",
-["npc11063_gossip4"]="45,69,96,133",
-["npc11064_gossip1"]="9",
-["npc11064_gossip1_f"]="8",
-["npc11064_gossip2"]="12",
-["npc11064_gossip2_f"]="14",
-["npc11064_gossip4"]="12",
-["npc11064_gossip4_f"]="12",
-["npc11064_gossip5"]="12",
-["npc11064_gossip5_f"]="12",
-["npc11065_gossip1"]="70",
-["npc11065_gossip2"]="26,54,96",
-["npc11066_gossip1"]="13",
-["npc11066_gossip2"]="25,54",
-["npc11067_gossip1"]="49",
-["npc11067_gossip2"]="69",
-["npc11068_gossip1"]="15",
-["npc11068_gossip2"]="37,61,90",
-["npc11070_gossip1"]="32",
-["npc11070_gossip2"]="25,54,73",
-["npc11071_gossip2"]="35,72,92",
-["npc11072_gossip2"]="30,88",
-["npc11072_gossip3"]="21",
-["npc11073_gossip1"]="55",
-["npc11074_gossip2"]="33,56",
-["npc11074_gossip3"]="28",
-["npc11079_gossip1"]="27",
-["npc11081_gossip1"]="61,108",
-["npc11081_gossip2"]="50",
-["npc11081_gossip3"]="36",
-["npc11083_gossip1"]="59",
-["npc11084_gossip1"]="45",
-["npc11084_gossip2"]="65,96",
-["npc11084_gossip3"]="40,72",
-["npc11096_gossip1"]="24,64",
-["npc11096_gossip2"]="51",
-["npc11097_gossip1"]="41,84",
-["npc11097_gossip2"]="22,40",
-["npc11098_gossip1"]="44,92",
-["npc11098_gossip2"]="33,70",
-["npc11103_gossip1"]="41",
-["npc11103_gossip2"]="42",
-["npc11103_gossip26"]="73,152,208",
-["npc11103_gossip27"]="109,207",
-["npc11103_gossip28"]="76,165,247",
-["npc11103_gossip29"]="121,203,228",
-["npc11103_gossip30"]="98,162,241",
-["npc11103_gossip31"]="71,184",
-["npc11103_gossip32"]="63,144,194,235",
-["npc11103_gossip33"]="89,169",
-["npc11103_gossip34"]="39,129,196",
-["npc11103_gossip35"]="76,160,204",
-["npc11103_gossip36"]="42,125,208,268",
-["npc11103_gossip37"]="64,134,217",
-["npc11103_gossip38"]="77,172,205",
-["npc11103_gossip39"]="92,190",
-["npc11103_gossip4"]="45,94,144",
-["npc11103_gossip40"]="86,139,195,265",
-["npc11103_gossip41"]="183",
-["npc11103_gossip42"]="117,194",
-["npc11103_gossip43"]="141,169,286",
-["npc11103_gossip5"]="67,104",
-["npc11103_gossip6"]="56,123,151",
-["npc11103_gossip7"]="60,132,159",
-["npc11106_gossip2"]="46",
-["npc11106_gossip26"]="73,169,222",
-["npc11106_gossip27"]="112,212",
-["npc11106_gossip28"]="86,178,257",
-["npc11106_gossip29"]="133,232,266",
-["npc11106_gossip30"]="110,175,262",
-["npc11106_gossip31"]="75,188",
-["npc11106_gossip32"]="59,149,177,217",
-["npc11106_gossip33"]="97,183",
-["npc11106_gossip34"]="40,134,194",
-["npc11106_gossip35"]="75,168,214",
-["npc11106_gossip36"]="46,138,209,274",
-["npc11106_gossip37"]="72,142,222",
-["npc11106_gossip38"]="78,181,209",
-["npc11106_gossip39"]="83,184",
-["npc11106_gossip4"]="45,96,148",
-["npc11106_gossip40"]="95,155,209,279",
-["npc11106_gossip41"]="200",
-["npc11106_gossip42"]="121,211",
-["npc11106_gossip43"]="141,170,275",
-["npc11106_gossip5"]="57,91",
-["npc11106_gossip6"]="52,119,156",
-["npc11106_gossip7"]="53,122,159",
-["npc11116_gossip2"]="43",
-["npc11116_gossip26"]="83,155,212",
-["npc11116_gossip27"]="122,237",
-["npc11116_gossip28"]="93,193,298",
-["npc11116_gossip29"]="150,259,293",
-["npc11116_gossip30"]="108,179,270",
-["npc11116_gossip31"]="77,214",
-["npc11116_gossip32"]="79,191,251,301",
-["npc11116_gossip33"]="108,205",
-["npc11116_gossip34"]="52,160,240",
-["npc11116_gossip35"]="85,164,226",
-["npc11116_gossip36"]="48,135,233,310",
-["npc11116_gossip37"]="78,161,259",
-["npc11116_gossip38"]="100,237,274",
-["npc11116_gossip39"]="94,204",
-["npc11116_gossip4"]="50,110,166",
-["npc11116_gossip40"]="112,183,242,323",
-["npc11116_gossip41"]="224",
-["npc11116_gossip42"]="119,198",
-["npc11116_gossip43"]="150,191,323",
-["npc11116_gossip5"]="67,108",
-["npc11116_gossip6"]="60,137,171",
-["npc11116_gossip7"]="59,142,184",
-["npc11118_gossip1"]="19,47",
-["npc11118_gossip22"]="40,82,122",
-["npc11118_gossip23"]="56,89",
-["npc11118_gossip24"]="50,111,143",
-["npc11118_gossip25"]="51,111,138",
-["npc11118_gossip26"]="66,143,192",
-["npc11118_gossip27"]="104,204",
-["npc11118_gossip28"]="74,161,239",
-["npc11118_gossip29"]="121,204,232",
-["npc11118_gossip3"]="38",
-["npc11118_gossip30"]="90,144,217",
-["npc11118_gossip31"]="64,161",
-["npc11118_gossip32"]="58,135,177,211",
-["npc11118_gossip33"]="91,175",
-["npc11118_gossip34"]="40,130,195",
-["npc11118_gossip35"]="81,175,220",
-["npc11118_gossip36"]="38,118,189,245",
-["npc11118_gossip37"]="60,123,206",
-["npc11118_gossip38"]="73,180,214",
-["npc11118_gossip39"]="89,196",
-["npc11118_gossip40"]="84,139,191,252",
-["npc11118_gossip41"]="168",
-["npc11118_gossip42"]="102,172",
-["npc11118_gossip43"]="129,158,277",
-["npc11145_gossip1"]="21",
-["npc11176_gossip1"]="57,146,213,231,275",
-["npc11191_gossip1"]="26",
-["npc11216_gossip1"]="15,50",
-["npc11216_gossip2"]="n16,62,98,133",
-["npc11216_gossip3"]="28,67,118,170,183,221,262",
-["npc11216_gossip4"]="n113,126,204,250,298",
-["npc11216_gossip5"]="10,59,110,154,169,220",
-["npc11216_gossip6"]="54,88,155,182,213,268",
-["npc11216_gossip7"]="12,75,133,151,182",
-["npc11216_gossip8"]="32,69,112,128",
-["npc11216_gossip9"]="52,74,108,130,144,185,230,267",
-["npc11277_gossip2"]="81",
-["npc11277_gossip2_f"]="88",
-["npc11277_gossip4"]="18",
-["npc11277_gossip4_f"]="21",
-["npc11277_gossip5"]="36",
-["npc11277_gossip5_f"]="41",
-["npc11279_gossip3"]="36",
-["npc11279_gossip3_f"]="39",
-["npc11279_gossip5"]="24",
-["npc11279_gossip5_f"]="27",
-["npc11281_gossip3"]="29",
-["npc11281_gossip3_f"]="44",
-["npc11281_gossip5"]="24",
-["npc11281_gossip5_f"]="26",
-["npc11285_gossip1"]="104,126,167,300,329",
-["npc11286_gossip2"]="30,110,130,162",
-["npc11286_gossip3"]="9,37,85,174",
-["npc11286_gossip4"]="15,36,77,134,154",
-["npc11286_gossip5"]="40,65,126,145",
-["npc11286_gossip6"]="18,48",
-["npc11286_gossip7"]="35,64,99,125,182,225",
-["npc11286_gossip8"]="18,72,103",
-["npc11316_gossip4"]="27",
-["npc11317_gossip1"]="12,37,66,118,147",
-["npc11390_gossip1"]="108",
-["npc11390_gossip2"]="9,26",
-["npc11397_gossip2"]="29",
-["npc11401_gossip2"]="29",
-["npc11406_gossip2"]="29",
-["npc11441_gossip2"]="49",
-["npc11441_gossip3"]="43",
-["npc11441_gossip4"]="38,77",
-["npc11441_gossip5"]="42,84",
-["npc11441_gossip6"]="20",
-["npc11441_gossip7"]="24",
-["npc11444_gossip2"]="48",
-["npc11444_gossip3"]="46",
-["npc11444_gossip4"]="42,89",
-["npc11444_gossip5"]="42,85",
-["npc11444_gossip6"]="19",
-["npc11444_gossip7"]="25",
-["npc11486_gossip1"]="30,138",
-["npc11491_gossip1"]="23,144,182",
-["npc11536_gossip1"]="77,158,241",
-["npc11536_gossip2"]="20",
-["npc11536_gossip3"]="18,99,174",
-["npc11536_gossip4"]="17,88,159",
-["npc11536_gossip5"]="19,93,161,213",
-["npc11548_gossip1"]="131,262",
-["npc11548_gossip2"]="67",
-["npc11548_gossip3"]="124,154",
-["npc11548_gossip4"]="79,150",
-["npc11548_gossip5"]="74",
-["npc11548_gossip6"]="78,114,156,232",
-["npc11554_gossip1"]="40",
-["npc11555_gossip1"]="10,34",
-["npc11608_gossip1"]="80,148,216",
-["npc11609_gossip1"]="86,184,251",
-["npc11610_gossip1"]="103,146",
-["npc11615_gossip1"]="48",
-["npc11616_gossip1"]="51,82,179",
-["npc11625_gossip1"]="20,57",
-["npc11626_gossip1"]="68,118",
-["npc11627_gossip1"]="56",
-["npc11627_gossip3"]="58",
-["npc11704_gossip1"]="57,92,108",
-["npc11798_gossip4"]="92,146,226",
-["npc11799_gossip2"]="60",
-["npc11799_gossip2_pf"]="61",
-["npc11800_gossip4"]="64,131,200",
-["npc11801_gossip1"]="59",
-["npc11801_gossip2"]="53,118,147",
-["npc11801_gossip3"]="79,182",
-["npc11801_gossip4"]="86,174,294",
-["npc11801_gossip5"]="37,117,163,212",
-["npc11802_gossip1"]="50,140",
-["npc11806_gossip1"]="38",
-["npc11806_gossip3"]="18,35",
-["npc11811_gossip1"]="28,51",
-["npc11811_gossip3"]="6,24,43,52,67,78,104,113,123,155,193,207",
-["npc11811_gossip4"]="28,48,72,112",
-["npc11811_gossip5"]="9,14,35,44,53,61,72,98,146",
-["npc11811_gossip6"]="32,41,48,58,72,121",
-["npc11832_gossip1"]="34",
-["npc11833_gossip1"]="136",
-["npc11865_gossip1"]="43",
-["npc11870_gossip1"]="52",
-["npc11878_gossip1"]="n",
-["npc11939_gossip1"]="67,139",
-["npc12018_gossip1"]="52,105",
-["npc12031_gossip1"]="54",
-["npc12032_gossip1"]="68",
-["npc12042_gossip1"]="82",
-["npc12042_gossip4"]="19,60,110,160",
-["npc12096_gossip1"]="44",
-["npc12136_gossip1"]="12,34,52,87",
-["npc12136_gossip1_pf"]="27,66,100,165",
-["npc12137_gossip1"]="46,62,137,179,219,268",
-["npc12137_gossip2"]="38,77",
-["npc12137_gossip3"]="103",
-["npc12196_gossip1"]="71",
-["npc12196_gossip2"]="38",
-["npc12196_gossip26"]="81,175,212",
-["npc12196_gossip27"]="125,234",
-["npc12196_gossip28"]="90,186,279",
-["npc12196_gossip29"]="128,221,251",
-["npc12196_gossip30"]="105,174,261",
-["npc12196_gossip31"]="77,211",
-["npc12196_gossip32"]="67,168,218,261",
-["npc12196_gossip33"]="95,185",
-["npc12196_gossip34"]="45,155,225",
-["npc12196_gossip35"]="84,180,229",
-["npc12196_gossip36"]="44,137,229,300",
-["npc12196_gossip37"]="67,140,234",
-["npc12196_gossip38"]="90,218,252",
-["npc12196_gossip39"]="95,212",
-["npc12196_gossip4"]="51,108,167",
-["npc12196_gossip40"]="100,161,218,282",
-["npc12196_gossip41"]="190",
-["npc12196_gossip42"]="121,212",
-["npc12196_gossip43"]="143,184,294",
-["npc12196_gossip5"]="58,95",
-["npc12196_gossip6"]="61,141,172",
-["npc12196_gossip7"]="55,134,170",
-["npc12197_gossip1"]="49",
-["npc12340_gossip1"]="43,110",
-["npc12384_gossip1"]="40,63,76,99,115",
-["npc12384_gossip2"]="19,39,55",
-["npc12656_gossip1"]="53,104,158",
-["npc12658_gossip1"]="31,82",
-["npc12696_gossip1"]="28,67",
-["npc12696_gossip2"]="98,169",
-["npc12696_gossip3"]="82,153",
-["npc12696_gossip5"]="21,42,80",
-["npc12716_gossip1"]="51,61,111",
-["npc12724_gossip1"]="24",
-["npc12737_gossip1"]="85",
-["npc12757_gossip1"]="51,91",
-["npc12776_gossip1"]="28",
-["npc12776_gossip3"]="31,61",
-["npc12807_gossip1"]="36",
-["npc12863_gossip1"]="17",
-["npc12866_gossip1"]="16,50,92,183,206",
-["npc12919_gossip1"]="40,98,127",
-["npc12919_gossip2"]="44",
-["npc12920_gossip1"]="25",
-["npc12920_gossip2"]="34,101",
-["npc12920_gossip4"]="57",
-["npc12939_gossip1"]="32,100",
-["npc12939_gossip2"]="19",
-["npc12944_gossip1"]="39",
-["npc12944_gossip2"]="117,206",
-["npc12944_gossip3"]="18,32,46,57,66,110,157,175",
-["npc12944_gossip4"]="75,160",
-["npc12961_gossip1"]="75",
-["npc12996_gossip1"]="12,32,66",
-["npc12996_gossip10"]="56",
-["npc12996_gossip10_f"]="65",
-["npc12996_gossip11"]="57,96,128",
-["npc12996_gossip11_f"]="63,105,141",
-["npc12996_gossip12"]="37,70",
-["npc12996_gossip12_f"]="34,69",
-["npc12996_gossip13"]="69",
-["npc12996_gossip13_f"]="75",
-["npc12996_gossip14"]="28,69",
-["npc12996_gossip14_f"]="34,80",
-["npc12996_gossip15"]="39,114",
-["npc12996_gossip15_f"]="43,106",
-["npc12996_gossip16"]="59,113,140",
-["npc12996_gossip16_f"]="64,122,145",
-["npc12996_gossip17"]="20,88,129,138,181",
-["npc12996_gossip17_f"]="21,90,128,137,182",
-["npc12996_gossip18"]="78,142",
-["npc12996_gossip18_f"]="71,129",
-["npc12996_gossip19"]="34,54,102",
-["npc12996_gossip19_f"]="39,63,121",
-["npc12996_gossip1_f"]="11,34,67",
-["npc12996_gossip2"]="37,139,148",
-["npc12996_gossip20"]="34,58,102",
-["npc12996_gossip20_f"]="38,63,114",
-["npc12996_gossip21"]="9,37,72,122",
-["npc12996_gossip21_f"]="12,44,88,149",
-["npc12996_gossip22"]="11,38,88,103,129",
-["npc12996_gossip22_f"]="8,40,92,110,147",
-["npc12996_gossip23"]="50,78,156",
-["npc12996_gossip23_f"]="47,75,170",
-["npc12996_gossip24"]="14,35,92",
-["npc12996_gossip24_f"]="14,43,107",
-["npc12996_gossip25"]="40,62,122",
-["npc12996_gossip25_f"]="45,66,130",
-["npc12996_gossip26"]="40,47,70,119",
-["npc12996_gossip26_f"]="32,38,57,102",
-["npc12996_gossip27"]="26",
-["npc12996_gossip27_f"]="33",
-["npc12996_gossip28"]="12,41,78",
-["npc12996_gossip28_f"]="12,44,86",
-["npc12996_gossip29"]="14,54,63,124",
-["npc12996_gossip29_f"]="14,44,51,104",
-["npc12996_gossip2_f"]="57,141,148",
-["npc12996_gossip3"]="43,101",
-["npc12996_gossip30"]="68,131",
-["npc12996_gossip30_f"]="68,124",
-["npc12996_gossip32"]="21,64",
-["npc12996_gossip32_f"]="22,65",
-["npc12996_gossip33"]="41,79",
-["npc12996_gossip33_f"]="51,100",
-["npc12996_gossip34"]="55",
-["npc12996_gossip34_f"]="58",
-["npc12996_gossip35"]="37,71",
-["npc12996_gossip35_f"]="42,83",
-["npc12996_gossip36"]="86",
-["npc12996_gossip36_f"]="101",
-["npc12996_gossip37"]="12,64,96",
-["npc12996_gossip37_f"]="14,72,107",
-["npc12996_gossip38"]="52",
-["npc12996_gossip38_f"]="50",
-["npc12996_gossip39"]="50",
-["npc12996_gossip39_f"]="56",
-["npc12996_gossip3_f"]="45,104",
-["npc12996_gossip4"]="82",
-["npc12996_gossip40"]="76",
-["npc12996_gossip40_f"]="68",
-["npc12996_gossip44"]="59,120",
-["npc12996_gossip44_f"]="60,122",
-["npc12996_gossip45"]="56",
-["npc12996_gossip45_f"]="70",
-["npc12996_gossip46"]="24",
-["npc12996_gossip46_f"]="24",
-["npc12996_gossip47"]="72",
-["npc12996_gossip47_f"]="70",
-["npc12996_gossip48"]="84",
-["npc12996_gossip48_f"]="87",
-["npc12996_gossip49"]="38",
-["npc12996_gossip49_f"]="36",
-["npc12996_gossip4_f"]="84",
-["npc12996_gossip5"]="50,127",
-["npc12996_gossip50"]="22,47,77,123",
-["npc12996_gossip50_f"]="27,52,84,134",
-["npc12996_gossip51"]="38",
-["npc12996_gossip51_f"]="44",
-["npc12996_gossip52"]="77",
-["npc12996_gossip52_f"]="78",
-["npc12996_gossip53"]="6,39,76",
-["npc12996_gossip53_f"]="12,48,82",
-["npc12996_gossip54"]="26,56",
-["npc12996_gossip54_f"]="26,60",
-["npc12996_gossip55"]="28,68",
-["npc12996_gossip55_f"]="30,74",
-["npc12996_gossip56"]="22,76",
-["npc12996_gossip56_f"]="16,60",
-["npc12996_gossip57"]="69",
-["npc12996_gossip57_f"]="75",
-["npc12996_gossip58"]="27,76",
-["npc12996_gossip58_f"]="28,71",
-["npc12996_gossip59"]="28,71",
-["npc12996_gossip59_f"]="31,82",
-["npc12996_gossip5_f"]="54,131",
-["npc12996_gossip6"]="8,43,99,128,156",
-["npc12996_gossip60"]="71",
-["npc12996_gossip60_f"]="91",
-["npc12996_gossip61"]="27,61",
-["npc12996_gossip61_f"]="27,69",
-["npc12996_gossip62"]="46",
-["npc12996_gossip62_f"]="56",
-["npc12996_gossip63"]="23,42,117",
-["npc12996_gossip63_f"]="26,45,126",
-["npc12996_gossip64"]="40,75",
-["npc12996_gossip64_f"]="37,70",
-["npc12996_gossip6_f"]="11,48,121,154,184",
-["npc12996_gossip7"]="61",
-["npc12996_gossip7_f"]="55",
-["npc12996_gossip8"]="41,112",
-["npc12996_gossip8_f"]="38,105",
-["npc12996_gossip9"]="n103",
-["npc12996_gossip9_f"]="n88",
-["npc13000_gossip3_f"]="43",
-["npc13000_gossip4"]="11",
-["npc13000_gossip4_f"]="10",
-["npc13000_gossip6"]="8",
-["npc13000_gossip6_f"]="13",
-["npc13020_gossip1"]="27",
-["npc13084_gossip1"]="20",
-["npc13278_gossip1"]="38",
-["npc13278_gossip2"]="31",
-["npc13278_gossip3"]="38,158,222",
-["npc13283_gossip1"]="29",
-["npc13283_gossip2"]="29",
-["npc13322_gossip2"]="26",
-["npc13417_gossip1"]="28",
-["npc13418_gossip1"]="40",
-["npc13418_gossip2"]="53",
-["npc13418_gossip3"]="46",
-["npc13418_gossip5"]="28",
-["npc13418_gossip6"]="28",
-["npc13420_gossip1"]="38",
-["npc13420_gossip2"]="55",
-["npc13420_gossip3"]="43",
-["npc13420_gossip5"]="28",
-["npc13420_gossip6"]="27",
-["npc13429_gossip1"]="45",
-["npc13429_gossip2"]="64",
-["npc13429_gossip3"]="43",
-["npc13429_gossip5"]="29",
-["npc13429_gossip6"]="36",
-["npc13430_gossip1"]="45",
-["npc13430_gossip2"]="56",
-["npc13430_gossip3"]="43",
-["npc13430_gossip5"]="30",
-["npc13430_gossip6"]="27",
-["npc13431_gossip1"]="41",
-["npc13431_gossip2"]="56",
-["npc13431_gossip3"]="42",
-["npc13431_gossip5"]="26",
-["npc13431_gossip6"]="27",
-["npc13432_gossip1"]="40",
-["npc13432_gossip2"]="54",
-["npc13432_gossip3"]="42",
-["npc13432_gossip5"]="28",
-["npc13432_gossip6"]="31",
-["npc13433_gossip1"]="44",
-["npc13433_gossip2"]="66",
-["npc13433_gossip3"]="58",
-["npc13433_gossip5"]="35",
-["npc13433_gossip6"]="28",
-["npc13434_gossip1"]="36",
-["npc13434_gossip2"]="52",
-["npc13434_gossip3"]="43",
-["npc13434_gossip5"]="29",
-["npc13434_gossip6"]="24",
-["npc13435_gossip1"]="47",
-["npc13435_gossip2"]="55",
-["npc13435_gossip3"]="41",
-["npc13435_gossip5"]="27",
-["npc13435_gossip6"]="23",
-["npc13436_gossip1"]="44",
-["npc13436_gossip2"]="63",
-["npc13436_gossip3"]="46",
-["npc13436_gossip5"]="33",
-["npc13436_gossip6"]="36",
-["npc13437_gossip1"]="37,85",
-["npc13439_gossip1"]="13,61,111,169,223,265",
-["npc13443_gossip3"]="44",
-["npc13444_gossip1"]="64",
-["npc13444_gossip3"]="49",
-["npc13444_gossip4"]="42,96",
-["npc13445_gossip1"]="60",
-["npc13445_gossip3"]="48",
-["npc13445_gossip4"]="41,91",
-["npc13447_gossip1"]="42",
-["npc13616_gossip1"]="18",
-["npc13616_gossip4"]="18",
-["npc13616_gossip5"]="17",
-["npc13697_gossip1"]="107,130",
-["npc13698_gossip1"]="81",
-["npc13699_gossip1"]="64",
-["npc13717_gossip1"]="62,88",
-["npc13776_gossip1"]="16",
-["npc13777_gossip1"]="44",
-["npc13840_gossip1"]="36",
-["npc13841_gossip1"]="14,150",
-["npc1423_gossip1"]="29",
-["npc1423_gossip10"]="12,83",
-["npc1423_gossip10_f"]="13,92",
-["npc1423_gossip11"]="29",
-["npc1423_gossip11_f"]="28",
-["npc1423_gossip12"]="53",
-["npc1423_gossip12_f"]="61",
-["npc1423_gossip13"]="23",
-["npc1423_gossip13_f"]="26",
-["npc1423_gossip14"]="28",
-["npc1423_gossip14_f"]="31",
-["npc1423_gossip15"]="39",
-["npc1423_gossip15_f"]="52",
-["npc1423_gossip16"]="37",
-["npc1423_gossip16_f"]="43",
-["npc1423_gossip17"]="23,70",
-["npc1423_gossip17_f"]="29,87",
-["npc1423_gossip18"]="28,63",
-["npc1423_gossip18_f"]="37,81",
-["npc1423_gossip19"]="42",
-["npc1423_gossip19_f"]="53",
-["npc1423_gossip1_f"]="30",
-["npc1423_gossip2"]="41",
-["npc1423_gossip20"]="39",
-["npc1423_gossip20_f"]="38",
-["npc1423_gossip21"]="28",
-["npc1423_gossip21_f"]="30",
-["npc1423_gossip22"]="37",
-["npc1423_gossip22_f"]="37",
-["npc1423_gossip23"]="16,22",
-["npc1423_gossip23_f"]="23,31",
-["npc1423_gossip25"]="11,45",
-["npc1423_gossip25_f"]="9,59",
-["npc1423_gossip26"]="43",
-["npc1423_gossip26_f"]="46",
-["npc1423_gossip27"]="44",
-["npc1423_gossip27_f"]="44",
-["npc1423_gossip28"]="30",
-["npc1423_gossip28_f"]="34",
-["npc1423_gossip29"]="38,67",
-["npc1423_gossip29_f"]="42,73",
-["npc1423_gossip2_f"]="39",
-["npc1423_gossip3"]="38",
-["npc1423_gossip30"]="25",
-["npc1423_gossip30_f"]="33",
-["npc1423_gossip31"]="38",
-["npc1423_gossip31_f"]="41",
-["npc1423_gossip32"]="10,33",
-["npc1423_gossip32_f"]="14,40",
-["npc1423_gossip33"]="44",
-["npc1423_gossip33_f"]="58",
-["npc1423_gossip34"]="27",
-["npc1423_gossip34_f"]="29",
-["npc1423_gossip35"]="46",
-["npc1423_gossip35_f"]="50",
-["npc1423_gossip36"]="39",
-["npc1423_gossip36_f"]="42",
-["npc1423_gossip37"]="11,53",
-["npc1423_gossip37_f"]="14,66",
-["npc1423_gossip38"]="21,65",
-["npc1423_gossip38_f"]="26,76",
-["npc1423_gossip39"]="33",
-["npc1423_gossip39_f"]="37",
-["npc1423_gossip3_f"]="37",
-["npc1423_gossip4"]="48",
-["npc1423_gossip40"]="48",
-["npc1423_gossip40_f"]="60",
-["npc1423_gossip41"]="28",
-["npc1423_gossip41_f"]="31",
-["npc1423_gossip42"]="48",
-["npc1423_gossip42_f"]="49",
-["npc1423_gossip43"]="37,73",
-["npc1423_gossip43_f"]="44,82",
-["npc1423_gossip44"]="29",
-["npc1423_gossip44_f"]="28",
-["npc1423_gossip45"]="56",
-["npc1423_gossip45_f"]="63",
-["npc1423_gossip46"]="33",
-["npc1423_gossip46_f"]="35",
-["npc1423_gossip47"]="56",
-["npc1423_gossip47_f"]="55",
-["npc1423_gossip48"]="33,83",
-["npc1423_gossip48_f"]="34,84",
-["npc1423_gossip49"]="43",
-["npc1423_gossip49_f"]="49",
-["npc1423_gossip4_f"]="54",
-["npc1423_gossip5"]="28",
-["npc1423_gossip50"]="54",
-["npc1423_gossip50_f"]="66",
-["npc1423_gossip5_f"]="30",
-["npc1423_gossip7"]="47",
-["npc1423_gossip7_f"]="53",
-["npc1423_gossip8"]="37",
-["npc1423_gossip8_f"]="40",
-["npc1423_gossip9"]="31,56",
-["npc1423_gossip9_f"]="36,66",
-["npc14241_gossip1"]="24,138,175",
-["npc14305_gossip1"]="28",
-["npc14305_gossip3"]="27",
-["npc1430_gossip3"]="35",
-["npc1430_gossip4"]="52",
-["npc14321_gossip2"]="29,41",
-["npc14322_gossip1"]="24,70,126",
-["npc14323_gossip1"]="21,44,76,109",
-["npc14323_gossip2"]="32,112",
-["npc14324_gossip1"]="8,34,60",
-["npc14325_gossip1"]="41",
-["npc14325_gossip2"]="24",
-["npc14326_gossip1"]="36",
-["npc1432_gossip1"]="20,50",
-["npc14338_gossip1"]="26,64,94",
-["npc14347_gossip10"]="n82,121,167",
-["npc14347_gossip11"]="65",
-["npc14347_gossip12"]="43,116,151",
-["npc14347_gossip2"]="n24,54,91",
-["npc14347_gossip4"]="n19",
-["npc14347_gossip5"]="24",
-["npc14347_gossip6"]="91,121",
-["npc14347_gossip7"]="38,89,148",
-["npc14347_gossip8"]="144,176",
-["npc14347_gossip9"]="35,69,121",
-["npc14353_gossip1"]="22,34,107",
-["npc14358_gossip2"]="20",
-["npc14358_gossip3"]="45,109",
-["npc14358_gossip4"]="53,105",
-["npc14358_gossip5"]="103,190,274",
-["npc14368_gossip1"]="93",
-["npc14368_gossip2"]="32,74,114,151,171",
-["npc14369_gossip1"]="36,88,116",
-["npc14369_gossip1_f"]="43,102,124",
-["npc14369_gossip3"]="30,56,85",
-["npc14369_gossip3_f"]="35,64,94",
-["npc14369_gossip4"]="24,53",
-["npc14369_gossip4_f"]="33,76",
-["npc14369_gossip5"]="22",
-["npc14369_gossip5_f"]="27",
-["npc14369_gossip7"]="25",
-["npc14369_gossip7_f"]="33",
-["npc14369_gossip8"]="23",
-["npc14369_gossip8_f"]="30",
-["npc14374_gossip1"]="17,33",
-["npc14381_gossip1"]="57",
-["npc14382_gossip1"]="36",
-["npc14383_gossip1"]="26,56",
-["npc14387_gossip1"]="39,95",
-["npc14392_gossip1"]="71",
-["npc14392_gossip3"]="31",
-["npc14392_gossip4"]="23,55",
-["npc14395_gossip1"]="56,131,154,170,183,191,212,304",
-["npc14436_gossip1"]="31",
-["npc14437_gossip1"]="29",
-["npc14444_gossip1"]="21",
-["npc14444_gossip2"]="45",
-["npc14450_gossip1"]="41,109,234",
-["npc14451_gossip1"]="47,142,300",
-["npc14469_gossip1"]="28",
-["npc14469_gossip2"]="55,65,80,110",
-["npc14469_gossip3"]="52,72,132,229",
-["npc14469_gossip4"]="30,91,112,178,239",
-["npc14494_gossip2"]="33",
-["npc14494_gossip3"]="11,28,51,92,140",
-["npc14494_gossip4"]="30,90",
-["npc14494_gossip5"]="43,92",
-["npc14508_gossip1"]="10,64",
-["npc14522_gossip1"]="37",
-["npc14523_gossip1"]="14",
-["npc14523_gossip2"]="6,27,46,86",
-["npc14527_gossip1"]="24,65",
-["npc1458_gossip1"]="23",
-["npc1460_gossip1"]="67,111,148",
-["npc1460_gossip2"]="79,143",
-["npc14624_gossip1"]="52,82",
-["npc14624_gossip3"]="34,64,162",
-["npc14625_gossip1"]="23,75",
-["npc14626_gossip2"]="26,71",
-["npc14627_gossip1"]="66,73",
-["npc14634_gossip1"]="32,119,177",
-["npc14637_gossip2"]="69",
-["npc14637_gossip3"]="13,29",
-["npc1464_gossip1"]="27",
-["npc1464_gossip2"]="37",
-["npc1464_gossip26"]="78,172,242",
-["npc1464_gossip27"]="106,179",
-["npc1464_gossip28"]="78,171,262",
-["npc1464_gossip29"]="132,236,269",
-["npc1464_gossip30"]="101,168,247",
-["npc1464_gossip31"]="67,176",
-["npc1464_gossip32"]="66,155,200,241",
-["npc1464_gossip33"]="83,168",
-["npc1464_gossip34"]="39,129,195",
-["npc1464_gossip35"]="76,165,212",
-["npc1464_gossip36"]="41,127,209,270",
-["npc1464_gossip37"]="62,132,217",
-["npc1464_gossip38"]="82,185,216",
-["npc1464_gossip39"]="89,196",
-["npc1464_gossip4"]="43,91,140",
-["npc1464_gossip40"]="92,150,212,281",
-["npc1464_gossip41"]="188",
-["npc1464_gossip42"]="112,188",
-["npc1464_gossip43"]="150,183,322",
-["npc1464_gossip5"]="67,103",
-["npc1464_gossip6"]="52,114,139",
-["npc1464_gossip7"]="50,112,139",
-["npc1466_gossip1"]="26,59,97",
-["npc1470_gossip1"]="37",
-["npc1470_gossip2"]="40,53,68",
-["npc14720_gossip1"]="33,64,97,123",
-["npc14721_gossip2"]="20",
-["npc14721_gossip2_m"]="18",
-["npc14722_gossip1"]="84,151",
-["npc14723_gossip1"]="14,83,204",
-["npc14724_gossip1"]="71,144,195,223",
-["npc14725_gossip1"]="85,141,184",
-["npc14726_gossip1"]="71,129,217",
-["npc14727_gossip1"]="24,107,207",
-["npc14728_gossip1"]="12,89,121,169",
-["npc14728_gossip1_pf"]="14,93,129,176",
-["npc14729_gossip1"]="70,161,251",
-["npc14731_gossip1"]="24,52",
-["npc14733_gossip1"]="52",
-["npc14736_gossip1"]="30",
-["npc14740_gossip1"]="25,34,86",
-["npc14741_gossip1"]="34,55,137,240,275",
-["npc14742_gossip1"]="68",
-["npc14742_gossip2"]="38",
-["npc14743_gossip1"]="99",
-["npc14757_gossip1"]="26",
-["npc14781_gossip1"]="85",
-["npc14822_gossip1"]="70,140,190,282",
-["npc14822_gossip2"]="42,95,155,217",
-["npc14823_gossip1"]="65,115",
-["npc14823_gossip2"]="n48,117,184,208",
-["npc14823_gossip3"]="41,78,137",
-["npc14827_gossip1"]="24",
-["npc14827_gossip2"]="44",
-["npc14827_gossip4"]="43",
-["npc14827_gossip6"]="42,60",
-["npc14827_gossip7"]="70",
-["npc14828_gossip1"]="16,40",
-["npc14829_gossip1"]="15,80,126,170",
-["npc14833_gossip1"]="14,45",
-["npc14842_gossip1"]="75",
-["npc14842_gossip10"]="64",
-["npc14842_gossip11"]="49",
-["npc14842_gossip2"]="65",
-["npc14842_gossip3"]="26,54",
-["npc14842_gossip4"]="56",
-["npc14842_gossip6"]="28",
-["npc14842_gossip7"]="32",
-["npc14842_gossip8"]="16,48",
-["npc14842_gossip9"]="78",
-["npc14843_gossip1"]="69",
-["npc14843_gossip10"]="54",
-["npc14843_gossip11"]="72",
-["npc14843_gossip2"]="56",
-["npc14843_gossip3"]="26,56",
-["npc14843_gossip4"]="55",
-["npc14843_gossip6"]="28",
-["npc14843_gossip7"]="31",
-["npc14843_gossip8"]="13,48",
-["npc14843_gossip9"]="50",
-["npc14844_gossip1"]="40",
-["npc14844_gossip4"]="18",
-["npc14845_gossip2"]="33",
-["npc14845_gossip3"]="31",
-["npc14845_gossip4"]="18",
-["npc14846_gossip1"]="55",
-["npc14846_gossip2"]="36",
-["npc14846_gossip3"]="22,46",
-["npc14846_gossip6"]="22",
-["npc14846_gossip7"]="46",
-["npc14847_gossip1"]="22,58",
-["npc14847_gossip2"]="63",
-["npc14847_gossip3"]="64",
-["npc14847_gossip4"]="71",
-["npc14847_gossip5"]="64",
-["npc14849_gossip1"]="38",
-["npc14849_gossip1_f"]="38",
-["npc14849_gossip3"]="20,52,122",
-["npc14849_gossip3_f"]="16,43,106",
-["npc14871_gossip1"]="29,80,116",
-["npc14875_gossip1"]="44",
-["npc14905_gossip1"]="31",
-["npc14910_gossip1"]="34,69,103,163",
-["npc14921_gossip1"]="17,46,124",
-["npc14942_gossip3"]="18,45",
-["npc1496_gossip1"]="27,80,125",
-["npc1496_gossip10"]="48",
-["npc1496_gossip11"]="13,57,95,144,212",
-["npc1496_gossip12"]="38,64,149",
-["npc1496_gossip13"]="77",
-["npc1496_gossip14"]="40,112,144",
-["npc1496_gossip16"]="65,104",
-["npc1496_gossip17"]="68,86",
-["npc1496_gossip18"]="42,113",
-["npc1496_gossip19"]="56,70,97,178",
-["npc1496_gossip2"]="15,42,84",
-["npc1496_gossip20"]="20,66,73,82,117",
-["npc1496_gossip21"]="41,88,122",
-["npc1496_gossip23"]="52,118",
-["npc1496_gossip24"]="33,92,126,165",
-["npc1496_gossip29"]="74",
-["npc1496_gossip3"]="34,42,79,113",
-["npc1496_gossip31"]="35",
-["npc1496_gossip32"]="24",
-["npc1496_gossip33"]="51",
-["npc1496_gossip34"]="32",
-["npc1496_gossip35"]="37,65,118",
-["npc1496_gossip36"]="20,60,110",
-["npc1496_gossip38"]="59,126",
-["npc1496_gossip4"]="20,83",
-["npc1496_gossip43"]="39,107",
-["npc1496_gossip44"]="37,79",
-["npc1496_gossip5"]="26,110",
-["npc1496_gossip6"]="28,64",
-["npc1496_gossip7"]="80",
-["npc1496_gossip8"]="26",
-["npc1496_gossip9"]="26,70",
-["npc14981_gossip3"]="29",
-["npc14982_gossip2"]="30",
-["npc14983_gossip1"]="69",
-["npc14984_gossip1"]="63",
-["npc14990_gossip2"]="71,139",
-["npc15007_gossip2"]="72,127",
-["npc15011_gossip1"]="71,211",
-["npc15012_gossip1"]="18,72,163,207",
-["npc15021_gossip1"]="56",
-["npc15022_gossip1"]="39",
-["npc15042_gossip1"]="34,76,101",
-["npc15042_gossip2"]="11,54,136,168,212",
-["npc15042_gossip3"]="44,80",
-["npc15042_gossip5"]="23,64,99,202",
-["npc15070_gossip1"]="50,175,238",
-["npc15076_gossip1"]="207",
-["npc15077_gossip1"]="74,135",
-["npc15077_gossip2"]="76",
-["npc15077_gossip3"]="89",
-["npc15078_gossip1"]="67",
-["npc15079_gossip1"]="n75,87",
-["npc15102_gossip1"]="82,154,224",
-["npc15103_gossip2"]="96,140",
-["npc15103_gossip2_f"]="88,133",
-["npc15105_gossip3"]="54,106",
-["npc15106_gossip2"]="12,69",
-["npc15106_gossip3"]="21,82",
-["npc15116_gossip1"]="17,110",
-["npc15119_gossip1"]="14,62,125",
-["npc15165_gossip1"]="18",
-["npc15165_gossip3"]="11",
-["npc15169_gossip1"]="62,112,168,194",
-["npc15170_gossip1"]="27",
-["npc15170_gossip2"]="36,111",
-["npc15170_gossip3"]="16,66,112,143,202,221",
-["npc15170_gossip4"]="46,70,110,141,186",
-["npc15170_gossip5"]="14,37,64,96",
-["npc15170_gossip6"]="37,58,111,137,190",
-["npc15170_gossip7"]="26,42,63,123,165,194",
-["npc15171_gossip1"]="79",
-["npc15171_gossip2"]="29,43",
-["npc15171_gossip3"]="17,91,150",
-["npc15171_gossip4"]="14,145,220,256",
-["npc15171_gossip5"]="63,126,213,281,301",
-["npc15171_gossip6"]="17,46,120",
-["npc15171_gossip7"]="32,68,90,138",
-["npc15174_gossip1"]="22,77",
-["npc15174_gossip2"]="25,68,123",
-["npc15174_gossip23"]="50,99,154",
-["npc15174_gossip24"]="54,89",
-["npc15174_gossip25"]="54,122,154",
-["npc15174_gossip26"]="51,117,151",
-["npc15174_gossip27"]="72,158,219",
-["npc15174_gossip28"]="113,214",
-["npc15174_gossip29"]="70,160,249",
-["npc15174_gossip30"]="121,207,235",
-["npc15174_gossip31"]="93,158,240",
-["npc15174_gossip32"]="76,199",
-["npc15174_gossip33"]="63,153,199,238",
-["npc15174_gossip34"]="86,166",
-["npc15174_gossip35"]="40,139,213",
-["npc15174_gossip36"]="82,179,224",
-["npc15174_gossip37"]="39,129,208,269",
-["npc15174_gossip38"]="62,128,221",
-["npc15174_gossip39"]="79,190,222",
-["npc15174_gossip4"]="36",
-["npc15174_gossip40"]="88,196",
-["npc15174_gossip41"]="92,150,204,270",
-["npc15174_gossip42"]="182",
-["npc15174_gossip43"]="115,202",
-["npc15174_gossip44"]="138,168,286",
-["npc15174_gossip45"]="34",
-["npc15176_gossip1"]="49,66",
-["npc15179_gossip1"]="43",
-["npc15180_gossip1"]="125",
-["npc15181_gossip1"]="15,33",
-["npc15182_gossip1"]="32,100,116,136",
-["npc15182_gossip3"]="28,44,78",
-["npc15183_gossip1"]="27,66",
-["npc15183_gossip2"]="30,60",
-["npc15187_gossip1"]="21",
-["npc15188_gossip1"]="22",
-["npc15190_gossip1"]="7,28",
-["npc15190_gossip2"]="11,21",
-["npc15191_gossip1"]="43,91",
-["npc15192_gossip1"]="34",
-["npc15194_gossip1"]="25",
-["npc15194_gossip2"]="26",
-["npc15195_gossip2"]="20",
-["npc15195_gossip3"]="18",
-["npc15197_gossip1"]="101,187,213",
-["npc15197_gossip2"]="27,104,170,190,231",
-["npc15197_gossip3"]="32,109,175,200,240",
-["npc15197_gossip4"]="30,104,167,192,237",
-["npc15278_gossip1"]="10,128,150",
-["npc15280_gossip2"]="56",
-["npc15281_gossip1"]="49",
-["npc15281_gossip2"]="61",
-["npc15281_gossip3"]="58",
-["npc15282_gossip1"]="56",
-["npc15283_gossip1"]="156",
-["npc15283_gossip2"]="25",
-["npc15295_gossip1"]="49,106,216,247",
-["npc15296_gossip1"]="36",
-["npc15297_gossip1"]="38,170",
-["npc15301_gossip2"]="28",
-["npc15303_gossip1"]="12,39,93,107,148",
-["npc15306_gossip3"]="80",
-["npc15353_gossip1"]="17,30",
-["npc15354_gossip1"]="18,37",
-["npc15378_gossip1"]="18,52",
-["npc15380_gossip1"]="41",
-["npc15395_gossip1"]="106",
-["npc15397_gossip1"]="24,69",
-["npc15398_gossip1"]="22,51",
-["npc15399_gossip1"]="28",
-["npc15401_gossip2"]="38,56",
-["npc15404_gossip1"]="78",
-["npc15416_gossip1"]="71",
-["npc15420_gossip1"]="26,49",
-["npc15420_gossip2"]="n164,261",
-["npc15420_gossip3"]="48,75,93",
-["npc15433_gossip1"]="24",
-["npc15443_gossip1"]="49",
-["npc15458_gossip1"]="66",
-["npc15494_gossip2"]="22,42",
-["npc15499_gossip1"]="119",
-["npc15500_gossip1"]="45",
-["npc15502_gossip1"]="18",
-["npc15502_gossip2"]="65",
-["npc15502_gossip3"]="33",
-["npc15504_gossip1"]="38,193",
-["npc15513_gossip2"]="36",
-["npc15513_gossip3"]="21",
-["npc15526_gossip1"]="34,116",
-["npc15539_gossip1"]="78,189",
-["npc15549_gossip1"]="44",
-["npc15556_gossip1"]="44",
-["npc15557_gossip1"]="45",
-["npc15558_gossip1"]="51",
-["npc15559_gossip1"]="42",
-["npc15560_gossip1"]="47",
-["npc15561_gossip1"]="42",
-["npc15562_gossip1"]="49",
-["npc15563_gossip1"]="50",
-["npc15564_gossip1"]="50",
-["npc15565_gossip1"]="51",
-["npc15566_gossip1"]="44",
-["npc15567_gossip1"]="48",
-["npc15568_gossip1"]="49",
-["npc15569_gossip1"]="49",
-["npc15570_gossip1"]="49",
-["npc15570_gossip3"]="55",
-["npc15572_gossip1"]="38,66",
-["npc15573_gossip1"]="43,74",
-["npc15574_gossip1"]="34,67",
-["npc15574_gossip4"]="78",
-["npc15575_gossip1"]="41,70",
-["npc15576_gossip1"]="34,64",
-["npc15577_gossip1"]="40,75",
-["npc15578_gossip1"]="40,71",
-["npc15579_gossip1"]="41,72",
-["npc15580_gossip1"]="40,69",
-["npc15581_gossip1"]="26,49",
-["npc15582_gossip1"]="40,72",
-["npc15583_gossip1"]="42,70",
-["npc15583_gossip6"]="14",
-["npc15584_gossip1"]="29,52",
-["npc15585_gossip1"]="44,76",
-["npc15586_gossip1"]="42,72",
-["npc15587_gossip1"]="40,69",
-["npc15588_gossip1"]="41,72",
-["npc15592_gossip10"]="13",
-["npc15592_gossip6"]="9,25,48",
-["npc15592_gossip7"]="66",
-["npc15593_gossip7"]="14,39,56",
-["npc15598_gossip6"]="31,48,68",
-["npc15601_gossip4"]="68",
-["npc15609_gossip1"]="43",
-["npc15611_gossip1"]="40",
-["npc15612_gossip1"]="28",
-["npc15664_gossip1"]="91",
-["npc15694_gossip4"]="41",
-["npc15694_gossip4_m"]="34",
-["npc15694_gossip5"]="36",
-["npc15694_gossip5_m"]="31",
-["npc15694_gossip6"]="34",
-["npc15694_gossip6_m"]="30",
-["npc15694_gossip7"]="33",
-["npc15694_gossip7_m"]="28",
-["npc15694_gossip8"]="35",
-["npc15694_gossip8_m"]="44",
-["npc15700_gossip1"]="25,69,119",
-["npc15701_gossip1"]="79,148",
-["npc15708_gossip1"]="52,164",
-["npc15719_gossip1"]="16",
-["npc15719_gossip1_f"]="13",
-["npc15719_gossip2"]="49",
-["npc15719_gossip2_f"]="64",
-["npc15719_gossip3"]="27",
-["npc15719_gossip3_f"]="36",
-["npc15719_gossip5"]="32",
-["npc15719_gossip5_f"]="39",
-["npc15719_gossip7_f"]="29",
-["npc15719_gossip8"]="28",
-["npc15719_gossip8_f"]="40",
-["npc15723_gossip1"]="9",
-["npc15723_gossip1_m"]="12",
-["npc15723_gossip2"]="25",
-["npc15723_gossip2_m"]="29",
-["npc15723_gossip3"]="6,29",
-["npc15723_gossip3_m"]="16,45",
-["npc1572_gossip1"]="15",
-["npc15732_gossip1"]="51",
-["npc1573_gossip1"]="72",
-["npc15762_gossip1"]="52,174,222",
-["npc15763_gossip1"]="70,228,284",
-["npc15764_gossip1"]="52,175,220",
-["npc15766_gossip1"]="64,230,294",
-["npc15864_gossip1"]="104,151,184",
-["npc15871_gossip1"]="48",
-["npc15903_gossip1"]="50",
-["npc15905_gossip4"]="54",
-["npc15905_gossip4_f"]="31",
-["npc15905_gossip5"]="43",
-["npc15905_gossip5_f"]="30",
-["npc15906_gossip4"]="32",
-["npc15906_gossip4_f"]="30",
-["npc15906_gossip5"]="41",
-["npc15906_gossip5_f"]="29",
-["npc15906_gossip8"]="31",
-["npc15906_gossip8_f"]="30",
-["npc15907_gossip1"]="17",
-["npc15907_gossip2"]="54",
-["npc15907_gossip2_f"]="59",
-["npc15907_gossip3_f"]="27",
-["npc15907_gossip5"]="36",
-["npc15907_gossip5_f"]="33",
-["npc15907_gossip7"]="41",
-["npc15907_gossip7_f"]="26",
-["npc15908_gossip1"]="17",
-["npc15908_gossip1_f"]="18",
-["npc15908_gossip2"]="53",
-["npc15908_gossip2_f"]="62",
-["npc15908_gossip3"]="28",
-["npc15908_gossip3_f"]="32",
-["npc15908_gossip5"]="11,57",
-["npc15908_gossip5_f"]="15,52",
-["npc15908_gossip6"]="35",
-["npc15908_gossip6_f"]="40",
-["npc15908_gossip8"]="36",
-["npc15908_gossip8_f"]="38",
-["npc15909_gossip1"]="50",
-["npc15917_gossip2_f"]="34",
-["npc15920_gossip1"]="91",
-["npc15921_gossip1"]="36,80,108,171,201,258",
-["npc15939_gossip1"]="25",
-["npc15942_gossip1"]="24",
-["npc15951_gossip1"]="59",
-["npc15969_gossip1"]="27,77,117",
-["npc15970_gossip1"]="24",
-["npc16002_gossip1"]="24,62",
-["npc16002_gossip2"]="31",
-["npc16002_gossip3"]="26",
-["npc16013_gossip1"]="54",
-["npc16014_gossip1"]="14,47",
-["npc16015_gossip1"]="10,59,94",
-["npc16015_gossip2"]="44,72,104",
-["npc16015_gossip3"]="20,65,103",
-["npc16015_gossip4"]="12,44",
-["npc16015_gossip4_pf"]="8,38",
-["npc16016_gossip1"]="44",
-["npc16016_gossip3"]="37",
-["npc16031_gossip1"]="31,77",
-["npc16032_gossip1"]="13",
-["npc16033_gossip1"]="16,58,88,145,159",
-["npc16033_gossip2"]="12,31,73,99,155,196",
-["npc16033_gossip3"]="28,78,157,186,252,288",
-["npc16033_gossip4"]="22,91,162,256,276,290",
-["npc16033_gossip5"]="79,151,210",
-["npc16033_gossip6"]="23,51,118,187",
-["npc16033_gossip7"]="n12,146,191,266",
-["npc16070_gossip1"]="50,135",
-["npc16075_gossip1"]="9,28",
-["npc16076_gossip1"]="46,137",
-["npc16112_gossip1"]="26,34,120,183,215,246",
-["npc16112_gossip2"]="56,118",
-["npc16112_gossip3"]="24,43,132",
-["npc16112_gossip4"]="21,28",
-["npc16113_gossip1"]="45",
-["npc16114_gossip1"]="64,105,126,252",
-["npc16115_gossip1"]="107,132",
-["npc16116_gossip1"]="49",
-["npc16116_gossip10"]="20,92",
-["npc16116_gossip11"]="37,99,128",
-["npc16116_gossip2"]="36,80",
-["npc16116_gossip3"]="19,118,167,208",
-["npc16116_gossip4"]="36",
-["npc16116_gossip5"]="50,78",
-["npc16116_gossip6"]="21,42,77",
-["npc16116_gossip7"]="90",
-["npc16116_gossip8"]="73,103",
-["npc16116_gossip9"]="n19,117",
-["npc16131_gossip1"]="28",
-["npc16131_gossip2"]="47,97,115",
-["npc16131_gossip3"]="15,72,137,190",
-["npc16131_gossip4"]="53,106",
-["npc16131_gossip5"]="19,88",
-["npc16131_gossip6"]="31,76,110",
-["npc16132_gossip1"]="39",
-["npc16132_gossip2"]="82,151,209",
-["npc16132_gossip3"]="26,104,163",
-["npc16133_gossip1"]="20",
-["npc16133_gossip2"]="n24,44,120,127,166",
-["npc16134_gossip1"]="17,46",
-["npc16134_gossip2"]="30,75,97,170",
-["npc16135_gossip1"]="54",
-["npc16135_gossip2"]="n49,83",
-["npc16135_gossip3"]="80",
-["npc16135_gossip4"]="14,59,116",
-["npc16135_gossip5"]="13",
-["npc16144_gossip2"]="32,50,79,157",
-["npc16147_gossip1"]="20",
-["npc16147_gossip1_pf"]="22",
-["npc16147_gossip2"]="23,96",
-["npc16153_gossip1"]="20,78,107",
-["npc16159_gossip1"]="27",
-["npc16160_gossip1"]="22",
-["npc16160_gossip3"]="9",
-["npc16161_gossip1"]="20",
-["npc16161_gossip3"]="12",
-["npc16169_gossip1"]="51",
-["npc16183_gossip1"]="10",
-["npc16191_gossip1"]="11",
-["npc16197_gossip1"]="38",
-["npc16197_gossip2"]="61,130,147",
-["npc16197_gossip3"]="37,58",
-["npc16197_gossip3_pf"]="31,50",
-["npc16197_gossip4"]="42",
-["npc16203_gossip1"]="38",
-["npc16204_gossip1"]="44",
-["npc16205_gossip1"]="40",
-["npc16206_gossip1"]="25",
-["npc16208_gossip1"]="40",
-["npc16210_gossip1"]="51",
-["npc16213_gossip1"]="66",
-["npc16217_gossip1"]="16,74,82,111,126",
-["npc16219_gossip1"]="82,104",
-["npc16219_gossip2"]="40",
-["npc16219_gossip3"]="70",
-["npc16220_gossip3"]="23",
-["npc16220_gossip3_pf"]="24",
-["npc16220_gossip5"]="14,30,96",
-["npc16224_gossip1"]="79",
-["npc16224_gossip2"]="50",
-["npc16231_gossip1"]="45,185",
-["npc16231_gossip2"]="58",
-["npc16231_gossip3"]="32",
-["npc16237_gossip1"]="22",
-["npc16237_gossip2"]="44",
-["npc16240_gossip1"]="69",
-["npc16251_gossip2"]="15,45",
-["npc16251_gossip2_pf"]="20,53",
-["npc16251_gossip3"]="132",
-["npc16251_gossip3_pf"]="144",
-["npc16252_gossip1"]="17,46,66",
-["npc16253_gossip1"]="27,60",
-["npc16256_gossip2"]="49",
-["npc16256_gossip26"]="83,176,239",
-["npc16256_gossip27"]="133,274",
-["npc16256_gossip28"]="81,184,275",
-["npc16256_gossip29"]="131,240,276",
-["npc16256_gossip30"]="115,188,297",
-["npc16256_gossip31"]="81,209",
-["npc16256_gossip32"]="75,175,226,274",
-["npc16256_gossip33"]="114,218",
-["npc16256_gossip34"]="54,164,249",
-["npc16256_gossip35"]="94,198,252",
-["npc16256_gossip36"]="48,141,226,314",
-["npc16256_gossip37"]="87,170,280",
-["npc16256_gossip38"]="97,230,267",
-["npc16256_gossip39"]="102,224",
-["npc16256_gossip4"]="59,124,191",
-["npc16256_gossip40"]="112,184,244,330",
-["npc16256_gossip41"]="216",
-["npc16256_gossip42"]="135,240",
-["npc16256_gossip43"]="159,202,345",
-["npc16256_gossip5"]="67,108",
-["npc16256_gossip6"]="65,143,178",
-["npc16256_gossip7"]="59,146,188",
-["npc16263_gossip2"]="24",
-["npc16264_gossip1"]="19",
-["npc16264_gossip2"]="89",
-["npc16266_gossip1"]="43",
-["npc16267_gossip2"]="25,51",
-["npc16268_gossip1"]="51",
-["npc16272_gossip1"]="42",
-["npc16275_gossip2"]="52",
-["npc16277_gossip2"]="44",
-["npc16283_gossip1"]="102,121",
-["npc16284_gossip1"]="38",
-["npc16284_gossip1_m"]="40",
-["npc16284_gossip2"]="39,62",
-["npc16284_gossip2_m"]="41,63",
-["npc16287_gossip1"]="69",
-["npc16288_gossip1"]="68",
-["npc16288_gossip2"]="23,45",
-["npc16288_gossip2_pf"]="26,48",
-["npc16289_gossip1"]="85",
-["npc16289_gossip2"]="66",
-["npc16289_gossip3"]="66",
-["npc16291_gossip1"]="19,68",
-["npc16291_gossip2"]="89",
-["npc16293_gossip1"]="14",
-["npc1632_gossip1"]="46,90",
-["npc1632_gossip2"]="19,53,118",
-["npc16362_gossip1"]="52,142",
-["npc16365_gossip1"]="42,108,168",
-["npc16365_gossip2"]="45,84,111,177,210",
-["npc16366_gossip1"]="18",
-["npc16366_gossip3"]="9",
-["npc16367_gossip1"]="19",
-["npc16367_gossip3"]="9",
-["npc16376_gossip1"]="31,47,55,65",
-["npc16384_gossip1"]="19,58",
-["npc16384_gossip1_f"]="16,53",
-["npc16384_gossip2"]="15,38,81",
-["npc16384_gossip2_f"]="16,40,87",
-["npc16388_gossip1"]="37",
-["npc16388_gossip2"]="37,108",
-["npc16388_gossip3"]="24",
-["npc16395_gossip1"]="18,57",
-["npc16395_gossip1_f"]="16,52",
-["npc16395_gossip2"]="17,40,86",
-["npc16395_gossip2_f"]="16,39,88",
-["npc16397_gossip1"]="50",
-["npc16399_gossip1"]="27",
-["npc16399_gossip1_f"]="15",
-["npc16416_gossip1"]="27",
-["npc16417_gossip1"]="17,27",
-["npc16426_gossip1"]="28",
-["npc16433_gossip1"]="17,56",
-["npc16433_gossip1_f"]="19,54",
-["npc16433_gossip2"]="18,42,87",
-["npc16433_gossip2_f"]="20,45,90",
-["npc16434_gossip1"]="14,53",
-["npc16434_gossip1_f"]="15,46",
-["npc16434_gossip2"]="13,30,68",
-["npc16434_gossip2_f"]="16,36,76",
-["npc16435_gossip1"]="20,75",
-["npc16435_gossip1_f"]="18,60",
-["npc16435_gossip2"]="23,51,105",
-["npc16435_gossip2_f"]="15,38,78",
-["npc16436_gossip1"]="22,60",
-["npc16436_gossip1_f"]="17,57",
-["npc16436_gossip2"]="22,50,101",
-["npc16436_gossip2_f"]="19,42,86",
-["npc16439_gossip1"]="31",
-["npc16439_gossip10"]="n22,54,77,88,104,147,197,225",
-["npc16439_gossip11"]="n29,36,86,113,133",
-["npc16439_gossip12"]="49,91,148,170,185,198,219,241,272",
-["npc16439_gossip13"]="69,122",
-["npc16439_gossip14"]="30,47,103,151",
-["npc16439_gossip15"]="22,82,101,130,198,232",
-["npc16439_gossip16"]="57,78,130,171",
-["npc16439_gossip2"]="26",
-["npc16439_gossip3"]="58,148",
-["npc16439_gossip4"]="80,117,161",
-["npc16439_gossip5"]="31,95,217,237,266",
-["npc16439_gossip6"]="38,76,120",
-["npc16439_gossip7"]="n26,122",
-["npc16439_gossip8"]="n55,71,98,115,155",
-["npc16439_gossip9"]="27,135,183",
-["npc16442_gossip1"]="43,130",
-["npc16442_gossip2"]="24,59",
-["npc16443_gossip1"]="60",
-["npc16458_gossip1"]="36",
-["npc16458_gossip2"]="41",
-["npc16458_gossip26"]="71,159,218",
-["npc16458_gossip27"]="101,200",
-["npc16458_gossip28"]="75,162,242",
-["npc16458_gossip29"]="132,232,270",
-["npc16458_gossip30"]="94,159,225",
-["npc16458_gossip31"]="66,184",
-["npc16458_gossip32"]="58,141,184,221",
-["npc16458_gossip33"]="88,177",
-["npc16458_gossip34"]="38,125,184",
-["npc16458_gossip35"]="70,157,199",
-["npc16458_gossip36"]="38,114,187,246",
-["npc16458_gossip37"]="65,140,231",
-["npc16458_gossip38"]="77,190,219",
-["npc16458_gossip39"]="83,196",
-["npc16458_gossip4"]="42,88,140",
-["npc16458_gossip40"]="105,176,231,304",
-["npc16458_gossip41"]="199",
-["npc16458_gossip42"]="116,192",
-["npc16458_gossip43"]="126,157,256",
-["npc16458_gossip5"]="56,90",
-["npc16458_gossip6"]="49,115,140",
-["npc16458_gossip7"]="51,121,150",
-["npc16463_gossip1"]="32,120",
-["npc16463_gossip3"]="39,80",
-["npc16463_gossip4"]="43,80",
-["npc16464_gossip3"]="n",
-["npc16477_gossip2"]="36,67",
-["npc16480_gossip1"]="46",
-["npc16499_gossip1"]="19",
-["npc16500_gossip1"]="52,73",
-["npc16500_gossip2"]="27",
-["npc16502_gossip1"]="32",
-["npc16502_gossip1_pf"]="40",
-["npc16502_gossip2"]="51",
-["npc16519_gossip2"]="32",
-["npc16519_gossip2_m"]="23",
-["npc16519_gossip3"]="54",
-["npc16519_gossip3_m"]="36",
-["npc16519_gossip4"]="36",
-["npc16519_gossip4_m"]="30",
-["npc16519_gossip6"]="41,74,110",
-["npc16519_gossip6_m"]="32,61,89",
-["npc16519_gossip7"]="55",
-["npc16519_gossip7_m"]="49",
-["npc16519_gossip8"]="n75",
-["npc16519_gossip8_m"]="n62",
-["npc16519_gossip9"]="80",
-["npc16519_gossip9_m"]="71",
-["npc1651_gossip2"]="64",
-["npc1652_gossip11"]="55",
-["npc1652_gossip12"]="11,52,85,131,188",
-["npc1652_gossip14"]="82",
-["npc1652_gossip15"]="60,161,201",
-["npc1652_gossip17"]="63,104",
-["npc1652_gossip18"]="72,93",
-["npc1652_gossip19"]="43,108",
-["npc1652_gossip2"]="24,71,109",
-["npc1652_gossip20"]="52,67,87,161",
-["npc1652_gossip21"]="21,71,77,84,118",
-["npc1652_gossip22"]="37,81,111",
-["npc1652_gossip23"]="50,116",
-["npc1652_gossip24"]="32,87,122,158",
-["npc1652_gossip3"]="14,42,94",
-["npc1652_gossip30"]="40",
-["npc1652_gossip32"]="20",
-["npc1652_gossip33"]="52",
-["npc1652_gossip34"]="30",
-["npc1652_gossip36"]="17,52,96",
-["npc1652_gossip38"]="52,119",
-["npc1652_gossip4"]="35,43,77,112",
-["npc1652_gossip41"]="18",
-["npc1652_gossip42"]="21,65",
-["npc1652_gossip43"]="38,109",
-["npc1652_gossip44"]="42,85",
-["npc1652_gossip5"]="26,86",
-["npc1652_gossip6"]="27,96",
-["npc1652_gossip7"]="30,67",
-["npc1652_gossip8"]="83",
-["npc1652_gossip9"]="27",
-["npc16543_gossip1"]="32,76",
-["npc16543_gossip2"]="12",
-["npc16568_gossip1"]="22",
-["npc16574_gossip1"]="52",
-["npc16576_gossip1"]="50",
-["npc16602_gossip1"]="21",
-["npc16615_gossip1"]="36",
-["npc16615_gossip2"]="12",
-["npc16616_gossip1"]="38",
-["npc16616_gossip2"]="16",
-["npc16640_gossip1"]="34,67",
-["npc16644_gossip1"]="22",
-["npc16646_gossip2"]="48",
-["npc16647_gossip1"]="26",
-["npc16648_gossip2"]="45",
-["npc16649_gossip2"]="26,52",
-["npc16654_gossip2"]="65",
-["npc16655_gossip2"]="34",
-["npc16663_gossip1"]="25",
-["npc16672_gossip2"]="32",
-["npc16672_gossip3"]="20",
-["npc16673_gossip2"]="32",
-["npc16673_gossip3"]="18",
-["npc16674_gossip2"]="32",
-["npc16674_gossip3"]="19",
-["npc16676_gossip2"]="48",
-["npc16679_gossip2"]="61",
-["npc16680_gossip2"]="56",
-["npc16681_gossip2"]="46",
-["npc16688_gossip1"]="15",
-["npc16692_gossip1"]="22",
-["npc16694_gossip1"]="55",
-["npc16710_gossip1"]="30",
-["npc16710_gossip2"]="39",
-["npc16719_gossip2"]="29",
-["npc16719_gossip3"]="36",
-["npc16721_gossip1"]="31",
-["npc16721_gossip2"]="18",
-["npc16721_gossip2_pf"]="16",
-["npc16723_gossip1"]="25",
-["npc16725_gossip1"]="30",
-["npc16726_gossip1"]="22",
-["npc16727_gossip1"]="38",
-["npc16729_gossip1"]="26",
-["npc16729_gossip2"]="49,104,150",
-["npc16731_gossip1"]="44",
-["npc16733_gossip1"]="24",
-["npc16733_gossip1_f"]="19",
-["npc16736_gossip1"]="23",
-["npc16738_gossip1"]="17",
-["npc16742_gossip1"]="22",
-["npc16749_gossip1"]="55,74",
-["npc16749_gossip2"]="27",
-["npc16752_gossip1"]="22",
-["npc16755_gossip2"]="67",
-["npc16756_gossip1"]="34",
-["npc16756_gossip1_pf"]="34",
-["npc16756_gossip2"]="47",
-["npc16763_gossip1"]="28",
-["npc1676_gossip1"]="35",
-["npc1676_gossip2"]="42,84,92",
-["npc1676_gossip3"]="34,58",
-["npc16774_gossip1"]="67",
-["npc16780_gossip1"]="62",
-["npc16789_gossip1"]="48",
-["npc16790_gossip1"]="48",
-["npc16792_gossip1"]="45,63,105",
-["npc16793_gossip1"]="26",
-["npc16796_gossip1"]="15",
-["npc16796_gossip2"]="14,36",
-["npc16797_gossip1"]="25",
-["npc16798_gossip1"]="19",
-["npc16802_gossip1"]="16,67,96,148",
-["npc16806_gossip1"]="25,66,83",
-["npc1680_gossip1"]="54",
-["npc16811_gossip1"]="16,64,110",
-["npc16812_gossip1"]="26",
-["npc16813_gossip1"]="35,54",
-["npc16814_gossip1"]="18,28",
-["npc16815_gossip1"]="30,87",
-["npc16816_gossip1"]="53",
-["npc16816_gossip2"]="47",
-["npc16817_gossip1"]="108,154,242",
-["npc16818_gossip1"]="102,140,253",
-["npc16819_gossip1"]="48",
-["npc16819_gossip2"]="82",
-["npc16819_gossip3"]="191",
-["npc16819_gossip4"]="88,242",
-["npc16819_gossip5"]="84,139,194",
-["npc16819_gossip6"]="164,208",
-["npc16819_gossip7"]="10,47,111,149,211",
-["npc16819_gossip8"]="114,171",
-["npc16820_gossip1"]="82",
-["npc16820_gossip2"]="83,154",
-["npc16826_gossip1"]="12,39",
-["npc16827_gossip1"]="78,98",
-["npc16827_gossip2"]="82,105,145",
-["npc16827_gossip3"]="75,103,141",
-["npc16829_gossip1"]="41,104,153",
-["npc16830_gossip1"]="n39,130,154",
-["npc16832_gossip1"]="51",
-["npc16833_gossip1"]="19",
-["npc16837_gossip2"]="31",
-["npc1683_gossip1"]="75",
-["npc16841_gossip1"]="46,204",
-["npc16841_gossip2"]="47,118,158,210,248",
-["npc16842_gossip1"]="7,20",
-["npc16842_gossip1_f"]="8,24",
-["npc16848_gossip1"]="27",
-["npc16850_gossip1"]="42",
-["npc16851_gossip1"]="28",
-["npc16851_gossip2"]="26,52",
-["npc16856_gossip1"]="43,97,142,185",
-["npc16858_gossip1"]="33,150",
-["npc16860_gossip1"]="41,61",
-["npc16862_gossip1"]="32,84",
-["npc16885_gossip1"]="90",
-["npc16886_gossip1"]="44,116,132,214,270,329",
-["npc16888_gossip1"]="39",
-["npc16908_gossip1"]="11",
-["npc16915_gossip1"]="37",
-["npc16924_gossip1"]="46",
-["npc1699_gossip2"]="30",
-["npc1699_gossip3"]="43",
-["npc17002_gossip1"]="82",
-["npc17005_gossip1"]="26",
-["npc1700_gossip1"]="85",
-["npc1701_gossip1"]="34",
-["npc1703_gossip1"]="23",
-["npc1703_gossip2"]="42",
-["npc17046_gossip1"]="39",
-["npc17056_gossip10"]="11,57",
-["npc17056_gossip10_f"]="18,76",
-["npc17056_gossip11"]="54",
-["npc17056_gossip11_f"]="64",
-["npc17056_gossip12"]="42,76,101,110",
-["npc17056_gossip12_f"]="41,79,112,130",
-["npc17056_gossip5"]="16",
-["npc17056_gossip5_f"]="17",
-["npc17056_gossip7"]="31",
-["npc17056_gossip7_f"]="28",
-["npc17056_gossip8"]="30",
-["npc17056_gossip8_f"]="34",
-["npc17071_gossip1"]="28",
-["npc17071_gossip2"]="11",
-["npc17071_gossip3"]="31",
-["npc17073_gossip1"]="30,48",
-["npc17087_gossip2"]="24",
-["npc17087_gossip3"]="39",
-["npc17088_gossip10"]="25,37",
-["npc17088_gossip10_f"]="23,34",
-["npc17088_gossip2"]="25",
-["npc17088_gossip2_f"]="27",
-["npc17088_gossip3"]="42",
-["npc17088_gossip3_f"]="33",
-["npc17088_gossip4"]="27",
-["npc17088_gossip4_f"]="27",
-["npc17088_gossip6"]="34,65,90",
-["npc17088_gossip6_f"]="30,54,78",
-["npc17088_gossip7"]="61",
-["npc17088_gossip7_f"]="48",
-["npc17088_gossip8"]="n65",
-["npc17088_gossip8_f"]="n59",
-["npc17088_gossip9"]="31,59,82",
-["npc17088_gossip9_f"]="23,48,74",
-["npc17098_gossip1"]="15",
-["npc17100_gossip1"]="11",
-["npc17100_gossip2"]="26",
-["npc17100_gossip2_pf"]="30",
-["npc17101_gossip3"]="18,41",
-["npc17104_gossip1"]="12,52,75",
-["npc17104_gossip2"]="66",
-["npc17105_gossip1"]="64",
-["npc17106_gossip1"]="53",
-["npc17109_gossip1"]="29",
-["npc17116_gossip1"]="137,227",
-["npc17116_gossip4"]="n",
-["npc17116_gossip5"]="32,68,81,123,193,210",
-["npc17117_gossip2"]="41,123",
-["npc17122_gossip1"]="22",
-["npc17127_gossip1"]="13,47",
-["npc17127_gossip2"]="64,89,122",
-["npc17205_gossip2"]="23",
-["npc17209_gossip1"]="75",
-["npc17214_gossip1"]="41",
-["npc17214_gossip2"]="81",
-["npc17238_gossip1"]="12",
-["npc17240_gossip10"]="39,68,82",
-["npc17240_gossip11"]="33,67",
-["npc17240_gossip5"]="46",
-["npc17240_gossip7"]="35",
-["npc17240_gossip8"]="32",
-["npc17240_gossip9"]="32",
-["npc17241_gossip10"]="24,74,129,202",
-["npc17241_gossip2"]="24,73,200",
-["npc17241_gossip3"]="42",
-["npc17241_gossip6"]="50",
-["npc17241_gossip8"]="30",
-["npc17241_gossip9"]="40",
-["npc17242_gossip2"]="41,126,154,173,196",
-["npc17242_gossip5"]="45",
-["npc17242_gossip7"]="42",
-["npc17242_gossip8"]="30",
-["npc17245_gossip3"]="40",
-["npc17245_gossip5"]="27",
-["npc17245_gossip6"]="40",
-["npc17246_gossip1"]="20,54",
-["npc17249_gossip1"]="44,68,82,100,130,242",
-["npc17275_gossip2"]="21",
-["npc17287_gossip1"]="30,202",
-["npc17303_gossip1"]="40,98",
-["npc17310_gossip1"]="140",
-["npc17311_gossip1"]="49,85,114,131,198,224,273",
-["npc17311_gossip3"]="46",
-["npc17311_gossip4"]="47,83,120,134,150,187,212,238,284",
-["npc1735_gossip1"]="26,78,120",
-["npc1735_gossip10"]="54",
-["npc1735_gossip11"]="11,51,82,132,200",
-["npc1735_gossip12"]="37,62,149",
-["npc1735_gossip13"]="92",
-["npc1735_gossip14"]="62,160,193",
-["npc1735_gossip15"]="12,33,43",
-["npc1735_gossip16"]="55,94",
-["npc1735_gossip17"]="73,93",
-["npc1735_gossip18"]="42,123",
-["npc1735_gossip19"]="47,60,78,149",
-["npc1735_gossip2"]="18,43,103",
-["npc1735_gossip20"]="23,77,83,93,130",
-["npc1735_gossip21"]="45,92,124",
-["npc1735_gossip23"]="56,132",
-["npc1735_gossip24"]="30,83,117,154",
-["npc1735_gossip29"]="91",
-["npc1735_gossip3"]="38,49,82,116",
-["npc1735_gossip30"]="42",
-["npc1735_gossip31"]="30",
-["npc1735_gossip32"]="21",
-["npc1735_gossip33"]="64",
-["npc1735_gossip34"]="31",
-["npc1735_gossip35"]="33,62,109",
-["npc1735_gossip36"]="21,53,107",
-["npc1735_gossip38"]="63,137",
-["npc1735_gossip4"]="19,78",
-["npc1735_gossip41"]="20",
-["npc1735_gossip42"]="24,75",
-["npc1735_gossip43"]="36,103",
-["npc1735_gossip44"]="47,92",
-["npc1735_gossip5"]="29,103",
-["npc1735_gossip6"]="25,70",
-["npc1735_gossip7"]="87",
-["npc1735_gossip8"]="35",
-["npc1735_gossip9"]="26,63",
-["npc1738_gossip1"]="30,90,140",
-["npc1738_gossip10"]="80",
-["npc1738_gossip11"]="14,71,115,182,262",
-["npc1738_gossip12"]="58,91,202",
-["npc1738_gossip13"]="97",
-["npc1738_gossip14"]="68,186,230",
-["npc1738_gossip15"]="20,46,61",
-["npc1738_gossip16"]="93,143",
-["npc1738_gossip17"]="87,113",
-["npc1738_gossip18"]="48,120",
-["npc1738_gossip19"]="64,80,108,196",
-["npc1738_gossip2"]="22,55,115",
-["npc1738_gossip20"]="34,97,107,118,168",
-["npc1738_gossip21"]="50,107,153",
-["npc1738_gossip23"]="61,136",
-["npc1738_gossip24"]="40,104,142,177",
-["npc1738_gossip3"]="37,46,84,120",
-["npc1738_gossip30"]="56",
-["npc1738_gossip31"]="35",
-["npc1738_gossip32"]="29",
-["npc1738_gossip33"]="67",
-["npc1738_gossip34"]="35",
-["npc1738_gossip35"]="47,79,134",
-["npc1738_gossip36"]="25,64,116",
-["npc1738_gossip38"]="80,168",
-["npc1738_gossip4"]="29,110",
-["npc1738_gossip41"]="23",
-["npc1738_gossip42"]="31,93",
-["npc1738_gossip43"]="49,138",
-["npc1738_gossip44"]="50,98",
-["npc1738_gossip5"]="43,156",
-["npc1738_gossip6"]="37,96",
-["npc1738_gossip7"]="108",
-["npc1738_gossip8"]="43",
-["npc1738_gossip9"]="38,84",
-["npc17421_gossip1"]="9,93",
-["npc17423_gossip1"]="66",
-["npc1742_gossip1"]="28,82,124",
-["npc1742_gossip10"]="52",
-["npc1742_gossip11"]="10,53,94,144,207",
-["npc1742_gossip12"]="43,66,151",
-["npc1742_gossip13"]="74",
-["npc1742_gossip14"]="69,164,196",
-["npc1742_gossip15"]="13,34,45",
-["npc1742_gossip16"]="65,107",
-["npc1742_gossip17"]="67,90",
-["npc1742_gossip18"]="40,115",
-["npc1742_gossip19"]="54,70,88,158",
-["npc1742_gossip2"]="19,47,101",
-["npc1742_gossip20"]="29,90,97,108,146",
-["npc1742_gossip21"]="46,96,128",
-["npc1742_gossip23"]="44,110",
-["npc1742_gossip24"]="29,81,118,156",
-["npc1742_gossip29"]="82",
-["npc1742_gossip3"]="40,48,82,114",
-["npc1742_gossip30"]="38",
-["npc1742_gossip31"]="34",
-["npc1742_gossip32"]="20",
-["npc1742_gossip33"]="43",
-["npc1742_gossip34"]="37",
-["npc1742_gossip35"]="36,67,117",
-["npc1742_gossip36"]="18,52,99",
-["npc1742_gossip38"]="58,128",
-["npc1742_gossip4"]="21,92",
-["npc1742_gossip41"]="17",
-["npc1742_gossip42"]="22,71",
-["npc1742_gossip43"]="35,96",
-["npc1742_gossip44"]="39,80",
-["npc1742_gossip5"]="28,113",
-["npc1742_gossip6"]="29,65",
-["npc1742_gossip7"]="86",
-["npc1742_gossip8"]="36",
-["npc1742_gossip9"]="27,68",
-["npc17431_gossip1"]="42",
-["npc17434_gossip1"]="39,141",
-["npc1743_gossip1"]="27,76,118",
-["npc1743_gossip10"]="61",
-["npc1743_gossip11"]="14,57,93,136,202",
-["npc1743_gossip12"]="43,71,166",
-["npc1743_gossip13"]="71",
-["npc1743_gossip14"]="62,150,188",
-["npc1743_gossip15"]="14,34,48",
-["npc1743_gossip16"]="64,95",
-["npc1743_gossip17"]="87,110",
-["npc1743_gossip18"]="40,117",
-["npc1743_gossip19"]="50,62,82,147",
-["npc1743_gossip2"]="21,48,97",
-["npc1743_gossip20"]="33,82,90,98,134",
-["npc1743_gossip21"]="46,98,133",
-["npc1743_gossip23"]="52,115",
-["npc1743_gossip24"]="38,91,122,162",
-["npc1743_gossip3"]="30,36,67,89",
-["npc1743_gossip30"]="40",
-["npc1743_gossip31"]="34",
-["npc1743_gossip32"]="29",
-["npc1743_gossip33"]="48",
-["npc1743_gossip34"]="33",
-["npc1743_gossip35"]="42,71,116",
-["npc1743_gossip36"]="21,53,96",
-["npc1743_gossip38"]="55,126",
-["npc1743_gossip4"]="23,83",
-["npc1743_gossip41"]="17",
-["npc1743_gossip42"]="24,70",
-["npc1743_gossip43"]="39,100",
-["npc1743_gossip44"]="46,83",
-["npc1743_gossip5"]="36,122",
-["npc1743_gossip6"]="34,71",
-["npc1743_gossip7"]="86",
-["npc1743_gossip8"]="35",
-["npc1743_gossip9"]="30,79",
-["npc17440_gossip3"]="42",
-["npc17440_gossip5"]="n33,65,98",
-["npc17440_gossip6"]="34",
-["npc17441_gossip2"]="32",
-["npc17443_gossip2"]="32",
-["npc1744_gossip1"]="29,83,126",
-["npc1744_gossip10"]="48",
-["npc1744_gossip11"]="12,60,98,143,208",
-["npc1744_gossip12"]="40,64,152",
-["npc1744_gossip13"]="88",
-["npc1744_gossip14"]="63,152,183",
-["npc1744_gossip15"]="14,37,50",
-["npc1744_gossip16"]="66,109",
-["npc1744_gossip17"]="66,83",
-["npc1744_gossip18"]="42,110",
-["npc1744_gossip19"]="54,68,92,173",
-["npc1744_gossip2"]="19,48,104",
-["npc1744_gossip20"]="24,75,85,94,132",
-["npc1744_gossip21"]="43,90,124",
-["npc1744_gossip23"]="50,112",
-["npc1744_gossip24"]="33,81,112,150",
-["npc1744_gossip29"]="98",
-["npc1744_gossip3"]="38,47,79,109",
-["npc1744_gossip32"]="21",
-["npc1744_gossip33"]="48",
-["npc1744_gossip34"]="27",
-["npc1744_gossip35"]="38,65,112",
-["npc1744_gossip36"]="20,58,104",
-["npc1744_gossip38"]="53,119",
-["npc1744_gossip4"]="18,80",
-["npc1744_gossip42"]="23,71",
-["npc1744_gossip43"]="38,105",
-["npc1744_gossip44"]="39,84",
-["npc1744_gossip5"]="25,97",
-["npc1744_gossip6"]="25,67",
-["npc1744_gossip7"]="96",
-["npc1744_gossip8"]="27",
-["npc1744_gossip9"]="26,68",
-["npc1745_gossip1"]="28,77,117",
-["npc1745_gossip10"]="57",
-["npc1745_gossip11"]="15,66,105,158,232",
-["npc1745_gossip12"]="39,62,146",
-["npc1745_gossip13"]="78",
-["npc1745_gossip14"]="51,143,174",
-["npc1745_gossip15"]="15,37,49",
-["npc1745_gossip16"]="60,95",
-["npc1745_gossip17"]="57,78",
-["npc1745_gossip18"]="38,100",
-["npc1745_gossip19"]="50,64,89,158",
-["npc1745_gossip2"]="19,47,96",
-["npc1745_gossip20"]="24,67,74,82,116",
-["npc1745_gossip21"]="40,94,128",
-["npc1745_gossip23"]="48,106",
-["npc1745_gossip24"]="30,79,111,144",
-["npc1745_gossip29"]="82",
-["npc1745_gossip3"]="40,51,93,132",
-["npc1745_gossip30"]="37",
-["npc1745_gossip31"]="27",
-["npc1745_gossip32"]="21",
-["npc1745_gossip33"]="48",
-["npc1745_gossip34"]="30",
-["npc1745_gossip35"]="38,64,108",
-["npc1745_gossip36"]="19,51,93",
-["npc1745_gossip38"]="59,126",
-["npc1745_gossip4"]="21,79",
-["npc1745_gossip41"]="17",
-["npc1745_gossip43"]="39,100",
-["npc1745_gossip44"]="38,79",
-["npc1745_gossip5"]="30,109",
-["npc1745_gossip6"]="26,69",
-["npc1745_gossip7"]="76",
-["npc1745_gossip8"]="30",
-["npc1745_gossip9"]="39,78",
-["npc17468_gossip1"]="125",
-["npc17468_gossip2"]="33",
-["npc17468_gossip3"]="33,194,272",
-["npc1746_gossip1"]="34,93,146",
-["npc1746_gossip10"]="55",
-["npc1746_gossip11"]="12,57,90,139,204",
-["npc1746_gossip12"]="39,62,148",
-["npc1746_gossip14"]="56,149,184",
-["npc1746_gossip16"]="60,99",
-["npc1746_gossip17"]="75,95",
-["npc1746_gossip18"]="50,141",
-["npc1746_gossip19"]="56,70,94,168",
-["npc1746_gossip2"]="24,52,106",
-["npc1746_gossip20"]="27,92,98,105,143",
-["npc1746_gossip21"]="47,94,130",
-["npc1746_gossip23"]="56,128",
-["npc1746_gossip24"]="29,76,105,135",
-["npc1746_gossip29"]="93",
-["npc1746_gossip3"]="48,58,104,132",
-["npc1746_gossip30"]="40",
-["npc1746_gossip31"]="28",
-["npc1746_gossip32"]="24",
-["npc1746_gossip34"]="32",
-["npc1746_gossip35"]="40,70,120",
-["npc1746_gossip36"]="21,56,111",
-["npc1746_gossip38"]="54,121",
-["npc1746_gossip4"]="22,88",
-["npc1746_gossip41"]="18",
-["npc1746_gossip42"]="23,72",
-["npc1746_gossip43"]="38,106",
-["npc1746_gossip44"]="42,83",
-["npc1746_gossip5"]="23,94",
-["npc1746_gossip6"]="27,70",
-["npc1746_gossip7"]="82",
-["npc1746_gossip8"]="26",
-["npc17479_gossip1"]="29,45,63",
-["npc17479_gossip2"]="19,44",
-["npc17479_gossip3"]="26,47",
-["npc17479_gossip4"]="64",
-["npc17479_gossip6"]="24",
-["npc17479_gossip8"]="30,58,76",
-["npc1747_gossip2"]="20,80,98,119",
-["npc17481_gossip1"]="75,107",
-["npc17481_gossip2"]="31",
-["npc17482_gossip1"]="36",
-["npc17482_gossip1_pf"]="36",
-["npc17482_gossip2"]="47",
-["npc17482_gossip3"]="31",
-["npc17487_gossip1"]="26",
-["npc17488_gossip1"]="23",
-["npc1749_gossip1"]="47",
-["npc17505_gossip2"]="20",
-["npc17510_gossip1"]="36",
-["npc17510_gossip1_pf"]="33",
-["npc17510_gossip2"]="50",
-["npc17511_gossip1"]="32",
-["npc17511_gossip1_pf"]="34",
-["npc17511_gossip2"]="48",
-["npc17513_gossip1"]="70,94",
-["npc17513_gossip2"]="29",
-["npc17514_gossip1"]="67,93",
-["npc17514_gossip2"]="32",
-["npc17558_gossip1"]="11",
-["npc17584_gossip1"]="14,26",
-["npc17584_gossip2"]="16",
-["npc17585_gossip1"]="29",
-["npc17599_gossip1"]="53,183",
-["npc17613_gossip2"]="56,183",
-["npc17631_gossip1"]="35",
-["npc17631_gossip2"]="37",
-["npc17632_gossip1"]="30",
-["npc17632_gossip2"]="36",
-["npc17634_gossip1"]="18",
-["npc17637_gossip1"]="39,56",
-["npc17642_gossip1"]="55",
-["npc17649_gossip1"]="48",
-["npc17649_gossip3"]="n60",
-["npc17656_gossip1"]="32",
-["npc17663_gossip1"]="95,148,167,182",
-["npc17674_gossip1"]="14,32,65",
-["npc17684_gossip1"]="27,46,65",
-["npc17684_gossip2"]="54",
-["npc17686_gossip1"]="20",
-["npc17712_gossip1"]="34",
-["npc17718_gossip1"]="36,102,157",
-["npc17769_gossip1"]="25",
-["npc17769_gossip2"]="21",
-["npc17772_gossip1"]="40",
-["npc17772_gossip2"]="18,60,82,139",
-["npc17772_gossip3"]="9,72,96,136,173,195",
-["npc17773_gossip1"]="33",
-["npc17773_gossip2"]="40",
-["npc17804_gossip1"]="23",
-["npc17804_gossip2"]="19,58",
-["npc17822_gossip1"]="15",
-["npc17824_gossip2"]="22",
-["npc17824_gossip2_f"]="n61",
-["npc17831_gossip1"]="24,91,124",
-["npc17831_gossip2"]="24,55,79,92,119",
-["npc17831_gossip3"]="53,158,222,263",
-["npc17834_gossip1"]="41,66,113",
-["npc17844_gossip2"]="24",
-["npc17852_gossip1"]="82",
-["npc17852_gossip2"]="12,60",
-["npc17852_gossip3"]="11,50,91,123,197,232,260",
-["npc17857_gossip1"]="22",
-["npc17858_gossip1"]="62",
-["npc17858_gossip2"]="56,99",
-["npc17876_gossip1"]="28,108",
-["npc17877_gossip1"]="25,38,63",
-["npc17884_gossip1"]="55",
-["npc17885_gossip1"]="19",
-["npc17890_gossip1"]="69",
-["npc17894_gossip1"]="71",
-["npc17909_gossip1"]="28",
-["npc17909_gossip2"]="47,120",
-["npc17909_gossip3"]="47,76,119",
-["npc17923_gossip1"]="40",
-["npc17923_gossip2"]="78",
-["npc17924_gossip1"]="70",
-["npc17925_gossip2"]="78",
-["npc17948_gossip1"]="105,168",
-["npc17956_gossip1"]="39",
-["npc18003_gossip1"]="48,147,177",
-["npc18003_gossip2"]="48,100,149,180",
-["npc18004_gossip1"]="53,166,231",
-["npc18004_gossip2"]="58,98,179,241",
-["npc18007_gossip1"]="45",
-["npc18008_gossip1"]="28,49",
-["npc18008_gossip2"]="40,66,107",
-["npc18009_gossip1"]="87,118",
-["npc18009_gossip2"]="89,120,182",
-["npc18010_gossip1"]="58",
-["npc18011_gossip1"]="84",
-["npc18012_gossip1"]="56",
-["npc18015_gossip1"]="67",
-["npc18016_gossip1"]="27,58,106,139",
-["npc18017_gossip1"]="83,122",
-["npc18018_gossip1"]="43",
-["npc18030_gossip1"]="32",
-["npc18030_gossip4"]="27",
-["npc18038_gossip1"]="47",
-["npc18038_gossip1_f"]="46",
-["npc18038_gossip2"]="35",
-["npc18038_gossip2_f"]="26",
-["npc18038_gossip3"]="31",
-["npc18066_gossip1"]="36,84",
-["npc18068_gossip1"]="30",
-["npc18071_gossip1"]="27",
-["npc18072_gossip1"]="41",
-["npc18099_gossip1"]="n",
-["npc18106_gossip1"]="27,74",
-["npc18166_gossip1"]="33",
-["npc18166_gossip2"]="49,74,178",
-["npc18166_gossip3"]="52,96",
-["npc18166_gossip4"]="75,113",
-["npc18166_gossip5"]="48,101,172",
-["npc18166_gossip6"]="76,125,152",
-["npc18166_gossip7"]="50,111,160",
-["npc18180_gossip1"]="16,56,174",
-["npc18180_gossip2"]="9,38,120,169",
-["npc18180_gossip3"]="13,56,108,132,177",
-["npc18180_gossip4"]="68",
-["npc18197_gossip2"]="62,80,110,137",
-["npc18197_gossip3"]="48,104,160,231",
-["npc18200_gossip1"]="67,151",
-["npc18200_gossip2"]="31,89,236",
-["npc18200_gossip3"]="31",
-["npc18200_gossip4"]="50,65,129",
-["npc18200_gossip5"]="29,81,134,233,285",
-["npc18218_gossip1"]="69,162,179,265",
-["npc18218_gossip3"]="82,109,161,176,194,242",
-["npc18221_gossip1"]="54",
-["npc18229_gossip1"]="n12,76,125,145,185,243,263,274,298",
-["npc18248_gossip1"]="90",
-["npc18253_gossip1"]="29,67",
-["npc18255_gossip1"]="12,50,95,130",
-["npc18261_gossip1"]="38",
-["npc18261_gossip11"]="167,204",
-["npc18261_gossip1_pf"]="37",
-["npc18261_gossip3"]="42",
-["npc18261_gossip3_pf"]="36",
-["npc18261_gossip6"]="11,33,52,74,95",
-["npc18261_gossip7"]="58,95,136",
-["npc18261_gossip9"]="34,55,92,144,161,201",
-["npc18265_gossip1"]="46,189",
-["npc18265_gossip2"]="40,85,172",
-["npc18266_gossip1"]="51",
-["npc18266_gossip2"]="15,46,84",
-["npc18276_gossip1"]="27",
-["npc18278_gossip2"]="64",
-["npc18294_gossip1"]="38",
-["npc18294_gossip2"]="9",
-["npc18295_gossip1"]="44",
-["npc18302_gossip1"]="28,89",
-["npc18333_gossip2"]="72",
-["npc18350_gossip1"]="31",
-["npc18350_gossip2"]="41",
-["npc18351_gossip1"]="28",
-["npc18351_gossip2"]="15",
-["npc18351_gossip3"]="20,34,85",
-["npc18384_gossip1"]="71",
-["npc18385_gossip3"]="34",
-["npc18385_gossip4"]="32",
-["npc18385_gossip6"]="51",
-["npc18385_gossip8"]="44",
-["npc18387_gossip1"]="48",
-["npc18387_gossip2"]="42,82",
-["npc18389_gossip1"]="77",
-["npc18390_gossip1"]="n130,223",
-["npc18390_gossip2"]="n44,63,129,172,222",
-["npc18408_gossip1"]="100,143,170,201",
-["npc18408_gossip2"]="94,130,153,190,218",
-["npc18415_gossip1"]="26",
-["npc18417_gossip10"]="21,158",
-["npc18417_gossip11"]="66,175",
-["npc18417_gossip12"]="56,118,209",
-["npc18417_gossip13"]="65,140,172,225",
-["npc18417_gossip2"]="n152,209,255",
-["npc18417_gossip3"]="21,45,119,142,154,167,209",
-["npc18417_gossip4"]="n16,27,76,120,154,231",
-["npc18417_gossip5"]="n16,41,78,100,134",
-["npc18417_gossip7"]="45,126,180,198",
-["npc18417_gossip8"]="n51,149,211,262,296,329",
-["npc18417_gossip9"]="79,133,155,220,268",
-["npc18424_gossip1"]="15",
-["npc18424_gossip8"]="25",
-["npc18439_gossip1"]="43",
-["npc18446_gossip1"]="73",
-["npc18447_gossip1"]="29",
-["npc18459_gossip1"]="30",
-["npc18471_gossip2"]="16,52",
-["npc18480_gossip1"]="34",
-["npc18481_gossip1"]="32,96",
-["npc18482_gossip1"]="32",
-["npc18482_gossip3"]="38",
-["npc18484_gossip1"]="39,146",
-["npc18484_gossip2"]="36,94,142,186",
-["npc18528_gossip1"]="27",
-["npc18530_gossip1"]="34",
-["npc18530_gossip2"]="38,77",
-["npc18531_gossip1"]="40",
-["npc18531_gossip2"]="41,98",
-["npc18537_gossip1"]="29,64",
-["npc18538_gossip1"]="49",
-["npc18542_gossip3"]="26",
-["npc18549_gossip1"]="20",
-["npc18549_gossip1_f"]="21",
-["npc1855_gossip1"]="85,167,200",
-["npc1855_gossip3"]="58,134",
-["npc1855_gossip4"]="93,178,273",
-["npc18564_gossip1"]="35,106",
-["npc18565_gossip1"]="35,183",
-["npc18565_gossip2"]="35,118,156,195",
-["npc18566_gossip1"]="53",
-["npc18581_gossip1"]="39",
-["npc18581_gossip2"]="30,85",
-["npc18588_gossip2"]="20,40",
-["npc18596_gossip1"]="20",
-["npc18597_gossip1"]="31,129",
-["npc18597_gossip2"]="34,86,144",
-["npc18653_gossip1"]="31,96,165",
-["npc18653_gossip2"]="31,62,103,147,177",
-["npc18704_gossip1"]="n16,75",
-["npc18704_gossip2"]="n17,33,56,86",
-["npc18713_gossip2"]="71",
-["npc18713_gossip2_pf"]="67",
-["npc18716_gossip1"]="10",
-["npc18716_gossip1_f"]="10",
-["npc18716_gossip2"]="13,75,108",
-["npc18716_gossip2_f"]="15,82,117",
-["npc18717_gossip1"]="20,43",
-["npc18717_gossip1_f"]="17,36",
-["npc18717_gossip2"]="22,66,176,220",
-["npc18717_gossip2_f"]="24,90,201,241",
-["npc18719_gossip1"]="40",
-["npc18719_gossip1_f"]="28",
-["npc18719_gossip2"]="44,108",
-["npc18719_gossip2_f"]="28,73",
-["npc18719_gossip3"]="71,123,167,204,218,233",
-["npc18719_gossip3_f"]="54,91,132,166,176,187",
-["npc18720_gossip1"]="36,69,121",
-["npc18720_gossip2"]="38,71,87,128,140",
-["npc18723_gossip2"]="36",
-["npc18725_gossip2"]="64",
-["npc18747_gossip1"]="30",
-["npc18748_gossip1"]="23",
-["npc18751_gossip1"]="30",
-["npc18755_gossip1"]="25",
-["npc18760_gossip1"]="10",
-["npc18774_gossip1"]="25",
-["npc18776_gossip1"]="24",
-["npc18777_gossip1"]="31",
-["npc18779_gossip1"]="26",
-["npc18790_gossip2"]="20",
-["npc18792_gossip1_f"]="35",
-["npc18803_gossip1"]="n77",
-["npc18887_gossip1"]="14,39,77,111",
-["npc18893_gossip1"]="96,229",
-["npc18893_gossip2"]="96,181,216",
-["npc18897_gossip2"]="39,52",
-["npc18907_gossip1"]="23",
-["npc18907_gossip1_pf"]="20",
-["npc18907_gossip2"]="20",
-["npc18907_gossip2_pf"]="20",
-["npc18913_gossip1"]="35",
-["npc18927_gossip1"]="31",
-["npc18927_gossip10"]="66",
-["npc18927_gossip10_f"]="61",
-["npc18927_gossip1_f"]="30",
-["npc18927_gossip2"]="50",
-["npc18927_gossip2_f"]="46",
-["npc18927_gossip3"]="35,52",
-["npc18927_gossip3_f"]="35,50",
-["npc18927_gossip5_f"]="40",
-["npc18927_gossip6"]="54",
-["npc18927_gossip6_f"]="49",
-["npc18927_gossip7"]="31",
-["npc18927_gossip7_f"]="28",
-["npc18930_gossip1"]="60,102",
-["npc18931_gossip2"]="62",
-["npc18933_gossip1"]="145",
-["npc18947_gossip1"]="45,97,133",
-["npc18956_gossip1"]="39,81",
-["npc18956_gossip2"]="19",
-["npc18957_gossip1"]="72",
-["npc18985_gossip1"]="106",
-["npc19001_gossip1"]="30",
-["npc19011_gossip1"]="64",
-["npc19012_gossip1"]="59",
-["npc19014_gossip1"]="39",
-["npc19017_gossip1"]="42",
-["npc1901_gossip2"]="16,52,75",
-["npc19035_gossip1"]="24",
-["npc19035_gossip2"]="25",
-["npc19045_gossip1"]="23,42",
-["npc19047_gossip1"]="24,56,85",
-["npc19063_gossip1"]="30",
-["npc19137_gossip1"]="37",
-["npc19141_gossip1"]="n16,36,233,308",
-["npc19148_gossip1"]="30",
-["npc19148_gossip10"]="80",
-["npc19148_gossip10_f"]="74",
-["npc19148_gossip1_f"]="31",
-["npc19148_gossip2"]="46",
-["npc19148_gossip2_f"]="50",
-["npc19148_gossip3"]="31,50",
-["npc19148_gossip3_f"]="31,47",
-["npc19148_gossip5"]="40",
-["npc19148_gossip5_f"]="49",
-["npc19148_gossip6"]="59",
-["npc19148_gossip6_f"]="64",
-["npc19148_gossip7"]="33",
-["npc19148_gossip7_f"]="39",
-["npc19156_gossip1"]="49,239,284",
-["npc19158_gossip1"]="27,87,188,226,294",
-["npc19158_gossip1_f"]="21,71,181,233,323",
-["npc19169_gossip1"]="28",
-["npc19169_gossip1_f"]="35",
-["npc19171_gossip1"]="54",
-["npc19171_gossip1_f"]="55",
-["npc19172_gossip1"]="30",
-["npc19172_gossip10"]="83",
-["npc19172_gossip10_f"]="67",
-["npc19172_gossip1_f"]="26",
-["npc19172_gossip2"]="53",
-["npc19172_gossip2_f"]="51",
-["npc19172_gossip3"]="34,50",
-["npc19172_gossip3_f"]="30,47",
-["npc19172_gossip5"]="40",
-["npc19172_gossip5_f"]="36",
-["npc19172_gossip6"]="62",
-["npc19172_gossip6_f"]="58",
-["npc19172_gossip7"]="35",
-["npc19172_gossip7_f"]="26",
-["npc19173_gossip1"]="59",
-["npc19173_gossip1_f"]="61",
-["npc19175_gossip1"]="34",
-["npc19175_gossip10"]="82",
-["npc19175_gossip10_m"]="95",
-["npc19175_gossip1_m"]="34",
-["npc19175_gossip2"]="53",
-["npc19175_gossip2_m"]="67",
-["npc19175_gossip3"]="38,53",
-["npc19175_gossip3_m"]="34,53",
-["npc19175_gossip5"]="33",
-["npc19175_gossip5_m"]="50",
-["npc19175_gossip6"]="63",
-["npc19175_gossip6_m"]="69",
-["npc19175_gossip7"]="37",
-["npc19175_gossip7_m"]="39",
-["npc19176_gossip1"]="39",
-["npc19176_gossip10"]="76",
-["npc19176_gossip10_f"]="89",
-["npc19176_gossip1_f"]="37",
-["npc19176_gossip2"]="60",
-["npc19176_gossip2_f"]="62",
-["npc19176_gossip3"]="44,69",
-["npc19176_gossip3_f"]="34,53",
-["npc19176_gossip5"]="51",
-["npc19176_gossip5_f"]="56",
-["npc19176_gossip6"]="65",
-["npc19176_gossip6_f"]="80",
-["npc19176_gossip7"]="36",
-["npc19176_gossip7_f"]="44",
-["npc19177_gossip1"]="33",
-["npc19177_gossip10"]="74",
-["npc19177_gossip10_f"]="83",
-["npc19177_gossip1_f"]="32",
-["npc19177_gossip2"]="62",
-["npc19177_gossip2_f"]="61",
-["npc19177_gossip3"]="37,59",
-["npc19177_gossip3_f"]="34,53",
-["npc19177_gossip5"]="41",
-["npc19177_gossip5_f"]="38",
-["npc19177_gossip6"]="56",
-["npc19177_gossip6_f"]="72",
-["npc19177_gossip7"]="34",
-["npc19177_gossip7_f"]="38",
-["npc19178_gossip1"]="71",
-["npc19178_gossip1_f"]="78",
-["npc19184_gossip1"]="45",
-["npc19185_gossip1"]="61,102",
-["npc19186_gossip2"]="13,29,80",
-["npc19217_gossip1"]="92",
-["npc19217_gossip2"]="62,138,180",
-["npc19227_gossip1"]="25,41,130,183,222",
-["npc19227_gossip2"]="20,34,88,115,161,193",
-["npc19253_gossip1"]="16,31,67",
-["npc19253_gossip1_pf"]="21,40,85",
-["npc19254_gossip1"]="37,103",
-["npc19256_gossip1"]="n35",
-["npc19273_gossip1"]="74",
-["npc19296_gossip1"]="8",
-["npc19310_gossip1"]="58,104",
-["npc19314_gossip1"]="57",
-["npc19315_gossip1"]="85",
-["npc19319_gossip1"]="70",
-["npc19333_gossip1"]="39",
-["npc19344_gossip1"]="82",
-["npc19344_gossip2"]="26,88",
-["npc19352_gossip1"]="27",
-["npc19361_gossip2"]="82",
-["npc19361_gossip3"]="15,89,167",
-["npc19367_gossip1"]="33",
-["npc19375_gossip1"]="23,59,97,127,166,192,217",
-["npc19401_gossip2"]="17",
-["npc19417_gossip1"]="10,21",
-["npc19466_gossip1"]="44",
-["npc19470_gossip1"]="59",
-["npc19478_gossip1"]="42",
-["npc19481_gossip3"]="50",
-["npc19481_gossip4"]="n31,60",
-["npc19481_gossip5"]="43,123",
-["npc19488_gossip2"]="74,135",
-["npc19489_gossip2"]="29,72",
-["npc19495_gossip1"]="40",
-["npc19496_gossip1"]="49",
-["npc19531_gossip1"]="7,30,70",
-["npc19539_gossip1"]="29",
-["npc19542_gossip1"]="266",
-["npc19569_gossip1"]="10,99",
-["npc19570_gossip1"]="78",
-["npc19571_gossip2"]="38",
-["npc19578_gossip1"]="23,93,114,125,219",
-["npc19617_gossip1"]="18",
-["npc19634_gossip1"]="36,97,114",
-["npc19644_gossip1"]="93",
-["npc19644_gossip2"]="40,144",
-["npc19644_gossip3"]="n104",
-["npc19644_gossip4"]="n66,221",
-["npc19644_gossip5"]="33,116,140",
-["npc19645_gossip1"]="10,30",
-["npc19669_gossip1"]="21,60,93,186",
-["npc19676_gossip1"]="22,80,137,175,202",
-["npc19678_gossip1"]="46",
-["npc19679_gossip1"]="24",
-["npc19679_gossip2"]="31",
-["npc19687_gossip1"]="46",
-["npc19687_gossip1_f"]="45",
-["npc19687_gossip2"]="54",
-["npc19687_gossip2_f"]="53",
-["npc19690_gossip1"]="15,70",
-["npc19709_gossip1"]="140",
-["npc19718_gossip1"]="89",
-["npc19718_gossip3"]="57,89",
-["npc19720_gossip1"]="15",
-["npc19728_gossip2"]="29,59",
-["npc19772_gossip1"]="105,194,275",
-["npc19773_gossip1"]="99,169,243",
-["npc19778_gossip1"]="68",
-["npc19830_gossip1"]="12,88",
-["npc19832_gossip1"]="9,42,66",
-["npc19832_gossip2"]="18,43,66,87",
-["npc19840_gossip1"]="31",
-["npc19879_gossip1"]="26,74,119,162",
-["npc19882_gossip1"]="30",
-["npc19905_gossip2"]="37",
-["npc19907_gossip2"]="22",
-["npc19908_gossip2"]="77,139,195",
-["npc19908_gossip3"]="48",
-["npc19910_gossip2"]="33",
-["npc19935_gossip1"]="55,175,232",
-["npc19935_gossip2"]="29,107",
-["npc19935_gossip3"]="43,102,157,213",
-["npc19935_gossip4"]="32,84,120",
-["npc20067_gossip1"]="39",
-["npc20068_gossip1"]="53,120",
-["npc20071_gossip1"]="65,168,212",
-["npc20071_gossip2"]="67,136,162,216",
-["npc20080_gossip1"]="50,112,151,215,232",
-["npc20081_gossip1"]="30,63",
-["npc20081_gossip1_pf"]="33,79",
-["npc20081_gossip2"]="31,65,121",
-["npc20082_gossip1"]="62",
-["npc20084_gossip1"]="79",
-["npc20084_gossip2"]="27,73,127",
-["npc20092_gossip1"]="23,125",
-["npc20092_gossip2"]="26,63,116",
-["npc20102_gossip1"]="37,92",
-["npc20102_gossip1_f"]="42,104",
-["npc20110_gossip1"]="28",
-["npc20112_gossip2"]="58",
-["npc20118_gossip2"]="54",
-["npc20119_gossip2"]="26,66",
-["npc20142_gossip1"]="59",
-["npc20159_gossip1"]="17",
-["npc20162_gossip1"]="35",
-["npc20162_gossip2"]="41,66",
-["npc20194_gossip1"]="28",
-["npc20194_gossip2"]="29,57,83",
-["npc20201_gossip1"]="22",
-["npc20201_gossip2"]="23,55",
-["npc20231_gossip1"]="37",
-["npc20232_gossip1"]="37",
-["npc20234_gossip1"]="39",
-["npc20235_gossip1"]="34",
-["npc20236_gossip1"]="11,38",
-["npc20269_gossip2"]="74",
-["npc20271_gossip2"]="16",
-["npc20273_gossip2"]="201",
-["npc20274_gossip2"]="130",
-["npc20276_gossip2"]="35",
-["npc20278_gossip1"]="14,68",
-["npc20382_gossip1"]="36",
-["npc20382_gossip2"]="67",
-["npc20383_gossip1"]="34",
-["npc20383_gossip2"]="63",
-["npc20386_gossip1"]="36",
-["npc20386_gossip2"]="63",
-["npc20389_gossip1"]="51,144,167,226",
-["npc20390_gossip1"]="37",
-["npc20390_gossip2"]="63",
-["npc20393_gossip1"]="46",
-["npc20395_gossip1"]="28",
-["npc20397_gossip1"]="38",
-["npc20406_gossip2"]="51",
-["npc20448_gossip1"]="25,100,124",
-["npc20448_gossip2"]="53,168,201,234,277",
-["npc20448_gossip3"]="32,112,152,234,272",
-["npc20448_gossip4"]="49",
-["npc20449_gossip1"]="23",
-["npc20450_gossip1"]="64",
-["npc20463_gossip1"]="n132,183",
-["npc20463_gossip2"]="94,169",
-["npc20494_gossip1"]="26,95",
-["npc20500_gossip1"]="78,90",
-["npc20510_gossip1"]="31,57,114",
-["npc20511_gossip1"]="54,89",
-["npc20518_gossip1"]="76,160,212",
-["npc20518_gossip2"]="71,147,173,227",
-["npc20548_gossip1"]="13",
-["npc20551_gossip1"]="92,123,249,291",
-["npc2055_gossip1"]="61",
-["npc20563_gossip3"]="8",
-["npc20563_gossip4"]="15,56,98",
-["npc20563_gossip5"]="15",
-["npc20563_gossip6"]="7,18,38,63,79,92,148,186",
-["npc20604_gossip1"]="63",
-["npc20612_gossip1"]="8,53",
-["npc20674_gossip1"]="18",
-["npc20674_gossip1_f"]="20",
-["npc20679_gossip1"]="36",
-["npc20724_gossip1"]="27",
-["npc20735_gossip1"]="79",
-["npc20780_gossip1"]="46,131",
-["npc20810_gossip1"]="29,63",
-["npc20903_gossip2"]="26,57",
-["npc20914_gossip2"]="50",
-["npc20920_gossip1"]="29",
-["npc20977_gossip1"]="20",
-["npc20977_gossip2"]="23",
-["npc20977_gossip3"]="18",
-["npc20985_gossip1"]="72,120,192,208",
-["npc20985_gossip2"]="41",
-["npc21024_gossip1"]="54,120",
-["npc21024_gossip2"]="58,127,212,254",
-["npc2104_gossip2"]="108",
-["npc21066_gossip1"]="34",
-["npc21088_gossip1"]="21",
-["npc21110_gossip1"]="32",
-["npc21117_gossip1"]="73",
-["npc21118_gossip1"]="45",
-["npc21118_gossip1_pf"]="48",
-["npc21118_gossip2"]="44,104",
-["npc21118_gossip2_pf"]="46,106",
-["npc21133_gossip1"]="23",
-["npc21133_gossip2"]="62",
-["npc21145_gossip1"]="22,76",
-["npc21147_gossip1"]="12,68",
-["npc21151_gossip1"]="156",
-["npc21151_gossip2"]="80,144",
-["npc21158_gossip1"]="57,144",
-["npc21158_gossip2"]="58,119,144",
-["npc21183_gossip1"]="19,33",
-["npc21183_gossip3"]="18,31,66",
-["npc21183_gossip4"]="n13,108,169,183",
-["npc21183_gossip5"]="65,111,125,154,201",
-["npc21183_gossip6"]="n110,125,157,187,212,243,281",
-["npc21183_gossip7"]="29,39,102,127,157,205",
-["npc21183_gossip8"]="29,74,122,147,172,208,246",
-["npc21183_gossip9"]="56,103,117,139,201",
-["npc21197_gossip1"]="23",
-["npc21197_gossip2"]="23,46",
-["npc2119_gossip2"]="29",
-["npc21209_gossip1"]="40",
-["npc2122_gossip1"]="30",
-["npc2122_gossip2"]="61",
-["npc2123_gossip1"]="42",
-["npc2124_gossip1"]="15",
-["npc21257_gossip1"]="78",
-["npc21277_gossip1"]="23",
-["npc21277_gossip2"]="20,31",
-["npc21279_gossip1"]="54",
-["npc21283_gossip1"]="41",
-["npc21292_gossip1"]="61",
-["npc21292_gossip2"]="33,92,124",
-["npc2130_gossip1"]="60",
-["npc2130_gossip2"]="22",
-["npc21311_gossip1"]="153",
-["npc21318_gossip1"]="31,64,92",
-["npc21318_gossip2"]="16,38,71,78,106",
-["npc2131_gossip1"]="30",
-["npc2132_gossip2"]="32,61,98",
-["npc21357_gossip1"]="148",
-["npc21357_gossip2"]="138",
-["npc21382_gossip1"]="17",
-["npc21382_gossip1_f"]="20",
-["npc21383_gossip1"]="21",
-["npc21383_gossip1_f"]="19",
-["npc21460_gossip1"]="27",
-["npc21460_gossip2"]="18,39,87",
-["npc21460_gossip3"]="18,36,58,76",
-["npc21461_gossip2"]="45",
-["npc21461_gossip3"]="46,63",
-["npc21465_gossip1"]="n",
-["npc21465_gossip2"]="n45,59,113",
-["npc21471_gossip1"]="30",
-["npc21493_gossip1"]="81,136",
-["npc21494_gossip1"]="64",
-["npc21494_gossip2"]="38,142",
-["npc21602_gossip1"]="22",
-["npc21602_gossip2"]="28",
-["npc21602_gossip3"]="21",
-["npc21637_gossip1"]="20",
-["npc21637_gossip1_f"]="16",
-["npc21657_gossip1"]="15",
-["npc21657_gossip3"]="50,144,194,205",
-["npc21657_gossip4"]="11,28,77,132,163,180",
-["npc21657_gossip5"]="19,64,89,104",
-["npc21690_gossip1"]="66",
-["npc21690_gossip2"]="62,92",
-["npc21691_gossip1"]="41",
-["npc21691_gossip2"]="23,39,67,100",
-["npc21700_gossip1"]="51",
-["npc21726_gossip1"]="42",
-["npc21727_gossip1"]="50",
-["npc21755_gossip1"]="139",
-["npc21755_gossip1_pf"]="127",
-["npc21755_gossip2"]="105,144,166",
-["npc21755_gossip2_pf"]="98,128,152",
-["npc21773_gossip1"]="17",
-["npc21797_gossip1"]="20,31",
-["npc21822_gossip1"]="40",
-["npc21824_gossip1"]="83",
-["npc21824_gossip2"]="58,95",
-["npc21860_gossip1"]="43",
-["npc21981_gossip1"]="45",
-["npc21981_gossip2"]="38,115",
-["npc21981_gossip3"]="18,34,64,117,152,178",
-["npc21983_gossip2"]="77",
-["npc21984_gossip1"]="22,49",
-["npc2198_gossip1"]="24",
-["npc22004_gossip1"]="27",
-["npc22007_gossip2"]="64,116",
-["npc22013_gossip1"]="42",
-["npc22013_gossip1_f"]="46",
-["npc22013_gossip2"]="63",
-["npc22013_gossip2_f"]="72",
-["npc22015_gossip1"]="73,85",
-["npc22015_gossip1_f"]="77,91",
-["npc22019_gossip1"]="26",
-["npc22019_gossip2"]="23",
-["npc22020_gossip1"]="36,80",
-["npc22020_gossip2"]="35,82,106",
-["npc22024_gossip2"]="67,88",
-["npc22053_gossip1"]="46",
-["npc22053_gossip2"]="39,54,69",
-["npc22099_gossip1"]="10,33,103",
-["npc2209_gossip1"]="30,81,123",
-["npc2209_gossip10"]="47",
-["npc2209_gossip11"]="9,49,86,131,188",
-["npc2209_gossip12"]="35,58,135",
-["npc2209_gossip13"]="82",
-["npc2209_gossip14"]="49,136,171",
-["npc2209_gossip16"]="67,106",
-["npc2209_gossip17"]="58,76",
-["npc2209_gossip18"]="42,104",
-["npc2209_gossip19"]="62,77,97,169",
-["npc2209_gossip2"]="16,42,95",
-["npc2209_gossip20"]="25,69,77,87,124",
-["npc2209_gossip21"]="45,100,134",
-["npc2209_gossip23"]="49,110",
-["npc2209_gossip24"]="31,81,113,150",
-["npc2209_gossip29"]="83",
-["npc2209_gossip3"]="36,46,81,115",
-["npc2209_gossip30"]="36",
-["npc2209_gossip31"]="29",
-["npc2209_gossip32"]="25",
-["npc2209_gossip33"]="52",
-["npc2209_gossip34"]="30",
-["npc2209_gossip35"]="36,64,114",
-["npc2209_gossip36"]="21,54,97",
-["npc2209_gossip38"]="50,108",
-["npc2209_gossip4"]="23,91",
-["npc2209_gossip41"]="17",
-["npc2209_gossip42"]="23,71",
-["npc2209_gossip43"]="33,84",
-["npc2209_gossip44"]="48,92",
-["npc2209_gossip5"]="32,114",
-["npc2209_gossip6"]="31,79",
-["npc2209_gossip7"]="80",
-["npc2209_gossip8"]="27",
-["npc22107_gossip1"]="37,88",
-["npc2210_gossip1"]="26,75,115",
-["npc2210_gossip10"]="62",
-["npc2210_gossip11"]="11,59,96,149,231",
-["npc2210_gossip12"]="32,52,129",
-["npc2210_gossip13"]="86",
-["npc2210_gossip14"]="56,156,190",
-["npc2210_gossip15"]="13,27,38",
-["npc2210_gossip16"]="64,105",
-["npc2210_gossip17"]="72,90",
-["npc2210_gossip18"]="44,120",
-["npc2210_gossip19"]="51,66,88,176",
-["npc2210_gossip2"]="19,47,101",
-["npc2210_gossip20"]="23,66,74,81,117",
-["npc2210_gossip21"]="38,84,118",
-["npc2210_gossip23"]="44,109",
-["npc2210_gossip24"]="31,76,106,139",
-["npc2210_gossip29"]="85",
-["npc2210_gossip3"]="32,40,70,100",
-["npc2210_gossip30"]="38",
-["npc2210_gossip31"]="32",
-["npc2210_gossip32"]="20",
-["npc2210_gossip33"]="53",
-["npc2210_gossip34"]="32",
-["npc2210_gossip35"]="30,53,93",
-["npc2210_gossip36"]="19,53,104",
-["npc2210_gossip38"]="52,114",
-["npc2210_gossip4"]="22,104",
-["npc2210_gossip41"]="17",
-["npc2210_gossip42"]="20,64",
-["npc2210_gossip43"]="37,109",
-["npc2210_gossip44"]="37,75",
-["npc2210_gossip5"]="26,100",
-["npc2210_gossip6"]="29,75",
-["npc2210_gossip7"]="87",
-["npc2210_gossip8"]="28",
-["npc2210_gossip9"]="28,69",
-["npc22113_gossip1"]="20",
-["npc22113_gossip3"]="45,77,114",
-["npc22113_gossip3_pf"]="46,75,118",
-["npc22113_gossip4"]="51,84,128",
-["npc22127_gossip1"]="36",
-["npc22149_gossip2"]="47",
-["npc22208_gossip1"]="52",
-["npc22211_gossip1"]="43",
-["npc22213_gossip1"]="14,53",
-["npc22214_gossip1"]="26",
-["npc22215_gossip1"]="25",
-["npc22231_gossip1"]="50",
-["npc22258_gossip2"]="11,38,48,80,107",
-["npc22264_gossip1"]="52,94,108",
-["npc22264_gossip2"]="38",
-["npc22264_gossip4"]="55",
-["npc22266_gossip1"]="18",
-["npc22266_gossip3"]="24",
-["npc22266_gossip3_pf"]="25",
-["npc22270_gossip1"]="26",
-["npc22270_gossip2"]="18",
-["npc22270_gossip2_pf"]="20",
-["npc22270_gossip4"]="17",
-["npc22270_gossip5"]="38",
-["npc22271_gossip4"]="14,39",
-["npc22278_gossip1"]="69,96",
-["npc22364_gossip1"]="32",
-["npc22370_gossip1"]="33",
-["npc22386_gossip1"]="42",
-["npc22420_gossip1"]="40",
-["npc22423_gossip1"]="84",
-["npc22423_gossip2"]="105,184,254",
-["npc22427_gossip1"]="23",
-["npc22432_gossip1"]="19,53",
-["npc22432_gossip2"]="20",
-["npc22442_gossip1"]="54,163,282",
-["npc22442_gossip3"]="58,154",
-["npc22442_gossip4"]="49,126,141",
-["npc22442_gossip5"]="62",
-["npc22477_gossip1"]="39",
-["npc22479_gossip2"]="83",
-["npc22541_gossip3"]="30",
-["npc22597_gossip1"]="42,90",
-["npc22628_gossip1"]="16,155",
-["npc22647_gossip2"]="72",
-["npc22647_gossip2_f"]="86",
-["npc22647_gossip3"]="94",
-["npc22647_gossip3_f"]="92",
-["npc22656_gossip1"]="85,125",
-["npc22656_gossip1_f"]="80,125",
-["npc22658_gossip1"]="56",
-["npc22722_gossip1"]="14,75,127,190,243,289",
-["npc22735_gossip1"]="42",
-["npc22736_gossip1"]="20",
-["npc22759_gossip1"]="36",
-["npc22817_gossip3"]="n31",
-["npc22817_gossip6"]="32",
-["npc22818_gossip2"]="32,53",
-["npc22818_gossip6"]="45",
-["npc22819_gossip1"]="41,148,211",
-["npc22820_gossip1"]="12,38",
-["npc22823_gossip1"]="13,42",
-["npc22832_gossip1"]="48",
-["npc22832_gossip2"]="52,110",
-["npc22899_gossip1"]="38",
-["npc22922_gossip1"]="26",
-["npc22938_gossip1"]="72,111",
-["npc22940_gossip1"]="27",
-["npc22941_gossip2"]="52,108,291",
-["npc22941_gossip2_pf"]="50,112,289",
-["npc22941_gossip3"]="83",
-["npc22995_gossip2"]="22",
-["npc22995_gossip2_pf"]="24",
-["npc23009_gossip3"]="24",
-["npc23009_gossip4"]="27",
-["npc23009_gossip6"]="42",
-["npc23009_gossip7"]="52",
-["npc23009_gossip8"]="36",
-["npc23010_gossip3"]="24",
-["npc23010_gossip4"]="28",
-["npc23010_gossip6"]="43",
-["npc23010_gossip7"]="54",
-["npc23010_gossip8"]="41",
-["npc23011_gossip3"]="28",
-["npc23011_gossip4"]="31",
-["npc23011_gossip6"]="43",
-["npc23011_gossip7"]="60",
-["npc23011_gossip8"]="42",
-["npc23012_gossip3"]="27",
-["npc23012_gossip4"]="31",
-["npc23012_gossip6"]="50",
-["npc23012_gossip7"]="59",
-["npc23012_gossip8"]="43",
-["npc23052_gossip2"]="17",
-["npc23052_gossip6"]="32",
-["npc23052_gossip7"]="32",
-["npc23052_gossip7_pf"]="31",
-["npc23053_gossip2"]="24",
-["npc23053_gossip6"]="32",
-["npc23053_gossip7"]="31",
-["npc23053_gossip7_pf"]="21",
-["npc23064_gossip3"]="30",
-["npc23064_gossip4"]="29",
-["npc23064_gossip6"]="46",
-["npc23064_gossip7"]="60",
-["npc23064_gossip8"]="43",
-["npc23089_gossip1"]="17",
-["npc23101_gossip1"]="7,21",
-["npc23110_gossip1"]="59",
-["npc23110_gossip2"]="27",
-["npc23112_gossip4"]="19",
-["npc23120_gossip1"]="33,100",
-["npc23120_gossip3"]="44",
-["npc23120_gossip4"]="102",
-["npc23128_gossip2"]="50",
-["npc23140_gossip1"]="18",
-["npc23140_gossip2"]="24",
-["npc23140_gossip3"]="49,87",
-["npc23143_gossip1"]="23",
-["npc23144_gossip1"]="13",
-["npc23145_gossip1"]="n62",
-["npc23145_gossip2"]="n59,148,166",
-["npc23191_gossip1"]="83",
-["npc23191_gossip2"]="35",
-["npc23233_gossip1"]="112",
-["npc23233_gossip2"]="n",
-["npc23233_gossip3"]="36",
-["npc23233_gossip4"]="n",
-["npc23233_gossip5"]="n",
-["npc23233_gossip6"]="125",
-["npc23233_gossip6_pf"]="138",
-["npc23253_gossip1"]="87,168,289",
-["npc23253_gossip2"]="64,94",
-["npc23268_gossip1"]="76",
-["npc2326_gossip1"]="47",
-["npc2327_gossip1"]="21",
-["npc2327_gossip2"]="13",
-["npc2327_gossip3"]="41",
-["npc2327_gossip5"]="18",
-["npc2329_gossip1"]="39",
-["npc23300_gossip1"]="n93,233",
-["npc23300_gossip2"]="20",
-["npc23300_gossip4"]="38",
-["npc23300_gossip5"]="n",
-["npc23300_gossip6"]="107",
-["npc23300_gossip6_pf"]="93",
-["npc23306_gossip1"]="31",
-["npc23316_gossip1"]="35",
-["npc23316_gossip2"]="106,154",
-["npc23316_gossip3"]="n124,189",
-["npc23316_gossip4"]="53,123",
-["npc23316_gossip5"]="34,183",
-["npc23316_gossip6"]="135",
-["npc23334_gossip1"]="43",
-["npc23334_gossip1_pf"]="31",
-["npc23334_gossip2"]="30,109",
-["npc23334_gossip2_pf"]="28,110",
-["npc23334_gossip4"]="25,165",
-["npc23334_gossip4_pf"]="27,156",
-["npc23334_gossip5"]="61",
-["npc23334_gossip5_pf"]="52",
-["npc23334_gossip6"]="n21,85",
-["npc23335_gossip1"]="7,13",
-["npc23335_gossip2"]="n",
-["npc23335_gossip3"]="64,107",
-["npc23335_gossip3_pf"]="65,114",
-["npc23335_gossip4"]="n",
-["npc23335_gossip5"]="74,162",
-["npc23363_gossip1"]="20",
-["npc23363_gossip2"]="26",
-["npc23373_gossip1"]="49,68",
-["npc23396_gossip1"]="18,37,54,89,107",
-["npc23410_gossip2"]="41",
-["npc23411_gossip1"]="28,67",
-["npc23411_gossip2"]="34,69",
-["npc23413_gossip1"]="14,112",
-["npc23413_gossip2"]="50,84",
-["npc23413_gossip2_pf"]="55,88",
-["npc23415_gossip1"]="13",
-["npc23415_gossip2"]="12",
-["npc23428_gossip1"]="77",
-["npc23428_gossip1_pf"]="82",
-["npc23428_gossip2"]="72",
-["npc23428_gossip4"]="40,66,118",
-["npc23428_gossip4_pf"]="45,74,129",
-["npc23428_gossip5"]="20",
-["npc23473_gossip1"]="92,119",
-["npc23473_gossip2"]="79,97",
-["npc23483_gossip3"]="54",
-["npc23511_gossip1"]="10",
-["npc2352_gossip1"]="29",
-["npc2352_gossip2"]="41",
-["npc2352_gossip26"]="75,166,226",
-["npc2352_gossip27"]="120,232",
-["npc2352_gossip28"]="83,179,264",
-["npc2352_gossip29"]="132,234,269",
-["npc2352_gossip30"]="103,170,255",
-["npc2352_gossip31"]="74,190",
-["npc2352_gossip32"]="65,159,205,248",
-["npc2352_gossip33"]="90,175",
-["npc2352_gossip34"]="40,130,196",
-["npc2352_gossip35"]="75,165,210",
-["npc2352_gossip36"]="47,138,222,294",
-["npc2352_gossip37"]="74,146,243",
-["npc2352_gossip38"]="80,189,222",
-["npc2352_gossip39"]="99,220",
-["npc2352_gossip4"]="47,100,153",
-["npc2352_gossip40"]="96,160,214,283",
-["npc2352_gossip41"]="189",
-["npc2352_gossip42"]="117,191",
-["npc2352_gossip43"]="131,158,279",
-["npc2352_gossip5"]="61,97",
-["npc2352_gossip6"]="56,124,152",
-["npc2352_gossip7"]="54,120,154",
-["npc23535_gossip2"]="30,61",
-["npc23546_gossip1"]="32",
-["npc23546_gossip2"]="32,55",
-["npc23558_gossip1"]="14,82",
-["npc23559_gossip1"]="38",
-["npc23559_gossip2"]="57,98",
-["npc23566_gossip1"]="32",
-["npc23567_gossip1"]="26,78",
-["npc23567_gossip2"]="14,59,73",
-["npc2357_gossip1"]="72,114,152",
-["npc2357_gossip2"]="93,169",
-["npc23600_gossip1"]="60",
-["npc23601_gossip1"]="30",
-["npc23602_gossip1"]="34,114",
-["npc2367_gossip1"]="55",
-["npc23699_gossip1"]="47",
-["npc23704_gossip1"]="58",
-["npc23710_gossip1"]="20",
-["npc23712_gossip1"]="45",
-["npc23712_gossip10"]="24",
-["npc23712_gossip11"]="18",
-["npc23712_gossip13"]="15",
-["npc23712_gossip6"]="28",
-["npc23712_gossip7"]="30",
-["npc23712_gossip8"]="37",
-["npc23712_gossip9"]="36",
-["npc23713_gossip1"]="45,75,114,121,155",
-["npc23723_gossip1"]="22",
-["npc23728_gossip1"]="n",
-["npc23728_gossip2"]="n31,51",
-["npc23731_gossip1"]="38",
-["npc23731_gossip2"]="39,62",
-["npc23732_gossip1"]="51",
-["npc23737_gossip1"]="26",
-["npc23749_gossip1"]="38,115",
-["npc23749_gossip2"]="38,80,113,198",
-["npc23773_gossip1"]="37",
-["npc23778_gossip2"]="58",
-["npc23780_gossip1"]="32,121,176",
-["npc23797_gossip1"]="34",
-["npc23804_gossip1"]="53",
-["npc23816_gossip1"]="25",
-["npc23823_gossip1"]="54,70,105,180,223",
-["npc23823_gossip2"]="55,69,112,184,221",
-["npc23823_gossip3"]="51,65,101,171,206",
-["npc23870_gossip1"]="47",
-["npc23872_gossip1"]="42",
-["npc2388_gossip26"]="71,147,200",
-["npc2388_gossip27"]="101,202",
-["npc2388_gossip28"]="74,157,237",
-["npc2388_gossip29"]="123,207,234",
-["npc2388_gossip30"]="86,144,226",
-["npc2388_gossip31"]="66,165",
-["npc2388_gossip32"]="58,138,184,226",
-["npc2388_gossip33"]="100,161",
-["npc2388_gossip34"]="36,118,180",
-["npc2388_gossip35"]="68,141,183",
-["npc2388_gossip36"]="40,118,190,243",
-["npc2388_gossip37"]="64,124,200",
-["npc2388_gossip38"]="71,162,191",
-["npc2388_gossip39"]="85,175",
-["npc2388_gossip4"]="41,86,124",
-["npc2388_gossip40"]="88,141,194,261",
-["npc2388_gossip41"]="179",
-["npc2388_gossip42"]="106,182",
-["npc2388_gossip43"]="127,155,277",
-["npc2388_gossip5"]="57,89",
-["npc2388_gossip6"]="49,135,173",
-["npc2388_gossip7"]="51,109,143",
-["npc23895_gossip1"]="14,61,134",
-["npc23895_gossip2"]="16,64,134,153",
-["npc23896_gossip1"]="20",
-["npc23906_gossip1"]="37,134",
-["npc2391_gossip1"]="19,52,101",
-["npc2391_gossip2"]="16,40,59,77",
-["npc2391_gossip3"]="24,54,99",
-["npc2391_gossip4"]="23,55,110",
-["npc23938_gossip1"]="41,68,120,148",
-["npc23949_gossip1"]="34",
-["npc23950_gossip1"]="16,36,63",
-["npc23951_gossip1"]="37",
-["npc23971_gossip2"]="26",
-["npc23971_gossip4"]="49",
-["npc23971_gossip6"]="30",
-["npc23973_gossip1"]="40",
-["npc23973_gossip2"]="26",
-["npc23973_gossip3"]="50",
-["npc23973_gossip4"]="26,67",
-["npc23988_gossip1"]="47,85,118,183",
-["npc23995_gossip1"]="22",
-["npc23998_gossip1"]="25,106",
-["npc2399_gossip2"]="46",
-["npc24027_gossip1"]="29",
-["npc24027_gossip2"]="28,79",
-["npc24027_gossip3"]="32",
-["npc24033_gossip1"]="41",
-["npc24037_gossip1"]="41",
-["npc24040_gossip1"]="9,25,31",
-["npc24057_gossip1"]="37",
-["npc24060_gossip1"]="15",
-["npc24123_gossip1"]="78",
-["npc24127_gossip1"]="77",
-["npc24129_gossip1"]="19,132",
-["npc24208_gossip1"]="13",
-["npc24251_gossip1"]="57,147",
-["npc24261_gossip1"]="88",
-["npc24273_gossip1"]="44",
-["npc24359_gossip1"]="8",
-["npc24370_gossip2"]="45",
-["npc24370_gossip2_pf"]="48",
-["npc24399_gossip1"]="20",
-["npc2439_gossip2"]="10",
-["npc24468_gossip1"]="14",
-["npc24491_gossip1"]="30",
-["npc24495_gossip1"]="45",
-["npc24497_gossip1"]="41,75",
-["npc24510_gossip1"]="11",
-["npc24519_gossip1"]="34",
-["npc24519_gossip2"]="22,51",
-["npc24519_gossip3"]="30",
-["npc24519_gossip4"]="69,125,159",
-["npc24519_gossip5"]="26",
-["npc24525_gossip1"]="16",
-["npc24525_gossip2"]="26,46",
-["npc24525_gossip3"]="29,69",
-["npc24525_gossip4"]="15,90,100",
-["npc24537_gossip1"]="43,50",
-["npc24539_gossip1"]="29",
-["npc24541_gossip1"]="21",
-["npc24544_gossip1"]="19",
-["npc2455_gossip1"]="24,70",
-["npc2455_gossip2"]="29",
-["npc2456_gossip1"]="29,82",
-["npc2456_gossip2"]="34",
-["npc2457_gossip1"]="35,93",
-["npc2457_gossip2"]="25,79",
-["npc24639_gossip1"]="60,76,105",
-["npc24643_gossip1"]="31",
-["npc2464_gossip1"]="95",
-["npc24657_gossip1"]="28",
-["npc24710_gossip1"]="34,102",
-["npc24711_gossip1"]="24,88",
-["npc24741_gossip1"]="29",
-["npc24750_gossip1"]="61,159,195,244,297",
-["npc24784_gossip1"]="78",
-["npc24788_gossip1"]="24",
-["npc24810_gossip1"]="88",
-["npc24811_gossip1"]="25,54",
-["npc24833_gossip1"]="29,123,208",
-["npc24835_gossip1"]="47",
-["npc24840_gossip1"]="41",
-["npc2485_gossip5"]="88",
-["npc2487_gossip2"]="n25,98,120",
-["npc2487_gossip3"]="53,80",
-["npc24896_gossip1"]="18,59",
-["npc2489_gossip2"]="68",
-["npc2491_gossip1"]="16,30,55,66",
-["npc24926_gossip1"]="17,25,57,127",
-["npc2492_gossip3"]="66",
-["npc24930_gossip1"]="21",
-["npc24932_gossip1"]="35",
-["npc24932_gossip2"]="36,69",
-["npc24937_gossip1"]="38",
-["npc24956_gossip1"]="13,54",
-["npc24965_gossip1"]="25",
-["npc24967_gossip1"]="20",
-["npc2496_gossip1"]="23,69,164",
-["npc2496_gossip2"]="22,165",
-["npc2496_gossip3"]="31",
-["npc24975_gossip1"]="38",
-["npc24975_gossip2"]="22,50",
-["npc2497_gossip1"]="51,96",
-["npc25009_gossip1"]="25",
-["npc25013_gossip1"]="46",
-["npc25014_gossip1"]="43",
-["npc25015_gossip1"]="45",
-["npc25016_gossip1"]="55,66,74",
-["npc25017_gossip1"]="23",
-["npc25023_gossip1"]="22",
-["npc25025_gossip1"]="23,73,136",
-["npc25046_gossip1"]="60",
-["npc25046_gossip2"]="57,95",
-["npc25053_gossip1"]="66",
-["npc25054_gossip1"]="53",
-["npc25055_gossip1"]="41",
-["npc25057_gossip1"]="57",
-["npc25059_gossip1"]="40",
-["npc25069_gossip1"]="20",
-["npc25070_gossip1"]="33",
-["npc25074_gossip1"]="70",
-["npc25074_gossip2"]="n76",
-["npc25074_gossip3"]="n64",
-["npc25074_gossip5"]="32",
-["npc25074_gossip7"]="n",
-["npc25076_gossip1"]="28,78,87,114,144",
-["npc25077_gossip1"]="54,78,129",
-["npc25088_gossip1"]="41",
-["npc25088_gossip2"]="42,70,129",
-["npc25093_gossip1"]="26",
-["npc25102_gossip2"]="17",
-["npc25108_gossip1"]="39",
-["npc25112_gossip1"]="23",
-["npc25197_gossip1"]="36,180,235",
-["npc25197_gossip2"]="34,88,122,176,222,304",
-["npc25198_gossip2"]="19",
-["npc25198_gossip3"]="33",
-["npc25198_gossip4"]="42",
-["npc25198_gossip7"]="36",
-["npc25200_gossip1"]="48,61,96",
-["npc25202_gossip1"]="32",
-["npc25202_gossip3"]="37",
-["npc25205_gossip1"]="21",
-["npc25206_gossip1"]="28",
-["npc25207_gossip1"]="42",
-["npc25208_gossip1"]="30",
-["npc25237_gossip1"]="n69,103,136,146,182,218",
-["npc25245_gossip1"]="16",
-["npc25248_gossip1"]="27",
-["npc25251_gossip1"]="42",
-["npc25251_gossip2"]="30",
-["npc25251_gossip3"]="22,61",
-["npc25256_gossip1"]="n32,103",
-["npc25257_gossip1"]="39",
-["npc25314_gossip1"]="14",
-["npc25339_gossip1"]="21",
-["npc25374_gossip1"]="15",
-["npc25376_gossip1"]="31",
-["npc25379_gossip1"]="44,98,126",
-["npc25395_gossip1"]="36",
-["npc25459_gossip1"]="48,153,208",
-["npc2545_gossip1"]="40,71,107",
-["npc25475_gossip1"]="36",
-["npc25476_gossip1"]="45,136,196",
-["npc25503_gossip1"]="n190,252,284",
-["npc25504_gossip1"]="n6",
-["npc25580_gossip1"]="25,54",
-["npc25589_gossip1"]="25,88",
-["npc25590_gossip10"]="92,134,201,327",
-["npc25590_gossip11"]="118,147,171",
-["npc25590_gossip2"]="38",
-["npc25590_gossip3"]="23,42,175,202,277",
-["npc25590_gossip4"]="52,86,150,174,235",
-["npc25590_gossip5"]="49,125,184",
-["npc25590_gossip6"]="56,75,152,215,291",
-["npc25590_gossip7"]="50,134,184,234,282",
-["npc25590_gossip8"]="34,84,206,295",
-["npc25590_gossip9"]="60,151,228,322",
-["npc25632_gossip1"]="53",
-["npc25638_gossip1"]="35,98,121,200",
-["npc25697_gossip1"]="44",
-["npc25702_gossip1"]="8",
-["npc25702_gossip2"]="9,32",
-["npc25705_gossip1"]="18",
-["npc25736_gossip1"]="14",
-["npc25754_gossip1"]="36",
-["npc25754_gossip1_f"]="36",
-["npc25809_gossip1"]="25,78",
-["npc25809_gossip2"]="72,141,167",
-["npc25825_gossip1"]="40",
-["npc25827_gossip1"]="30",
-["npc25828_gossip1"]="19",
-["npc25883_gossip1"]="107,176",
-["npc25884_gossip1"]="89,157",
-["npc25887_gossip1"]="84,146",
-["npc25888_gossip1"]="81,136",
-["npc25889_gossip1"]="88,144",
-["npc25890_gossip1"]="84,143",
-["npc25891_gossip1"]="85,115",
-["npc25892_gossip1"]="81,132",
-["npc25893_gossip1"]="85,157",
-["npc25894_gossip1"]="84,140",
-["npc25895_gossip1"]="104,174",
-["npc25896_gossip1"]="82,137",
-["npc25897_gossip1"]="74,125",
-["npc25898_gossip1"]="99,164",
-["npc25899_gossip1"]="83,142",
-["npc25900_gossip1"]="84,142",
-["npc25901_gossip1"]="87,156",
-["npc25902_gossip1"]="114,184",
-["npc25903_gossip1"]="99,168",
-["npc25904_gossip1"]="77,123",
-["npc25905_gossip1"]="106,175",
-["npc25906_gossip1"]="86,135",
-["npc25907_gossip1"]="84,147",
-["npc25908_gossip1"]="114,182",
-["npc25909_gossip1"]="80,128",
-["npc25910_gossip1"]="90,159",
-["npc25911_gossip1"]="90,150",
-["npc25912_gossip1"]="95,157",
-["npc25913_gossip1"]="74,116",
-["npc25914_gossip1"]="78,133",
-["npc25915_gossip1"]="91,144",
-["npc25916_gossip1"]="79,132",
-["npc25917_gossip1"]="70,122",
-["npc25918_gossip1"]="115,194",
-["npc25919_gossip1"]="77,135",
-["npc25920_gossip1"]="87,146",
-["npc25921_gossip1"]="88,156",
-["npc25922_gossip1"]="98,175",
-["npc25923_gossip1"]="83,138",
-["npc25925_gossip1"]="94,150",
-["npc25926_gossip1"]="96,164",
-["npc25927_gossip1"]="96,164",
-["npc25928_gossip1"]="108,186",
-["npc25929_gossip1"]="83,137",
-["npc25930_gossip1"]="85,148",
-["npc25931_gossip1"]="101,175",
-["npc25932_gossip1"]="74,125",
-["npc25933_gossip1"]="86,151",
-["npc25934_gossip1"]="87,149",
-["npc25935_gossip1"]="83,144",
-["npc25936_gossip1"]="112,196",
-["npc25937_gossip1"]="82,144",
-["npc25938_gossip1"]="98,167",
-["npc25939_gossip1"]="89,149",
-["npc25940_gossip1"]="101,174",
-["npc25941_gossip1"]="88,153",
-["npc25942_gossip1"]="94,164",
-["npc25943_gossip1"]="81,139",
-["npc25944_gossip1"]="89,143",
-["npc25945_gossip1"]="103,180",
-["npc25946_gossip1"]="85,153",
-["npc25947_gossip1"]="85,149",
-["npc25950_gossip1"]="52",
-["npc25962_gossip4"]="12",
-["npc25967_gossip1"]="44",
-["npc25975_gossip4"]="15",
-["npc25994_gossip4"]="10",
-["npc26083_gossip1"]="51",
-["npc26084_gossip1"]="20",
-["npc26085_gossip1"]="37",
-["npc26085_gossip2"]="38,75",
-["npc26110_gossip1"]="31",
-["npc26113_gossip4"]="10",
-["npc26117_gossip1"]="19",
-["npc26117_gossip4"]="20,56",
-["npc26117_gossip5"]="21,82,137,179,204,259",
-["npc26117_gossip6"]="65,124,218,283,334",
-["npc26169_gossip1"]="20",
-["npc26170_gossip1"]="39",
-["npc26170_gossip2"]="31",
-["npc26170_gossip3"]="38,66",
-["npc26170_gossip4"]="33,62",
-["npc26179_gossip2"]="38",
-["npc26184_gossip2"]="35",
-["npc26194_gossip1"]="237",
-["npc26206_gossip10"]="44",
-["npc26206_gossip11"]="9",
-["npc26206_gossip2"]="10,28",
-["npc26206_gossip9"]="29",
-["npc26212_gossip1"]="37,56",
-["npc26213_gossip1"]="22",
-["npc26218_gossip1"]="57",
-["npc26221_gossip1"]="45",
-["npc26221_gossip1_m"]="50",
-["npc2627_gossip1"]="37,57",
-["npc2627_gossip2"]="24,53",
-["npc2627_gossip3"]="22",
-["npc26377_gossip1"]="13",
-["npc26379_gossip1"]="52",
-["npc26415_gossip1"]="22",
-["npc26422_gossip1"]="33",
-["npc26422_gossip3"]="25",
-["npc26422_gossip4"]="36",
-["npc26423_gossip3"]="n33,46,92",
-["npc26424_gossip1"]="97",
-["npc26471_gossip1"]="8",
-["npc26473_gossip1"]="57",
-["npc26484_gossip1"]="24",
-["npc26485_gossip1"]="29",
-["npc26519_gossip1"]="32",
-["npc26527_gossip1"]="20",
-["npc26527_gossip2"]="31",
-["npc26537_gossip1"]="10,46",
-["npc26538_gossip1"]="17,58",
-["npc26539_gossip1"]="42,88",
-["npc26540_gossip1"]="10,37",
-["npc26548_gossip1"]="27",
-["npc26549_gossip1"]="7,25,69",
-["npc26557_gossip1"]="65",
-["npc26564_gossip1"]="14,52",
-["npc26588_gossip2"]="26",
-["npc26596_gossip1"]="10",
-["npc26596_gossip2"]="20",
-["npc26604_gossip1"]="13",
-["npc26618_gossip1"]="42",
-["npc26619_gossip1"]="12,44,72,96,194,250,353",
-["npc26619_gossip1_f"]="12,38,61,81,158,206,276",
-["npc26647_gossip1"]="7,15",
-["npc2664_gossip1"]="23",
-["npc26659_gossip1"]="22,62",
-["npc26660_gossip1"]="22",
-["npc26661_gossip1"]="50",
-["npc26709_gossip1"]="30",
-["npc26854_gossip3"]="31",
-["npc26854_gossip4"]="42",
-["npc26854_gossip5"]="42",
-["npc26859_gossip1"]="45",
-["npc26860_gossip1"]="95",
-["npc26868_gossip1"]="24",
-["npc26875_gossip1"]="35",
-["npc26935_gossip1"]="62",
-["npc26985_gossip1"]="27",
-["npc2700_gossip1"]="27",
-["npc27037_gossip1"]="17",
-["npc27040_gossip1"]="37",
-["npc2704_gossip1"]="14",
-["npc27060_gossip1"]="23",
-["npc27066_gossip1"]="23",
-["npc27069_gossip1"]="71",
-["npc27125_gossip1"]="63",
-["npc27136_gossip1"]="92,142",
-["npc27148_gossip2"]="23",
-["npc27155_gossip1"]="112",
-["npc27174_gossip2"]="27",
-["npc2788_gossip1"]="16",
-["npc2788_gossip3"]="22,52",
-["npc2789_gossip1"]="28",
-["npc2798_gossip1"]="55",
-["npc2804_gossip3"]="26",
-["npc2808_gossip1"]="33",
-["npc2834_gossip1"]="67",
-["npc2836_gossip1"]="5,22,59,77",
-["npc2836_gossip2"]="15,31,66,78,90,103",
-["npc2837_gossip1"]="54,67",
-["npc2837_gossip3"]="32,70",
-["npc2846_gossip2"]="32",
-["npc2846_gossip3"]="20,46",
-["npc2855_gossip2"]="29,48,70,105",
-["npc2857_gossip1"]="22",
-["npc2857_gossip2"]="20,29,48,71",
-["npc2859_gossip1"]="29",
-["npc2918_gossip1"]="23,81,123,180,228,304,403,428",
-["npc2941_gossip1"]="78",
-["npc2943_gossip1"]="52,145",
-["npc2980_gossip1"]="46",
-["npc2981_gossip1"]="30",
-["npc2998_gossip1"]="31,82,115",
-["npc2998_gossip1_pf"]="34,79,111",
-["npc3001_gossip1"]="24",
-["npc3004_gossip1"]="23",
-["npc3004_gossip2"]="35,65",
-["npc3004_gossip3"]="44,68",
-["npc3007_gossip1"]="48,79",
-["npc3007_gossip2"]="44,68,106",
-["npc3007_gossip3"]="54,83",
-["npc3008_gossip1"]="33,82",
-["npc3008_gossip2"]="34,84",
-["npc3009_gossip1"]="60,92",
-["npc3009_gossip2"]="45,64,86",
-["npc3009_gossip3"]="64",
-["npc3011_gossip1"]="47",
-["npc3011_gossip2"]="36,59,100",
-["npc3011_gossip3"]="27,43,81",
-["npc3013_gossip1"]="28",
-["npc3026_gossip2"]="57",
-["npc3026_gossip3"]="52",
-["npc3028_gossip1"]="65",
-["npc3030_gossip1"]="31",
-["npc3031_gossip1"]="27",
-["npc3032_gossip1"]="27",
-["npc3033_gossip2"]="21,62,114,193",
-["npc3034_gossip2"]="24",
-["npc3036_gossip2"]="27",
-["npc3039_gossip1"]="29,141",
-["npc3044_gossip1"]="50",
-["npc3044_gossip2"]="32,85",
-["npc3046_gossip1"]="60",
-["npc3047_gossip1"]="13",
-["npc3048_gossip1"]="12",
-["npc3049_gossip1"]="18",
-["npc3052_gossip1"]="20",
-["npc3052_gossip2"]="21",
-["npc3057_gossip1"]="42,92,133,199",
-["npc3060_gossip2"]="31",
-["npc3062_gossip1"]="28",
-["npc3064_gossip2"]="14,47,95",
-["npc3066_gossip1"]="31",
-["npc3067_gossip2"]="52",
-["npc3067_gossip3"]="39",
-["npc3069_gossip1"]="58,115",
-["npc3069_gossip2"]="33,59,116",
-["npc3069_gossip3"]="97,151,182",
-["npc3084_gossip10"]="65,106",
-["npc3084_gossip10_f"]="75,134",
-["npc3084_gossip11"]="95",
-["npc3084_gossip11_f"]="90",
-["npc3084_gossip12"]="22",
-["npc3084_gossip12_f"]="19",
-["npc3084_gossip13"]="35,62",
-["npc3084_gossip13_f"]="38,68",
-["npc3084_gossip14"]="58",
-["npc3084_gossip14_f"]="57",
-["npc3084_gossip15"]="50,81",
-["npc3084_gossip15_f"]="52,85",
-["npc3084_gossip16"]="30",
-["npc3084_gossip16_f"]="45",
-["npc3084_gossip17"]="27,55",
-["npc3084_gossip17_f"]="29,64",
-["npc3084_gossip18"]="53",
-["npc3084_gossip18_f"]="59",
-["npc3084_gossip19"]="48,93",
-["npc3084_gossip19_f"]="62,115",
-["npc3084_gossip2"]="41,78",
-["npc3084_gossip20"]="60,84",
-["npc3084_gossip20_f"]="65,94",
-["npc3084_gossip21"]="72",
-["npc3084_gossip21_f"]="75",
-["npc3084_gossip22"]="73,121",
-["npc3084_gossip22_f"]="81,140",
-["npc3084_gossip24"]="28",
-["npc3084_gossip24_f"]="29",
-["npc3084_gossip25"]="61",
-["npc3084_gossip25_f"]="71",
-["npc3084_gossip26"]="67",
-["npc3084_gossip26_f"]="73",
-["npc3084_gossip27"]="59,89",
-["npc3084_gossip27_f"]="67,93",
-["npc3084_gossip28"]="47,90",
-["npc3084_gossip28_f"]="39,76",
-["npc3084_gossip2_f"]="40,80",
-["npc3084_gossip3"]="40,65",
-["npc3084_gossip32"]="32",
-["npc3084_gossip32_f"]="33",
-["npc3084_gossip35"]="40,57",
-["npc3084_gossip35_f"]="49,71",
-["npc3084_gossip36"]="35",
-["npc3084_gossip36_f"]="38",
-["npc3084_gossip37"]="36",
-["npc3084_gossip37_f"]="41",
-["npc3084_gossip3_f"]="53,82",
-["npc3084_gossip4"]="46",
-["npc3084_gossip41"]="38",
-["npc3084_gossip41_f"]="45",
-["npc3084_gossip42"]="68",
-["npc3084_gossip42_f"]="72",
-["npc3084_gossip45"]="50",
-["npc3084_gossip45_f"]="51",
-["npc3084_gossip46"]="27,34",
-["npc3084_gossip46_f"]="36,44",
-["npc3084_gossip47"]="32",
-["npc3084_gossip47_f"]="34",
-["npc3084_gossip48"]="42,72",
-["npc3084_gossip48_f"]="44,74",
-["npc3084_gossip49"]="32,67",
-["npc3084_gossip49_f"]="33,63",
-["npc3084_gossip4_f"]="49",
-["npc3084_gossip5"]="53",
-["npc3084_gossip50"]="60",
-["npc3084_gossip50_f"]="60",
-["npc3084_gossip51"]="43,69",
-["npc3084_gossip51_f"]="48,76",
-["npc3084_gossip52"]="43,83,118",
-["npc3084_gossip52_f"]="50,91,136",
-["npc3084_gossip53"]="46",
-["npc3084_gossip53_f"]="41",
-["npc3084_gossip54"]="31,64,95",
-["npc3084_gossip54_f"]="35,72,105",
-["npc3084_gossip55"]="29,136",
-["npc3084_gossip55_f"]="28,136",
-["npc3084_gossip56"]="61",
-["npc3084_gossip56_f"]="60",
-["npc3084_gossip57"]="42",
-["npc3084_gossip57_f"]="40",
-["npc3084_gossip59"]="28",
-["npc3084_gossip59_f"]="31",
-["npc3084_gossip5_f"]="64",
-["npc3084_gossip6"]="48,80",
-["npc3084_gossip6_f"]="51,86",
-["npc3084_gossip7"]="39,96",
-["npc3084_gossip7_f"]="44,112",
-["npc3084_gossip8"]="60,101",
-["npc3084_gossip8_f"]="60,101",
-["npc3084_gossip9"]="66,99",
-["npc3084_gossip9_f"]="77,122",
-["npc3087_gossip2"]="39",
-["npc3087_gossip3"]="52",
-["npc3136_gossip1"]="49,100",
-["npc3136_gossip4"]="32",
-["npc3137_gossip1"]="29",
-["npc3142_gossip1"]="85",
-["npc3143_gossip1"]="65",
-["npc3144_gossip2"]="53,87,198",
-["npc3144_gossip3"]="72,102,198,239,332",
-["npc3144_gossip4"]="13,39,81,140",
-["npc3144_gossip5"]="34,80,145,257,287,312",
-["npc3144_gossip6"]="n21,66,98,140,159,226",
-["npc3144_gossip7"]="n12,60,90,143,157",
-["npc3144_gossip8"]="17,47,78,113,145,174,195,233,252,303,329,357,398,420",
-["npc3149_gossip1"]="49,71,143,203",
-["npc3150_gossip1"]="31,68",
-["npc3153_gossip1"]="26",
-["npc3157_gossip1"]="30",
-["npc3169_gossip1"]="19",
-["npc3170_gossip3"]="41",
-["npc3173_gossip1"]="29",
-["npc3179_gossip1"]="68",
-["npc3181_gossip1"]="46",
-["npc3184_gossip1"]="29,67",
-["npc3184_gossip2"]="18,29,45",
-["npc3212_gossip1"]="25,54,104,144",
-["npc3212_gossip10"]="56,76,150",
-["npc3212_gossip11"]="30,71",
-["npc3212_gossip12"]="54,118",
-["npc3212_gossip13"]="69,98",
-["npc3212_gossip14"]="41,78,114",
-["npc3212_gossip15"]="56,125",
-["npc3212_gossip16"]="77,109",
-["npc3212_gossip17"]="43,100",
-["npc3212_gossip18"]="19,63",
-["npc3212_gossip19"]="16,25,43,76,102",
-["npc3212_gossip2"]="40,78,115",
-["npc3212_gossip21"]="53,85,137",
-["npc3212_gossip22"]="51",
-["npc3212_gossip23"]="30",
-["npc3212_gossip24"]="37",
-["npc3212_gossip27"]="33",
-["npc3212_gossip28"]="39",
-["npc3212_gossip29"]="41",
-["npc3212_gossip3"]="47,116",
-["npc3212_gossip31"]="75",
-["npc3212_gossip32"]="49",
-["npc3212_gossip33"]="59",
-["npc3212_gossip34"]="55",
-["npc3212_gossip36"]="27",
-["npc3212_gossip37"]="69,136",
-["npc3212_gossip38"]="60",
-["npc3212_gossip39"]="58,93,124",
-["npc3212_gossip4"]="43",
-["npc3212_gossip5"]="30,63",
-["npc3212_gossip6"]="58",
-["npc3212_gossip7"]="52",
-["npc3212_gossip8"]="60",
-["npc3212_gossip9"]="66,108",
-["npc3215_gossip1"]="32,64,120,162",
-["npc3215_gossip10"]="51,59,129",
-["npc3215_gossip11"]="27,65",
-["npc3215_gossip12"]="50,110",
-["npc3215_gossip13"]="73,103",
-["npc3215_gossip14"]="38,72,104",
-["npc3215_gossip15"]="66,132",
-["npc3215_gossip16"]="83,111",
-["npc3215_gossip17"]="48,109",
-["npc3215_gossip18"]="18,68",
-["npc3215_gossip19"]="15,22,37,69,99",
-["npc3215_gossip2"]="37,73,108",
-["npc3215_gossip21"]="55,88,129",
-["npc3215_gossip22"]="51",
-["npc3215_gossip23"]="34",
-["npc3215_gossip24"]="36",
-["npc3215_gossip27"]="35",
-["npc3215_gossip28"]="38",
-["npc3215_gossip29"]="41",
-["npc3215_gossip3"]="46,114",
-["npc3215_gossip31"]="66",
-["npc3215_gossip32"]="50",
-["npc3215_gossip33"]="63",
-["npc3215_gossip34"]="50",
-["npc3215_gossip36"]="28",
-["npc3215_gossip37"]="58,115",
-["npc3215_gossip38"]="67",
-["npc3215_gossip39"]="57,91,120",
-["npc3215_gossip4"]="41",
-["npc3215_gossip5"]="32,69",
-["npc3215_gossip6"]="64",
-["npc3215_gossip7"]="50",
-["npc3215_gossip8"]="52",
-["npc3215_gossip9"]="62,101",
-["npc3216_gossip1"]="64",
-["npc3216_gossip2"]="22,99,164,176",
-["npc3216_gossip3"]="20,52,132,212",
-["npc3216_gossip4"]="11,78,126,202",
-["npc3217_gossip1"]="24,50,99,139",
-["npc3217_gossip10"]="53,70,137",
-["npc3217_gossip11"]="28,67",
-["npc3217_gossip12"]="55,123",
-["npc3217_gossip13"]="74,102",
-["npc3217_gossip14"]="34,64,95",
-["npc3217_gossip15"]="56,126",
-["npc3217_gossip16"]="82,117",
-["npc3217_gossip17"]="39,95",
-["npc3217_gossip18"]="24,71",
-["npc3217_gossip19"]="15,24,42,70,98",
-["npc3217_gossip2"]="35,75,113",
-["npc3217_gossip21"]="46,78,123",
-["npc3217_gossip22"]="52",
-["npc3217_gossip23"]="32",
-["npc3217_gossip24"]="34",
-["npc3217_gossip27"]="36",
-["npc3217_gossip28"]="35",
-["npc3217_gossip29"]="43",
-["npc3217_gossip3"]="48,114",
-["npc3217_gossip31"]="64",
-["npc3217_gossip32"]="52",
-["npc3217_gossip33"]="65",
-["npc3217_gossip34"]="48",
-["npc3217_gossip36"]="34",
-["npc3217_gossip37"]="60,115",
-["npc3217_gossip38"]="66",
-["npc3217_gossip39"]="53,83,116",
-["npc3217_gossip4"]="45",
-["npc3217_gossip5"]="36,70",
-["npc3217_gossip6"]="62",
-["npc3217_gossip7"]="50",
-["npc3217_gossip8"]="57",
-["npc3217_gossip9"]="68,109",
-["npc3218_gossip1"]="24,51,96,137",
-["npc3218_gossip10"]="46,55,129",
-["npc3218_gossip11"]="24,58",
-["npc3218_gossip12"]="46,101",
-["npc3218_gossip13"]="67,91",
-["npc3218_gossip14"]="26,51,77",
-["npc3218_gossip15"]="47,104",
-["npc3218_gossip16"]="70,100",
-["npc3218_gossip17"]="37,89",
-["npc3218_gossip18"]="17,56",
-["npc3218_gossip19"]="16,25,41,66,91",
-["npc3218_gossip2"]="32,68,100",
-["npc3218_gossip21"]="46,75,112",
-["npc3218_gossip22"]="44",
-["npc3218_gossip23"]="26",
-["npc3218_gossip24"]="34",
-["npc3218_gossip27"]="28",
-["npc3218_gossip28"]="32",
-["npc3218_gossip29"]="37",
-["npc3218_gossip3"]="40,98",
-["npc3218_gossip31"]="56",
-["npc3218_gossip32"]="42",
-["npc3218_gossip33"]="51",
-["npc3218_gossip34"]="43",
-["npc3218_gossip36"]="26",
-["npc3218_gossip37"]="53,107",
-["npc3218_gossip38"]="56",
-["npc3218_gossip39"]="42,69,94",
-["npc3218_gossip4"]="38",
-["npc3218_gossip5"]="29,60",
-["npc3218_gossip6"]="54",
-["npc3218_gossip7"]="41",
-["npc3218_gossip8"]="45",
-["npc3218_gossip9"]="64,103",
-["npc3219_gossip1"]="25,52,97,134",
-["npc3219_gossip10"]="54,66,132",
-["npc3219_gossip11"]="28,67",
-["npc3219_gossip12"]="50,107",
-["npc3219_gossip13"]="76,106",
-["npc3219_gossip14"]="33,67,97",
-["npc3219_gossip15"]="55,118",
-["npc3219_gossip16"]="82,113",
-["npc3219_gossip17"]="45,99",
-["npc3219_gossip18"]="16,53",
-["npc3219_gossip19"]="17,26,40,64,86",
-["npc3219_gossip2"]="40,79,116",
-["npc3219_gossip21"]="46,75,115",
-["npc3219_gossip22"]="49",
-["npc3219_gossip23"]="32",
-["npc3219_gossip24"]="28",
-["npc3219_gossip27"]="35",
-["npc3219_gossip28"]="34",
-["npc3219_gossip29"]="40",
-["npc3219_gossip3"]="50,119",
-["npc3219_gossip31"]="69",
-["npc3219_gossip32"]="49",
-["npc3219_gossip33"]="67",
-["npc3219_gossip34"]="45",
-["npc3219_gossip36"]="23",
-["npc3219_gossip37"]="63,126",
-["npc3219_gossip38"]="63",
-["npc3219_gossip39"]="40,64,86",
-["npc3219_gossip4"]="40",
-["npc3219_gossip5"]="30,63",
-["npc3219_gossip6"]="56",
-["npc3219_gossip7"]="55",
-["npc3219_gossip8"]="51",
-["npc3219_gossip9"]="67,115",
-["npc3220_gossip1"]="24,53,100,140",
-["npc3220_gossip10"]="51,65,129",
-["npc3220_gossip11"]="23,57",
-["npc3220_gossip12"]="48,108",
-["npc3220_gossip13"]="73,102",
-["npc3220_gossip14"]="27,54,83",
-["npc3220_gossip15"]="53,118",
-["npc3220_gossip16"]="75,105",
-["npc3220_gossip17"]="55,131",
-["npc3220_gossip18"]="21,62",
-["npc3220_gossip19"]="16,23,39,64,88",
-["npc3220_gossip2"]="36,70,122",
-["npc3220_gossip21"]="42,70,107",
-["npc3220_gossip22"]="43",
-["npc3220_gossip23"]="28",
-["npc3220_gossip24"]="34",
-["npc3220_gossip27"]="35",
-["npc3220_gossip28"]="36",
-["npc3220_gossip29"]="44",
-["npc3220_gossip3"]="45,104",
-["npc3220_gossip31"]="58",
-["npc3220_gossip32"]="43",
-["npc3220_gossip33"]="53",
-["npc3220_gossip34"]="55",
-["npc3220_gossip36"]="26",
-["npc3220_gossip37"]="58,110",
-["npc3220_gossip38"]="60",
-["npc3220_gossip39"]="44,71,96",
-["npc3220_gossip4"]="46",
-["npc3220_gossip5"]="28,58",
-["npc3220_gossip6"]="59",
-["npc3220_gossip7"]="49",
-["npc3220_gossip8"]="55",
-["npc3220_gossip9"]="67,109",
-["npc3221_gossip1"]="28,60,113,158",
-["npc3221_gossip10"]="63,74,152",
-["npc3221_gossip11"]="30,72",
-["npc3221_gossip12"]="55,119",
-["npc3221_gossip13"]="83,115",
-["npc3221_gossip14"]="29,59,87",
-["npc3221_gossip15"]="57,143",
-["npc3221_gossip16"]="81,113",
-["npc3221_gossip17"]="46,108",
-["npc3221_gossip18"]="19,63",
-["npc3221_gossip19"]="15,27,46,79,102",
-["npc3221_gossip2"]="42,83,127",
-["npc3221_gossip21"]="56,90,138",
-["npc3221_gossip22"]="53",
-["npc3221_gossip23"]="32",
-["npc3221_gossip24"]="39",
-["npc3221_gossip27"]="32",
-["npc3221_gossip28"]="38",
-["npc3221_gossip29"]="45",
-["npc3221_gossip3"]="58,138",
-["npc3221_gossip31"]="74",
-["npc3221_gossip32"]="51",
-["npc3221_gossip33"]="66",
-["npc3221_gossip34"]="50",
-["npc3221_gossip36"]="30",
-["npc3221_gossip37"]="60,140",
-["npc3221_gossip38"]="62",
-["npc3221_gossip39"]="52,87,116",
-["npc3221_gossip4"]="43",
-["npc3221_gossip5"]="34,71",
-["npc3221_gossip6"]="62",
-["npc3221_gossip7"]="50",
-["npc3221_gossip8"]="56",
-["npc3221_gossip9"]="74,136",
-["npc3222_gossip1"]="28,62,124,182",
-["npc3222_gossip10"]="64,73,150",
-["npc3222_gossip11"]="33,80",
-["npc3222_gossip12"]="68,142",
-["npc3222_gossip13"]="82,116",
-["npc3222_gossip14"]="37,78,116",
-["npc3222_gossip15"]="74,164",
-["npc3222_gossip16"]="101,141",
-["npc3222_gossip17"]="44,108",
-["npc3222_gossip18"]="19,72",
-["npc3222_gossip19"]="17,28,54,93,126",
-["npc3222_gossip2"]="38,80,122",
-["npc3222_gossip21"]="59,92,143",
-["npc3222_gossip22"]="60",
-["npc3222_gossip23"]="34",
-["npc3222_gossip24"]="45",
-["npc3222_gossip27"]="41",
-["npc3222_gossip28"]="44",
-["npc3222_gossip29"]="49",
-["npc3222_gossip3"]="74,160",
-["npc3222_gossip31"]="71",
-["npc3222_gossip32"]="50",
-["npc3222_gossip33"]="67",
-["npc3222_gossip34"]="62",
-["npc3222_gossip36"]="31",
-["npc3222_gossip37"]="76,139",
-["npc3222_gossip38"]="70",
-["npc3222_gossip39"]="49,84,117",
-["npc3222_gossip4"]="47",
-["npc3222_gossip5"]="37,73",
-["npc3222_gossip6"]="75",
-["npc3222_gossip7"]="58",
-["npc3222_gossip8"]="65",
-["npc3222_gossip9"]="88,143",
-["npc3223_gossip1"]="30,59,112,152",
-["npc3223_gossip10"]="59,68,136",
-["npc3223_gossip11"]="25,62",
-["npc3223_gossip12"]="51,117",
-["npc3223_gossip13"]="66,94",
-["npc3223_gossip14"]="33,62,94",
-["npc3223_gossip15"]="62,128",
-["npc3223_gossip16"]="91,127",
-["npc3223_gossip17"]="41,99",
-["npc3223_gossip18"]="10,51",
-["npc3223_gossip19"]="17,27,44,73,95",
-["npc3223_gossip2"]="33,69,104",
-["npc3223_gossip21"]="50,80,120",
-["npc3223_gossip22"]="42",
-["npc3223_gossip23"]="26",
-["npc3223_gossip24"]="35",
-["npc3223_gossip27"]="30",
-["npc3223_gossip28"]="33",
-["npc3223_gossip29"]="42",
-["npc3223_gossip3"]="51,122",
-["npc3223_gossip31"]="60",
-["npc3223_gossip32"]="45",
-["npc3223_gossip33"]="53",
-["npc3223_gossip34"]="58",
-["npc3223_gossip36"]="28",
-["npc3223_gossip37"]="62,124",
-["npc3223_gossip38"]="55",
-["npc3223_gossip39"]="57,90,126",
-["npc3223_gossip4"]="41",
-["npc3223_gossip5"]="32,65",
-["npc3223_gossip6"]="50",
-["npc3223_gossip7"]="51",
-["npc3223_gossip8"]="54",
-["npc3223_gossip9"]="71,120",
-["npc3224_gossip1"]="24,52,99,140",
-["npc3224_gossip10"]="54,71,136",
-["npc3224_gossip11"]="22,57",
-["npc3224_gossip12"]="52,116",
-["npc3224_gossip13"]="73,101",
-["npc3224_gossip14"]="30,57,87",
-["npc3224_gossip15"]="59,127",
-["npc3224_gossip16"]="80,112",
-["npc3224_gossip17"]="42,97",
-["npc3224_gossip18"]="18,61",
-["npc3224_gossip19"]="15,24,41,73,100",
-["npc3224_gossip2"]="35,67,106",
-["npc3224_gossip21"]="51,83,126",
-["npc3224_gossip22"]="44",
-["npc3224_gossip23"]="30",
-["npc3224_gossip24"]="36",
-["npc3224_gossip27"]="31",
-["npc3224_gossip28"]="34",
-["npc3224_gossip29"]="38",
-["npc3224_gossip3"]="46,105",
-["npc3224_gossip31"]="67",
-["npc3224_gossip32"]="46",
-["npc3224_gossip33"]="57",
-["npc3224_gossip34"]="47",
-["npc3224_gossip36"]="29",
-["npc3224_gossip37"]="57,110",
-["npc3224_gossip38"]="59",
-["npc3224_gossip39"]="56,88,118",
-["npc3224_gossip4"]="40",
-["npc3224_gossip5"]="30,61",
-["npc3224_gossip6"]="61",
-["npc3224_gossip7"]="53",
-["npc3224_gossip8"]="59",
-["npc3224_gossip9"]="66,110",
-["npc3230_gossip1"]="32,103,145",
-["npc3290_gossip1"]="15",
-["npc3290_gossip2"]="43",
-["npc3296_gossip10"]="58",
-["npc3296_gossip10_f"]="45",
-["npc3296_gossip11"]="34,101",
-["npc3296_gossip11_f"]="29,92",
-["npc3296_gossip12"]="28,70",
-["npc3296_gossip12_f"]="23,59",
-["npc3296_gossip13"]="82,176,230",
-["npc3296_gossip13_f"]="71,131,170",
-["npc3296_gossip14"]="66",
-["npc3296_gossip14_f"]="51",
-["npc3296_gossip15"]="56",
-["npc3296_gossip15_f"]="46",
-["npc3296_gossip16"]="40",
-["npc3296_gossip16_f"]="39",
-["npc3296_gossip17"]="27",
-["npc3296_gossip17_f"]="23",
-["npc3296_gossip18"]="36",
-["npc3296_gossip18_f"]="34",
-["npc3296_gossip19"]="33",
-["npc3296_gossip19_f"]="25",
-["npc3296_gossip2"]="56",
-["npc3296_gossip20"]="28,88",
-["npc3296_gossip20_f"]="32,86",
-["npc3296_gossip21"]="61,119",
-["npc3296_gossip21_f"]="52,105",
-["npc3296_gossip22"]="50",
-["npc3296_gossip22_f"]="54",
-["npc3296_gossip23"]="57",
-["npc3296_gossip23_f"]="59",
-["npc3296_gossip24"]="55",
-["npc3296_gossip24_f"]="58",
-["npc3296_gossip25"]="30",
-["npc3296_gossip25_f"]="22",
-["npc3296_gossip26"]="22,39,58",
-["npc3296_gossip26_f"]="18,32,45",
-["npc3296_gossip28"]="46,106,149",
-["npc3296_gossip28_f"]="46,108,152",
-["npc3296_gossip29"]="44",
-["npc3296_gossip29_f"]="39",
-["npc3296_gossip2_f"]="21",
-["npc3296_gossip30"]="42,63,89",
-["npc3296_gossip30_f"]="32,48,68",
-["npc3296_gossip31"]="30",
-["npc3296_gossip31_f"]="30",
-["npc3296_gossip33"]="62",
-["npc3296_gossip33_f"]="47",
-["npc3296_gossip34"]="14,42",
-["npc3296_gossip34_f"]="10,32",
-["npc3296_gossip35"]="51",
-["npc3296_gossip35_f"]="35",
-["npc3296_gossip36"]="53",
-["npc3296_gossip36_f"]="49",
-["npc3296_gossip37"]="45",
-["npc3296_gossip37_f"]="46",
-["npc3296_gossip38"]="68",
-["npc3296_gossip38_f"]="63",
-["npc3296_gossip4"]="33",
-["npc3296_gossip40"]="42",
-["npc3296_gossip40_f"]="47",
-["npc3296_gossip41"]="38,72",
-["npc3296_gossip41_f"]="37,62",
-["npc3296_gossip43"]="40,68",
-["npc3296_gossip43_f"]="32,57",
-["npc3296_gossip47"]="55",
-["npc3296_gossip47_f"]="58",
-["npc3296_gossip48"]="23",
-["npc3296_gossip48_f"]="18",
-["npc3296_gossip49"]="54",
-["npc3296_gossip49_f"]="44",
-["npc3296_gossip4_f"]="31",
-["npc3296_gossip50"]="57",
-["npc3296_gossip50_f"]="46",
-["npc3296_gossip52"]="64",
-["npc3296_gossip52_f"]="48",
-["npc3296_gossip53"]="28",
-["npc3296_gossip53_f"]="26",
-["npc3296_gossip54"]="44",
-["npc3296_gossip54_f"]="37",
-["npc3296_gossip55"]="40,79",
-["npc3296_gossip55_f"]="34,74",
-["npc3296_gossip56"]="55",
-["npc3296_gossip56_f"]="53",
-["npc3296_gossip57"]="32",
-["npc3296_gossip57_f"]="23",
-["npc3296_gossip58"]="37,59",
-["npc3296_gossip58_f"]="32,49",
-["npc3296_gossip59"]="59",
-["npc3296_gossip59_f"]="49",
-["npc3296_gossip6"]="42",
-["npc3296_gossip60"]="31",
-["npc3296_gossip60_f"]="30",
-["npc3296_gossip62"]="26,115",
-["npc3296_gossip62_f"]="25,100",
-["npc3296_gossip63"]="41,83",
-["npc3296_gossip63_f"]="35,72",
-["npc3296_gossip64"]="49,98",
-["npc3296_gossip64_f"]="46,94",
-["npc3296_gossip65"]="39",
-["npc3296_gossip65_f"]="30",
-["npc3296_gossip66"]="46",
-["npc3296_gossip66_f"]="46",
-["npc3296_gossip67"]="34",
-["npc3296_gossip67_f"]="33",
-["npc3296_gossip6_f"]="37",
-["npc3296_gossip70"]="48",
-["npc3296_gossip72"]="65",
-["npc3296_gossip72_f"]="48",
-["npc3296_gossip8"]="30",
-["npc3296_gossip8_f"]="28",
-["npc3305_gossip1"]="51",
-["npc3320_gossip1"]="55",
-["npc3324_gossip3"]="79",
-["npc3324_gossip4"]="35",
-["npc3325_gossip3"]="55",
-["npc3325_gossip4"]="31",
-["npc3326_gossip3"]="32",
-["npc3327_gossip3"]="37",
-["npc3328_gossip3"]="47",
-["npc3332_gossip1"]="29,60,78",
-["npc3332_gossip3"]="73",
-["npc3337_gossip1"]="63,99",
-["npc3341_gossip1"]="61",
-["npc3341_gossip2"]="21,53,91,145,235",
-["npc3344_gossip1"]="28",
-["npc3345_gossip1"]="37",
-["npc3345_gossip2"]="69",
-["npc3345_gossip3"]="36",
-["npc3347_gossip1"]="24,53,94",
-["npc3347_gossip2"]="76,141",
-["npc3347_gossip3"]="24,43",
-["npc3353_gossip1"]="18",
-["npc3354_gossip1"]="20",
-["npc3355_gossip1"]="29,44,74,96",
-["npc3357_gossip1"]="28",
-["npc3362_gossip1"]="25,60,126",
-["npc3362_gossip2"]="59",
-["npc3363_gossip1"]="44,63",
-["npc3363_gossip2"]="57,99",
-["npc3363_gossip3"]="13,39,92",
-["npc3365_gossip1"]="13,34,75",
-["npc3365_gossip2"]="43,108",
-["npc3365_gossip3"]="34",
-["npc3370_gossip1"]="71",
-["npc3373_gossip1"]="44",
-["npc3391_gossip1"]="68",
-["npc3401_gossip2"]="40,137,155,206,235",
-["npc3401_gossip4"]="36",
-["npc3402_gossip1"]="24,44,53",
-["npc3403_gossip1"]="30",
-["npc3404_gossip1"]="30",
-["npc3407_gossip1"]="23",
-["npc3408_gossip1"]="17",
-["npc3412_gossip2"]="34",
-["npc3412_gossip3"]="37,63",
-["npc3413_gossip1"]="7",
-["npc3429_gossip1"]="32,86,118,190,223",
-["npc3432_gossip1"]="111,166",
-["npc3432_gossip3"]="51",
-["npc3433_gossip1"]="52",
-["npc3442_gossip1"]="14",
-["npc3442_gossip2"]="56,89",
-["npc3442_gossip3"]="82,144,192",
-["npc3442_gossip7"]="77,108,157",
-["npc3442_gossip8"]="27,62",
-["npc3448_gossip1"]="48,87",
-["npc3467_gossip1"]="29",
-["npc3467_gossip2"]="n",
-["npc3489_gossip1"]="26",
-["npc3494_gossip1"]="14",
-["npc3494_gossip2"]="20,66",
-["npc3494_gossip3"]="30",
-["npc3516_gossip1"]="65",
-["npc3523_gossip1"]="34",
-["npc3523_gossip2"]="35,60,70,86",
-["npc3549_gossip1"]="23,49,87,124,159",
-["npc3549_gossip2"]="17,85",
-["npc3557_gossip2"]="56",
-["npc3571_gossip1"]="44",
-["npc3571_gossip10"]="34,70",
-["npc3571_gossip11"]="56",
-["npc3571_gossip12"]="52",
-["npc3571_gossip13"]="49",
-["npc3571_gossip14"]="45",
-["npc3571_gossip15"]="49",
-["npc3571_gossip16"]="45",
-["npc3571_gossip17"]="37",
-["npc3571_gossip18"]="36,65",
-["npc3571_gossip19"]="31",
-["npc3571_gossip2"]="47",
-["npc3571_gossip20"]="33",
-["npc3571_gossip22"]="40",
-["npc3571_gossip24"]="22,46",
-["npc3571_gossip25"]="56",
-["npc3571_gossip26"]="35",
-["npc3571_gossip27"]="20",
-["npc3571_gossip28"]="40",
-["npc3571_gossip29"]="39",
-["npc3571_gossip30"]="14,74",
-["npc3571_gossip31"]="29,52",
-["npc3571_gossip32"]="50",
-["npc3571_gossip33"]="31,59",
-["npc3571_gossip34"]="61",
-["npc3571_gossip35"]="48",
-["npc3571_gossip36"]="43",
-["npc3571_gossip37"]="45,70",
-["npc3571_gossip38"]="42,76",
-["npc3571_gossip39"]="45",
-["npc3571_gossip5"]="25,55",
-["npc3571_gossip6"]="43",
-["npc3571_gossip7"]="34",
-["npc3571_gossip8"]="39",
-["npc3571_gossip9"]="14,38",
-["npc3593_gossip1"]="14",
-["npc3593_gossip2"]="37",
-["npc3594_gossip1"]="25,35",
-["npc3595_gossip2"]="36",
-["npc3597_gossip1"]="67",
-["npc3597_gossip2"]="17,56,100,143",
-["npc3598_gossip1"]="12",
-["npc3598_gossip2"]="32",
-["npc3598_gossip3"]="12",
-["npc3599_gossip1"]="60,80,118",
-["npc3599_gossip2"]="36,46",
-["npc3600_gossip2"]="34",
-["npc3601_gossip1"]="49",
-["npc3602_gossip1"]="17,54,106",
-["npc3602_gossip3"]="36",
-["npc3603_gossip1"]="57",
-["npc3603_gossip2"]="12",
-["npc3605_gossip1"]="72",
-["npc3606_gossip2"]="30,60",
-["npc3607_gossip1"]="74",
-["npc3628_gossip1"]="30",
-["npc3678_gossip1"]="16,66,134,184",
-["npc3685_gossip1"]="24,96",
-["npc3685_gossip3"]="27,105",
-["npc3694_gossip1"]="122",
-["npc3701_gossip2"]="72",
-["npc3703_gossip2"]="49,101",
-["npc3703_gossip3"]="26,79",
-["npc3703_gossip5"]="37,122",
-["npc3704_gossip1"]="24",
-["npc3704_gossip2"]="34,72,116",
-["npc3836_gossip1"]="20,54,66,82,119,136,155,163,168,196,275",
-["npc3836_gossip2"]="18,52,97,139,159",
-["npc3836_gossip3"]="96,110,154,193,214",
-["npc3836_gossip4"]="29,50",
-["npc3836_gossip5"]="28,74,88,104,146,167,189,204,210,251,324,385",
-["npc3841_gossip1"]="38",
-["npc3845_gossip2"]="17,68",
-["npc3848_gossip1"]="41",
-["npc3849_gossip1"]="13,190,215,272,312",
-["npc3850_gossip1"]="14,105,173",
-["npc3885_gossip1"]="35",
-["npc3890_gossip3"]="18",
-["npc3934_gossip2"]="46",
-["npc3934_gossip26"]="84,179,216",
-["npc3934_gossip27"]="119,232",
-["npc3934_gossip28"]="85,186,287",
-["npc3934_gossip29"]="139,242,272",
-["npc3934_gossip30"]="105,177,271",
-["npc3934_gossip31"]="81,220",
-["npc3934_gossip32"]="70,162,207,255",
-["npc3934_gossip33"]="112,199",
-["npc3934_gossip34"]="45,146,215",
-["npc3934_gossip35"]="85,179,236",
-["npc3934_gossip36"]="46,146,225,300",
-["npc3934_gossip37"]="73,153,244",
-["npc3934_gossip38"]="90,218,251",
-["npc3934_gossip39"]="101,217",
-["npc3934_gossip4"]="51,105,155",
-["npc3934_gossip40"]="94,152,204,281",
-["npc3934_gossip41"]="202",
-["npc3934_gossip42"]="127,217",
-["npc3934_gossip43"]="152,185,328",
-["npc3934_gossip5"]="62,99",
-["npc3934_gossip6"]="49,114,147",
-["npc3934_gossip7"]="52,118,154",
-["npc3936_gossip1"]="46",
-["npc3964_gossip1"]="30",
-["npc3964_gossip2"]="34",
-["npc3964_gossip3"]="58,116",
-["npc3964_gossip4"]="54,93",
-["npc3967_gossip1"]="28",
-["npc3967_gossip2"]="28,61",
-["npc3967_gossip3"]="34,76",
-["npc4087_gossip1"]="13",
-["npc4087_gossip2"]="38",
-["npc4087_gossip3"]="15",
-["npc4089_gossip1"]="11",
-["npc4089_gossip2"]="36",
-["npc4089_gossip3"]="11",
-["npc4090_gossip2"]="41",
-["npc4091_gossip2"]="30",
-["npc4092_gossip2"]="30",
-["npc4155_gossip1"]="27,77",
-["npc4155_gossip2"]="26,76",
-["npc4156_gossip1"]="62",
-["npc4159_gossip1"]="20",
-["npc4159_gossip2"]="17,40,93",
-["npc4159_gossip3"]="28",
-["npc4160_gossip1"]="63,106",
-["npc4160_gossip2"]="46,108",
-["npc4160_gossip3"]="62",
-["npc4161_gossip1"]="18",
-["npc4163_gossip1"]="28,37",
-["npc4163_gossip2"]="20",
-["npc4163_gossip3"]="43",
-["npc4165_gossip3"]="98",
-["npc4193_gossip1"]="25",
-["npc4193_gossip2"]="34",
-["npc4193_gossip3"]="26",
-["npc4204_gossip1"]="30",
-["npc4210_gossip2"]="31",
-["npc4210_gossip3"]="42",
-["npc4211_gossip1"]="48",
-["npc4212_gossip1"]="24,59,116",
-["npc4212_gossip2"]="35,90",
-["npc4212_gossip3"]="60,93",
-["npc4212_gossip5"]="33,84,112",
-["npc4213_gossip1"]="39",
-["npc4213_gossip2"]="26,57,89",
-["npc4213_gossip3"]="33,69",
-["npc4214_gossip2"]="14",
-["npc4214_gossip3"]="50",
-["npc4214_gossip4"]="26,36",
-["npc4215_gossip2"]="18",
-["npc4215_gossip3"]="39",
-["npc4215_gossip4"]="22,31",
-["npc4217_gossip2"]="16,54,129",
-["npc4217_gossip3"]="18,48,98",
-["npc4218_gossip2"]="18,54,115",
-["npc4218_gossip4"]="17",
-["npc4219_gossip2"]="25,91,166",
-["npc4254_gossip1"]="20",
-["npc4256_gossip1"]="49",
-["npc4258_gossip1"]="58",
-["npc4258_gossip2"]="35,83,135,209",
-["npc4258_gossip3"]="68",
-["npc4262_gossip1"]="33",
-["npc4262_gossip10"]="62",
-["npc4262_gossip11"]="38,104,121",
-["npc4262_gossip12"]="45",
-["npc4262_gossip13"]="32",
-["npc4262_gossip14"]="24,48,61",
-["npc4262_gossip15"]="72",
-["npc4262_gossip16"]="48,85",
-["npc4262_gossip17"]="16,104,132,140",
-["npc4262_gossip18"]="33,76,115",
-["npc4262_gossip19"]="30,36,58,74,92,124,131",
-["npc4262_gossip2"]="23",
-["npc4262_gossip20"]="56",
-["npc4262_gossip21"]="25,70",
-["npc4262_gossip22"]="17,43,66,86,119,152",
-["npc4262_gossip23"]="35,98",
-["npc4262_gossip24"]="60,117",
-["npc4262_gossip26"]="29",
-["npc4262_gossip28"]="42",
-["npc4262_gossip29"]="56",
-["npc4262_gossip3"]="24,66",
-["npc4262_gossip32"]="45",
-["npc4262_gossip33"]="74",
-["npc4262_gossip34"]="32",
-["npc4262_gossip35"]="78",
-["npc4262_gossip36"]="62",
-["npc4262_gossip38"]="38,73",
-["npc4262_gossip39"]="17,48",
-["npc4262_gossip4"]="68",
-["npc4262_gossip40"]="96",
-["npc4262_gossip41"]="60",
-["npc4262_gossip42"]="38",
-["npc4262_gossip43"]="37",
-["npc4262_gossip46"]="57,100",
-["npc4262_gossip47"]="67,134",
-["npc4262_gossip48"]="64",
-["npc4262_gossip49"]="29",
-["npc4262_gossip5"]="20,49,77",
-["npc4262_gossip50"]="48",
-["npc4262_gossip51"]="38,83",
-["npc4262_gossip52"]="57,126",
-["npc4262_gossip53"]="52",
-["npc4262_gossip6"]="13,49,72",
-["npc4262_gossip7"]="46,91",
-["npc4262_gossip8"]="57",
-["npc4262_gossip9"]="56,119",
-["npc4314_gossip1"]="53",
-["npc4314_gossip3"]="43",
-["npc4419_gossip2"]="20",
-["npc4419_gossip3"]="14",
-["npc4419_gossip4"]="56,81",
-["npc4429_gossip1"]="48",
-["npc4429_gossip2"]="22",
-["npc4429_gossip3"]="38",
-["npc4429_gossip4"]="22",
-["npc4429_gossip6"]="9,57",
-["npc4429_gossip7"]="43",
-["npc4430_gossip3"]="37",
-["npc4430_gossip3_f"]="41",
-["npc4430_gossip4"]="10",
-["npc4430_gossip4_f"]="13",
-["npc4430_gossip6"]="11",
-["npc4430_gossip6_f"]="15",
-["npc4488_gossip1"]="45",
-["npc4501_gossip1"]="47",
-["npc4542_gossip1"]="26",
-["npc4542_gossip10"]="n24,55,80,92,111,140,197,227",
-["npc4542_gossip11"]="n30,38,85,113,128",
-["npc4542_gossip12"]="44,83,131,148,159,169,185,201,225",
-["npc4542_gossip13"]="48,83",
-["npc4542_gossip14"]="26,36,87,132",
-["npc4542_gossip15"]="16,62,78,106,166,193",
-["npc4542_gossip16"]="34,50,96,132",
-["npc4542_gossip2"]="21",
-["npc4542_gossip3"]="49,126",
-["npc4542_gossip4"]="71,107,144",
-["npc4542_gossip5"]="33,94,189,206,229",
-["npc4542_gossip6"]="33,67,99",
-["npc4542_gossip7"]="n30,107",
-["npc4542_gossip8"]="n59,74,99,112,141",
-["npc4542_gossip9"]="22,111,152",
-["npc4552_gossip2"]="48",
-["npc4552_gossip3"]="44",
-["npc4556_gossip1"]="24",
-["npc4567_gossip1"]="16",
-["npc4568_gossip1"]="16",
-["npc4573_gossip1"]="65",
-["npc4576_gossip1"]="23",
-["npc4576_gossip2"]="33",
-["npc4576_gossip3"]="51",
-["npc4582_gossip1"]="55",
-["npc4582_gossip2"]="30",
-["npc4582_gossip3"]="34",
-["npc4583_gossip1"]="51",
-["npc4583_gossip2"]="16",
-["npc4583_gossip3"]="41",
-["npc4584_gossip1"]="49",
-["npc4584_gossip2"]="22",
-["npc4584_gossip3"]="51",
-["npc4588_gossip1"]="80,112",
-["npc4591_gossip2"]="58",
-["npc4593_gossip1"]="31",
-["npc4594_gossip1"]="30",
-["npc4595_gossip1"]="27",
-["npc4596_gossip1"]="17,45,71",
-["npc4598_gossip1"]="28",
-["npc4608_gossip1"]="46",
-["npc4609_gossip1"]="62",
-["npc4609_gossip2"]="31,90",
-["npc4609_gossip3"]="48,110",
-["npc4611_gossip1"]="63",
-["npc4611_gossip2"]="13,50,107",
-["npc4611_gossip3"]="34,102",
-["npc4613_gossip1"]="34",
-["npc4614_gossip1"]="27",
-["npc4616_gossip1"]="22",
-["npc4616_gossip2"]="63,88",
-["npc4616_gossip3"]="48,82",
-["npc4631_gossip1"]="38",
-["npc4730_gossip1"]="86,140,184",
-["npc4731_gossip1"]="100,214",
-["npc4731_gossip3"]="63,148",
-["npc4885_gossip1"]="50,82,108",
-["npc4885_gossip2"]="70,125",
-["npc4888_gossip1"]="24",
-["npc4892_gossip1"]="28",
-["npc4894_gossip1"]="23",
-["npc4900_gossip1"]="23,78",
-["npc4900_gossip2"]="24,58",
-["npc4900_gossip3"]="47,82",
-["npc4926_gossip2"]="52,86,125,250,320",
-["npc4941_gossip1"]="49,73",
-["npc4944_gossip1"]="59",
-["npc4949_gossip1"]="36,153,202,265,282",
-["npc4949_gossip2"]="60",
-["npc4949_gossip3"]="96",
-["npc4949_gossip4"]="11,77,135,173,222",
-["npc4949_gossip5"]="59,103,144,229,300",
-["npc4949_gossip6"]="23,116,145,158",
-["npc4968_gossip1"]="23,92,129,191",
-["npc4968_gossip2"]="39,90,113,151",
-["npc4974_gossip1"]="33",
-["npc4979_gossip2"]="26",
-["npc4979_gossip2_f"]="26",
-["npc4981_gossip3"]="39",
-["npc5054_gossip1"]="64",
-["npc5111_gossip1"]="28",
-["npc5111_gossip2"]="41",
-["npc5111_gossip26"]="79,170,232",
-["npc5111_gossip27"]="114,226",
-["npc5111_gossip28"]="77,164,256",
-["npc5111_gossip29"]="122,214,241",
-["npc5111_gossip30"]="99,160,239",
-["npc5111_gossip31"]="70,176",
-["npc5111_gossip32"]="70,157,200,240",
-["npc5111_gossip33"]="83,160",
-["npc5111_gossip34"]="38,126,190",
-["npc5111_gossip35"]="84,163,208",
-["npc5111_gossip36"]="40,108,188,256",
-["npc5111_gossip37"]="62,126,210",
-["npc5111_gossip38"]="88,190,223",
-["npc5111_gossip39"]="98,201",
-["npc5111_gossip4"]="49,98,148",
-["npc5111_gossip40"]="78,130,186,247",
-["npc5111_gossip41"]="171",
-["npc5111_gossip42"]="115,194",
-["npc5111_gossip43"]="129,162,276",
-["npc5111_gossip5"]="59,90",
-["npc5111_gossip6"]="44,101,128",
-["npc5111_gossip7"]="51,114,147",
-["npc5113_gossip2"]="18,55,84",
-["npc5114_gossip2"]="13,58",
-["npc5115_gossip2"]="23",
-["npc5116_gossip2"]="22",
-["npc5117_gossip2"]="30",
-["npc5127_gossip1"]="15,76,96",
-["npc5127_gossip2"]="23,39,88",
-["npc5127_gossip3"]="13,30,65,94",
-["npc5130_gossip1"]="27",
-["npc5137_gossip1"]="22",
-["npc5141_gossip2"]="36",
-["npc5142_gossip2"]="34",
-["npc5143_gossip2"]="38",
-["npc5144_gossip1"]="12",
-["npc5144_gossip2"]="35,52",
-["npc5144_gossip3"]="82",
-["npc5145_gossip1"]="12",
-["npc5145_gossip2"]="29,44",
-["npc5146_gossip1"]="16",
-["npc5146_gossip2"]="33,49",
-["npc5150_gossip2"]="39",
-["npc5153_gossip2"]="24,56,129",
-["npc5153_gossip3"]="29",
-["npc5157_gossip1"]="12",
-["npc5157_gossip2"]="37,66",
-["npc5157_gossip3"]="18,54,67",
-["npc5159_gossip1"]="20",
-["npc5159_gossip3"]="38",
-["npc5159_gossip4"]="49",
-["npc5164_gossip1"]="15",
-["npc5164_gossip2"]="19,50",
-["npc5164_gossip4"]="30",
-["npc5165_gossip1"]="35,66,105,126",
-["npc5165_gossip2"]="26",
-["npc5165_gossip3"]="34",
-["npc5166_gossip1"]="26",
-["npc5166_gossip3"]="35",
-["npc5167_gossip1"]="19",
-["npc5167_gossip3"]="27",
-["npc5171_gossip1"]="28",
-["npc5171_gossip2"]="56",
-["npc5172_gossip1"]="29",
-["npc5172_gossip2"]="60",
-["npc5173_gossip1"]="32",
-["npc5173_gossip2"]="86",
-["npc5174_gossip2"]="26,53",
-["npc5174_gossip3"]="30",
-["npc5177_gossip1"]="29",
-["npc5177_gossip2"]="32,59,96",
-["npc5177_gossip3"]="20,46",
-["npc5193_gossip1"]="40",
-["npc5193_gossip2"]="43,73",
-["npc5353_gossip1"]="86,130",
-["npc5353_gossip2"]="91",
-["npc5388_gossip1"]="38,88",
-["npc5392_gossip1"]="31",
-["npc5411_gossip1"]="46",
-["npc5479_gossip2"]="43",
-["npc5480_gossip2"]="51",
-["npc5482_gossip2"]="55",
-["npc5482_gossip3"]="36",
-["npc5482_gossip4"]="42",
-["npc5483_gossip1"]="41",
-["npc5484_gossip1"]="28",
-["npc5489_gossip1"]="29",
-["npc5493_gossip1"]="22,55",
-["npc5494_gossip3"]="33",
-["npc5495_gossip2"]="80",
-["npc5495_gossip3"]="28",
-["npc5496_gossip2"]="77",
-["npc5496_gossip3"]="32",
-["npc5497_gossip1"]="16",
-["npc5498_gossip1"]="14",
-["npc5499_gossip1"]="53",
-["npc5499_gossip2"]="25,73,90",
-["npc5499_gossip3"]="32",
-["npc5500_gossip1"]="17,38",
-["npc5500_gossip2"]="40",
-["npc5502_gossip3"]="22",
-["npc5503_gossip1"]="122",
-["npc5504_gossip1"]="71",
-["npc5504_gossip2"]="17,54,99,138",
-["npc5505_gossip1"]="71",
-["npc5505_gossip2"]="15,49,91,134",
-["npc5506_gossip1"]="66",
-["npc5506_gossip2"]="16,64,105,144",
-["npc5509_gossip1"]="107",
-["npc5510_gossip1"]="91",
-["npc5511_gossip1"]="37",
-["npc5511_gossip2"]="34",
-["npc5512_gossip1"]="107",
-["npc5513_gossip1"]="44",
-["npc5513_gossip2"]="9",
-["npc5514_gossip1"]="88",
-["npc5515_gossip1"]="49",
-["npc5515_gossip2"]="27",
-["npc5516_gossip1"]="57",
-["npc5516_gossip2"]="36",
-["npc5517_gossip1"]="62",
-["npc5517_gossip2"]="32",
-["npc5518_gossip2"]="27,84,109",
-["npc5518_gossip3"]="32,76",
-["npc5519_gossip1"]="45",
-["npc5520_gossip2"]="25,50",
-["npc5564_gossip1"]="92",
-["npc5564_gossip2"]="44,102",
-["npc5564_gossip3"]="26",
-["npc5565_gossip1"]="46",
-["npc5594_gossip1"]="34",
-["npc5595_gossip10"]="73",
-["npc5595_gossip10_f"]="57",
-["npc5595_gossip11"]="41,113",
-["npc5595_gossip11_f"]="31,90",
-["npc5595_gossip12"]="n102",
-["npc5595_gossip12_f"]="n69",
-["npc5595_gossip13"]="74",
-["npc5595_gossip13_f"]="58",
-["npc5595_gossip14"]="74,121,162",
-["npc5595_gossip14_f"]="54,87,116",
-["npc5595_gossip15"]="37,70",
-["npc5595_gossip15_f"]="28,51",
-["npc5595_gossip16"]="92",
-["npc5595_gossip16_f"]="69",
-["npc5595_gossip17"]="35,85",
-["npc5595_gossip17_f"]="25,63",
-["npc5595_gossip18"]="44,126",
-["npc5595_gossip18_f"]="32,98",
-["npc5595_gossip19"]="60,116,145",
-["npc5595_gossip19_f"]="50,101,122",
-["npc5595_gossip20"]="16,102,147,158,210",
-["npc5595_gossip20_f"]="15,86,116,123,160",
-["npc5595_gossip21"]="89,161",
-["npc5595_gossip21_f"]="73,128",
-["npc5595_gossip22"]="38,72,126",
-["npc5595_gossip22_f"]="28,47,88",
-["npc5595_gossip23"]="40,68,117",
-["npc5595_gossip23_f"]="28,49,84",
-["npc5595_gossip24"]="12,49,95,158",
-["npc5595_gossip24_f"]="12,38,70,110",
-["npc5595_gossip25"]="14,56,130,150,189",
-["npc5595_gossip25_f"]="10,40,86,100,129",
-["npc5595_gossip26"]="52,83,176",
-["npc5595_gossip26_f"]="34,56,117",
-["npc5595_gossip27"]="15,36,99",
-["npc5595_gossip27_f"]="13,30,82",
-["npc5595_gossip28"]="46,72,138",
-["npc5595_gossip28_f"]="32,50,93",
-["npc5595_gossip29"]="46,55,79,140",
-["npc5595_gossip29_f"]="33,38,56,98",
-["npc5595_gossip30"]="29",
-["npc5595_gossip30_f"]="25",
-["npc5595_gossip31"]="14,54,112",
-["npc5595_gossip31_f"]="12,40,79",
-["npc5595_gossip32"]="17,62,68,143",
-["npc5595_gossip32_f"]="12,43,53,103",
-["npc5595_gossip33"]="85,151",
-["npc5595_gossip33_f"]="62,114",
-["npc5595_gossip34"]="23,68",
-["npc5595_gossip34_f"]="20,64",
-["npc5595_gossip35"]="54,105",
-["npc5595_gossip35_f"]="40,76",
-["npc5595_gossip36"]="58",
-["npc5595_gossip36_f"]="44",
-["npc5595_gossip37"]="43,82",
-["npc5595_gossip37_f"]="33,65",
-["npc5595_gossip38"]="102",
-["npc5595_gossip38_f"]="67",
-["npc5595_gossip39"]="14,70,108",
-["npc5595_gossip39_f"]="12,57,81",
-["npc5595_gossip4"]="14,38,77",
-["npc5595_gossip40"]="54",
-["npc5595_gossip40_f"]="42",
-["npc5595_gossip41"]="60",
-["npc5595_gossip41_f"]="45",
-["npc5595_gossip42"]="90",
-["npc5595_gossip42_f"]="68",
-["npc5595_gossip45"]="69,142",
-["npc5595_gossip45_f"]="53,108",
-["npc5595_gossip46"]="67",
-["npc5595_gossip46_f"]="51",
-["npc5595_gossip47"]="26",
-["npc5595_gossip47_f"]="22",
-["npc5595_gossip48"]="78",
-["npc5595_gossip48_f"]="58",
-["npc5595_gossip49"]="96",
-["npc5595_gossip49_f"]="73",
-["npc5595_gossip4_f"]="10,30,58",
-["npc5595_gossip5"]="58,152,158",
-["npc5595_gossip50"]="45",
-["npc5595_gossip50_f"]="33",
-["npc5595_gossip51"]="27,59,99,157",
-["npc5595_gossip51_f"]="22,42,72,114",
-["npc5595_gossip52"]="48",
-["npc5595_gossip52_f"]="37",
-["npc5595_gossip53"]="95",
-["npc5595_gossip53_f"]="68",
-["npc5595_gossip54"]="12,52,91",
-["npc5595_gossip54_f"]="11,42,72",
-["npc5595_gossip55"]="30,59",
-["npc5595_gossip55_f"]="23,47",
-["npc5595_gossip56"]="31,76",
-["npc5595_gossip56_f"]="22,60",
-["npc5595_gossip57"]="23,85",
-["npc5595_gossip57_f"]="18,68",
-["npc5595_gossip58"]="81",
-["npc5595_gossip58_f"]="54",
-["npc5595_gossip59"]="27,77",
-["npc5595_gossip59_f"]="24,65",
-["npc5595_gossip5_f"]="41,107,111",
-["npc5595_gossip6"]="37,105",
-["npc5595_gossip60"]="94",
-["npc5595_gossip60_f"]="71",
-["npc5595_gossip61"]="28,69",
-["npc5595_gossip61_f"]="22,53",
-["npc5595_gossip62"]="59",
-["npc5595_gossip62_f"]="42",
-["npc5595_gossip63"]="27,46,138",
-["npc5595_gossip63_f"]="21,39,106",
-["npc5595_gossip64"]="44,82",
-["npc5595_gossip64_f"]="31,59",
-["npc5595_gossip6_f"]="33,84",
-["npc5595_gossip7"]="80",
-["npc5595_gossip7_f"]="55",
-["npc5595_gossip8"]="54,130",
-["npc5595_gossip8_f"]="37,94",
-["npc5595_gossip9"]="9,50,124,154,180",
-["npc5595_gossip9_f"]="8,40,101,129,152",
-["npc5612_gossip1"]="37",
-["npc5612_gossip2"]="66",
-["npc5688_gossip2"]="19,52,112,155",
-["npc5688_gossip3"]="40",
-["npc5688_gossip4"]="42,88,140",
-["npc5688_gossip5"]="47,77",
-["npc5688_gossip6"]="44,100,130",
-["npc5695_gossip1"]="31,79",
-["npc5695_gossip2"]="27",
-["npc5698_gossip1"]="12",
-["npc5725_gossip1"]="28,71,113",
-["npc5725_gossip10"]="60",
-["npc5725_gossip11"]="14,56,96,136,204",
-["npc5725_gossip12"]="36,58,134",
-["npc5725_gossip13"]="88",
-["npc5725_gossip14"]="58,138,168",
-["npc5725_gossip15"]="14,35,46",
-["npc5725_gossip16"]="67,105",
-["npc5725_gossip17"]="74,94",
-["npc5725_gossip18"]="43,112",
-["npc5725_gossip19"]="69,86,106,182",
-["npc5725_gossip2"]="23,53,105",
-["npc5725_gossip20"]="24,76,83,89,126",
-["npc5725_gossip21"]="43,93,128",
-["npc5725_gossip23"]="52,123",
-["npc5725_gossip24"]="35,87,120,157",
-["npc5725_gossip29"]="79",
-["npc5725_gossip3"]="34,44,80,107",
-["npc5725_gossip30"]="44",
-["npc5725_gossip31"]="30",
-["npc5725_gossip32"]="26",
-["npc5725_gossip33"]="53",
-["npc5725_gossip34"]="38",
-["npc5725_gossip35"]="44,75,130",
-["npc5725_gossip36"]="21,56,105",
-["npc5725_gossip38"]="54,122",
-["npc5725_gossip4"]="21,81",
-["npc5725_gossip41"]="15",
-["npc5725_gossip42"]="22,62",
-["npc5725_gossip43"]="41,110",
-["npc5725_gossip44"]="40,82",
-["npc5725_gossip5"]="36,125",
-["npc5725_gossip6"]="25,73",
-["npc5725_gossip7"]="80",
-["npc5725_gossip8"]="42",
-["npc5725_gossip9"]="33,76",
-["npc5749_gossip1"]="27",
-["npc5749_gossip3"]="26,53",
-["npc5750_gossip1"]="40",
-["npc5750_gossip4"]="38,80",
-["npc5753_gossip1"]="26",
-["npc5759_gossip2"]="52",
-["npc5784_gossip1"]="115",
-["npc5811_gossip1"]="15,41",
-["npc5811_gossip2"]="24",
-["npc5814_gossip1"]="64",
-["npc5814_gossip2"]="41",
-["npc5814_gossip26"]="70,149,204",
-["npc5814_gossip27"]="93,180",
-["npc5814_gossip28"]="76,163,250",
-["npc5814_gossip29"]="122,207,234",
-["npc5814_gossip30"]="95,163,242",
-["npc5814_gossip31"]="65,168",
-["npc5814_gossip32"]="57,139,179,223",
-["npc5814_gossip33"]="80,153",
-["npc5814_gossip34"]="39,125,186",
-["npc5814_gossip35"]="78,165,208",
-["npc5814_gossip36"]="38,119,192,247",
-["npc5814_gossip37"]="60,124,200",
-["npc5814_gossip38"]="72,175,211",
-["npc5814_gossip39"]="81,180",
-["npc5814_gossip4"]="44,90,143",
-["npc5814_gossip40"]="82,135,185,262",
-["npc5814_gossip41"]="173",
-["npc5814_gossip42"]="105,179",
-["npc5814_gossip43"]="139,172,288",
-["npc5814_gossip5"]="54,85",
-["npc5814_gossip6"]="50,110,139",
-["npc5814_gossip7"]="50,111,141",
-["npc5815_gossip1"]="30",
-["npc5815_gossip3"]="31,63",
-["npc5882_gossip4"]="17",
-["npc5883_gossip5"]="16",
-["npc5884_gossip3"]="25",
-["npc5885_gossip5"]="16",
-["npc5885_gossip6"]="53,93,121",
-["npc5938_gossip1"]="74",
-["npc5939_gossip1"]="60",
-["npc5941_gossip1"]="66",
-["npc5943_gossip1"]="50",
-["npc5953_gossip1"]="40",
-["npc5953_gossip10"]="50",
-["npc5953_gossip10_f"]="47",
-["npc5953_gossip11"]="55",
-["npc5953_gossip11_f"]="47",
-["npc5953_gossip12"]="63",
-["npc5953_gossip12_f"]="61",
-["npc5953_gossip14"]="25",
-["npc5953_gossip14_f"]="16",
-["npc5953_gossip15"]="31",
-["npc5953_gossip15_f"]="28",
-["npc5953_gossip16"]="31,93",
-["npc5953_gossip16_f"]="26,84",
-["npc5953_gossip17"]="71",
-["npc5953_gossip17_f"]="58",
-["npc5953_gossip18"]="25",
-["npc5953_gossip18_f"]="24",
-["npc5953_gossip19"]="15,35",
-["npc5953_gossip19_f"]="12,29",
-["npc5953_gossip1_f"]="35",
-["npc5953_gossip2"]="24,67",
-["npc5953_gossip20"]="59",
-["npc5953_gossip20_f"]="48",
-["npc5953_gossip21"]="54,105",
-["npc5953_gossip21_f"]="41,79",
-["npc5953_gossip22"]="32",
-["npc5953_gossip22_f"]="24",
-["npc5953_gossip23"]="36,56",
-["npc5953_gossip23_f"]="32,56",
-["npc5953_gossip25"]="8,36",
-["npc5953_gossip25_f"]="7,35",
-["npc5953_gossip26"]="46",
-["npc5953_gossip26_f"]="46",
-["npc5953_gossip27"]="37,79",
-["npc5953_gossip27_f"]="37,75",
-["npc5953_gossip28"]="34",
-["npc5953_gossip28_f"]="28",
-["npc5953_gossip2_f"]="22,66",
-["npc5953_gossip3"]="44,73",
-["npc5953_gossip31"]="30",
-["npc5953_gossip31_f"]="29",
-["npc5953_gossip33"]="23",
-["npc5953_gossip33_f"]="20",
-["npc5953_gossip35"]="22",
-["npc5953_gossip35_f"]="22",
-["npc5953_gossip39"]="20",
-["npc5953_gossip39_f"]="17",
-["npc5953_gossip3_f"]="48,78",
-["npc5953_gossip4"]="23,50",
-["npc5953_gossip40"]="32",
-["npc5953_gossip40_f"]="33",
-["npc5953_gossip41"]="32,76",
-["npc5953_gossip41_f"]="27,63",
-["npc5953_gossip42"]="38",
-["npc5953_gossip42_f"]="33",
-["npc5953_gossip43"]="66",
-["npc5953_gossip43_f"]="56",
-["npc5953_gossip44"]="60",
-["npc5953_gossip44_f"]="52",
-["npc5953_gossip45"]="21",
-["npc5953_gossip45_f"]="19",
-["npc5953_gossip46"]="34,101",
-["npc5953_gossip46_f"]="32,91",
-["npc5953_gossip47"]="19,52",
-["npc5953_gossip47_f"]="20,51",
-["npc5953_gossip48"]="37,76",
-["npc5953_gossip48_f"]="34,70",
-["npc5953_gossip4_f"]="24,53",
-["npc5953_gossip5"]="16",
-["npc5953_gossip5_f"]="19",
-["npc5953_gossip6"]="23",
-["npc5953_gossip6_f"]="20",
-["npc5953_gossip7"]="69,99",
-["npc5953_gossip7_f"]="70,100",
-["npc5953_gossip8"]="29,43,88",
-["npc5953_gossip8_f"]="26,38,90",
-["npc5953_gossip9"]="42",
-["npc5953_gossip9_f"]="47",
-["npc5957_gossip1"]="73",
-["npc6027_gossip1"]="29",
-["npc6027_gossip3"]="33,64",
-["npc6091_gossip1"]="16,37",
-["npc6094_gossip1"]="36",
-["npc6251_gossip1"]="29",
-["npc6252_gossip1"]="34",
-["npc6252_gossip2"]="78,145,246",
-["npc6254_gossip1"]="40",
-["npc6254_gossip2"]="35,148,225,289",
-["npc6266_gossip1"]="26,85,156,231",
-["npc6266_gossip2"]="48,76,122,204,234",
-["npc6266_gossip3"]="46,83",
-["npc6272_gossip1"]="34",
-["npc6272_gossip2"]="39",
-["npc6272_gossip26"]="71,147,207",
-["npc6272_gossip27"]="107,208",
-["npc6272_gossip28"]="72,157,239",
-["npc6272_gossip29"]="108,187,214",
-["npc6272_gossip30"]="84,136,211",
-["npc6272_gossip31"]="67,167",
-["npc6272_gossip32"]="66,153,195,234",
-["npc6272_gossip33"]="78,152",
-["npc6272_gossip34"]="38,130,199",
-["npc6272_gossip35"]="77,157,204",
-["npc6272_gossip36"]="38,116,187,262",
-["npc6272_gossip37"]="60,122,200",
-["npc6272_gossip38"]="73,168,200",
-["npc6272_gossip39"]="82,192",
-["npc6272_gossip4"]="42,87,134",
-["npc6272_gossip40"]="98,155,208,273",
-["npc6272_gossip41"]="188",
-["npc6272_gossip42"]="109,193",
-["npc6272_gossip43"]="122,147,264",
-["npc6272_gossip5"]="52,84",
-["npc6272_gossip6"]="49,111,137",
-["npc6272_gossip7"]="50,111,136",
-["npc6299_gossip1"]="43",
-["npc6299_gossip2"]="79",
-["npc6299_gossip4"]="10",
-["npc6299_gossip5"]="25,54",
-["npc6301_gossip1"]="36",
-["npc6328_gossip1"]="25",
-["npc6328_gossip3"]="26,50",
-["npc6373_gossip2"]="32,62",
-["npc6374_gossip1"]="26",
-["npc6374_gossip3"]="25,52",
-["npc6376_gossip1"]="24",
-["npc6382_gossip1"]="25",
-["npc6491_gossip1"]="22",
-["npc6497_gossip1"]="16",
-["npc6513_gossip1"]="12",
-["npc6513_gossip2"]="49,73,96,124,195",
-["npc6514_gossip2"]="65",
-["npc6516_gossip1"]="25",
-["npc6516_gossip2"]="38,109",
-["npc6568_gossip1"]="46",
-["npc6568_gossip2"]="23,85",
-["npc6707_gossip2"]="23",
-["npc6707_gossip3"]="46",
-["npc6727_gossip1"]="30",
-["npc6727_gossip2"]="39",
-["npc6727_gossip26"]="68,141,194",
-["npc6727_gossip27"]="103,196",
-["npc6727_gossip28"]="68,151,232",
-["npc6727_gossip29"]="121,205,233",
-["npc6727_gossip30"]="93,150,225",
-["npc6727_gossip31"]="62,166",
-["npc6727_gossip32"]="60,140,179,214",
-["npc6727_gossip33"]="81,160",
-["npc6727_gossip34"]="38,134,198",
-["npc6727_gossip35"]="74,156,200",
-["npc6727_gossip36"]="37,115,174,247",
-["npc6727_gossip37"]="65,132,213",
-["npc6727_gossip38"]="74,169,198",
-["npc6727_gossip39"]="77,180",
-["npc6727_gossip4"]="46,94,146",
-["npc6727_gossip40"]="83,135,186,246",
-["npc6727_gossip41"]="163",
-["npc6727_gossip42"]="106,188",
-["npc6727_gossip43"]="125,153,261",
-["npc6727_gossip5"]="52,83",
-["npc6727_gossip6"]="53,121,151",
-["npc6727_gossip7"]="52,118,149",
-["npc6729_gossip1"]="29,183,274",
-["npc6734_gossip1"]="29",
-["npc6734_gossip2"]="42",
-["npc6734_gossip26"]="76,167,227",
-["npc6734_gossip27"]="104,201",
-["npc6734_gossip28"]="80,175,274",
-["npc6734_gossip29"]="132,230,261",
-["npc6734_gossip30"]="111,179,272",
-["npc6734_gossip31"]="74,194",
-["npc6734_gossip32"]="73,176,229,278",
-["npc6734_gossip33"]="102,187",
-["npc6734_gossip34"]="39,137,200",
-["npc6734_gossip35"]="84,181,234",
-["npc6734_gossip36"]="42,130,212,273",
-["npc6734_gossip37"]="68,141,232",
-["npc6734_gossip38"]="91,208,242",
-["npc6734_gossip39"]="86,191",
-["npc6734_gossip4"]="54,112,170",
-["npc6734_gossip40"]="80,130,188,250",
-["npc6734_gossip41"]="202",
-["npc6734_gossip42"]="127,224",
-["npc6734_gossip43"]="150,193,318",
-["npc6734_gossip5"]="60,98",
-["npc6734_gossip6"]="59,132,166",
-["npc6734_gossip7"]="61,133,167",
-["npc6735_gossip1"]="31",
-["npc6735_gossip2"]="43",
-["npc6735_gossip26"]="66,147,206",
-["npc6735_gossip27"]="104,199",
-["npc6735_gossip28"]="72,156,237",
-["npc6735_gossip29"]="128,219,248",
-["npc6735_gossip30"]="81,148,222",
-["npc6735_gossip31"]="63,177",
-["npc6735_gossip32"]="58,140,179,216",
-["npc6735_gossip33"]="101,181",
-["npc6735_gossip34"]="41,144,207",
-["npc6735_gossip35"]="71,154,195",
-["npc6735_gossip36"]="40,126,196,266",
-["npc6735_gossip37"]="66,128,221",
-["npc6735_gossip38"]="78,190,221",
-["npc6735_gossip39"]="85,193",
-["npc6735_gossip4"]="44,89,143",
-["npc6735_gossip40"]="90,152,202,264",
-["npc6735_gossip41"]="176",
-["npc6735_gossip42"]="114,197",
-["npc6735_gossip43"]="135,162,274",
-["npc6735_gossip5"]="54,86",
-["npc6735_gossip6"]="49,109,134",
-["npc6735_gossip7"]="56,139,168",
-["npc6736_gossip1"]="38",
-["npc6736_gossip2"]="17,47,102,134",
-["npc6736_gossip3"]="37",
-["npc6736_gossip4"]="46,98,147",
-["npc6736_gossip5"]="50,80",
-["npc6736_gossip6"]="49,113,142",
-["npc6737_gossip1"]="38",
-["npc6737_gossip22"]="61,124,200",
-["npc6737_gossip23"]="62,100",
-["npc6737_gossip24"]="52,122,153",
-["npc6737_gossip25"]="57,126,163",
-["npc6737_gossip26"]="90,197,271",
-["npc6737_gossip27"]="111,224",
-["npc6737_gossip28"]="110,215,317",
-["npc6737_gossip29"]="158,245,278",
-["npc6737_gossip3"]="41",
-["npc6737_gossip30"]="102,170,260",
-["npc6737_gossip31"]="72,193",
-["npc6737_gossip32"]="65,157,209,252",
-["npc6737_gossip33"]="94,182",
-["npc6737_gossip34"]="46,158,220",
-["npc6737_gossip35"]="92,208,269",
-["npc6737_gossip36"]="41,126,212,274",
-["npc6737_gossip37"]="62,131,229",
-["npc6737_gossip38"]="84,204,240",
-["npc6737_gossip39"]="99,226",
-["npc6737_gossip40"]="82,139,194,264",
-["npc6737_gossip41"]="221",
-["npc6737_gossip42"]="130,220",
-["npc6737_gossip43"]="151,186,323",
-["npc6738_gossip1"]="35",
-["npc6738_gossip22"]="56,117,180",
-["npc6738_gossip23"]="70,111",
-["npc6738_gossip24"]="65,167,204",
-["npc6738_gossip25"]="61,139,177",
-["npc6738_gossip26"]="87,182,250",
-["npc6738_gossip27"]="128,259",
-["npc6738_gossip28"]="82,181,280",
-["npc6738_gossip29"]="140,242,280",
-["npc6738_gossip3"]="39",
-["npc6738_gossip30"]="105,172,264",
-["npc6738_gossip31"]="76,192",
-["npc6738_gossip32"]="74,174,228,270",
-["npc6738_gossip33"]="96,189",
-["npc6738_gossip34"]="47,161,229",
-["npc6738_gossip35"]="88,183,238",
-["npc6738_gossip36"]="45,122,205,286",
-["npc6738_gossip37"]="66,143,248",
-["npc6738_gossip38"]="83,207,242",
-["npc6738_gossip39"]="111,240",
-["npc6738_gossip40"]="101,172,232,311",
-["npc6738_gossip41"]="194",
-["npc6738_gossip42"]="128,217",
-["npc6738_gossip43"]="152,191,310",
-["npc6739_gossip2"]="46",
-["npc6739_gossip26"]="68,146,206",
-["npc6739_gossip27"]="103,198",
-["npc6739_gossip28"]="82,187,276",
-["npc6739_gossip29"]="120,209,236",
-["npc6739_gossip30"]="99,162,252",
-["npc6739_gossip31"]="67,176",
-["npc6739_gossip32"]="67,160,212,254",
-["npc6739_gossip33"]="85,175",
-["npc6739_gossip34"]="46,148,214",
-["npc6739_gossip35"]="82,165,214",
-["npc6739_gossip36"]="40,108,198,256",
-["npc6739_gossip37"]="59,126,205",
-["npc6739_gossip38"]="74,167,195",
-["npc6739_gossip39"]="81,168",
-["npc6739_gossip4"]="42,88,139",
-["npc6739_gossip40"]="90,144,193,255",
-["npc6739_gossip41"]="195",
-["npc6739_gossip42"]="114,200",
-["npc6739_gossip43"]="143,178,293",
-["npc6739_gossip5"]="57,92",
-["npc6739_gossip6"]="52,119,148",
-["npc6739_gossip7"]="47,106,133",
-["npc6740_gossip1"]="25",
-["npc6740_gossip2"]="33",
-["npc6740_gossip26"]="58,126,176",
-["npc6740_gossip27"]="86,165",
-["npc6740_gossip28"]="65,139,206",
-["npc6740_gossip29"]="101,172,191",
-["npc6740_gossip30"]="86,140,209",
-["npc6740_gossip31"]="55,146",
-["npc6740_gossip32"]="49,119,156,188",
-["npc6740_gossip33"]="72,140",
-["npc6740_gossip34"]="32,106,162",
-["npc6740_gossip35"]="64,138,179",
-["npc6740_gossip36"]="34,104,166,215",
-["npc6740_gossip37"]="49,103,168",
-["npc6740_gossip38"]="67,160,187",
-["npc6740_gossip39"]="70,159",
-["npc6740_gossip4"]="36,74,111",
-["npc6740_gossip40"]="78,126,175,234",
-["npc6740_gossip41"]="149",
-["npc6740_gossip42"]="87,149",
-["npc6740_gossip43"]="116,142,228",
-["npc6740_gossip44"]="42",
-["npc6740_gossip5"]="49,79",
-["npc6740_gossip6"]="42,96,117",
-["npc6740_gossip7"]="43,95,119",
-["npc6741_gossip22"]="48,103,161",
-["npc6741_gossip23"]="62,100",
-["npc6741_gossip24"]="56,124,157",
-["npc6741_gossip25"]="60,140,181",
-["npc6741_gossip26"]="89,190,257",
-["npc6741_gossip27"]="124,239",
-["npc6741_gossip28"]="80,171,267",
-["npc6741_gossip29"]="135,233,268",
-["npc6741_gossip3"]="48",
-["npc6741_gossip30"]="111,182,271",
-["npc6741_gossip31"]="69,190",
-["npc6741_gossip32"]="73,171,215,254",
-["npc6741_gossip33"]="102,196",
-["npc6741_gossip34"]="41,146,211",
-["npc6741_gossip35"]="86,184,232",
-["npc6741_gossip36"]="38,123,204,266",
-["npc6741_gossip37"]="69,148,232",
-["npc6741_gossip38"]="82,194,232",
-["npc6741_gossip39"]="100,204",
-["npc6741_gossip40"]="96,154,216,291",
-["npc6741_gossip41"]="192",
-["npc6741_gossip42"]="126,217",
-["npc6741_gossip43"]="142,177,311",
-["npc6746_gossip2"]="38",
-["npc6746_gossip26"]="65,146,200",
-["npc6746_gossip27"]="93,180",
-["npc6746_gossip28"]="73,158,229",
-["npc6746_gossip29"]="119,204,234",
-["npc6746_gossip30"]="79,135,211",
-["npc6746_gossip31"]="67,168",
-["npc6746_gossip32"]="61,142,188,228",
-["npc6746_gossip33"]="85,161",
-["npc6746_gossip34"]="38,118,176",
-["npc6746_gossip35"]="72,153,195",
-["npc6746_gossip36"]="38,111,177,233",
-["npc6746_gossip37"]="59,114,198",
-["npc6746_gossip38"]="70,162,193",
-["npc6746_gossip39"]="76,168",
-["npc6746_gossip4"]="41,87,133",
-["npc6746_gossip40"]="86,147,197,254",
-["npc6746_gossip41"]="166",
-["npc6746_gossip42"]="99,163",
-["npc6746_gossip43"]="130,161,276",
-["npc6746_gossip5"]="52,83",
-["npc6746_gossip6"]="46,101,130",
-["npc6746_gossip7"]="45,102,128",
-["npc6747_gossip2"]="22,60,121,160",
-["npc6747_gossip3"]="46",
-["npc6747_gossip4"]="47,99,153",
-["npc6747_gossip5"]="67,104",
-["npc6747_gossip6"]="56,145,183",
-["npc6766_gossip1"]="15",
-["npc6766_gossip1_f"]="11",
-["npc6766_gossip3"]="43",
-["npc6766_gossip3_f"]="33",
-["npc6771_gossip2"]="20",
-["npc6771_gossip2_f"]="21",
-["npc6771_gossip3"]="25",
-["npc6771_gossip3_f"]="23",
-["npc6771_gossip5"]="23",
-["npc6771_gossip5_f"]="23",
-["npc6790_gossip1"]="21",
-["npc6790_gossip2"]="45",
-["npc6790_gossip26"]="66,144,195",
-["npc6790_gossip27"]="105,198",
-["npc6790_gossip28"]="78,161,239",
-["npc6790_gossip29"]="118,204,233",
-["npc6790_gossip30"]="94,157,236",
-["npc6790_gossip31"]="67,178",
-["npc6790_gossip32"]="58,133,176,215",
-["npc6790_gossip33"]="93,171",
-["npc6790_gossip34"]="38,125,191",
-["npc6790_gossip35"]="72,154,196",
-["npc6790_gossip36"]="41,114,196,253",
-["npc6790_gossip37"]="63,120,205",
-["npc6790_gossip38"]="70,171,197",
-["npc6790_gossip39"]="87,184",
-["npc6790_gossip4"]="42,88,140",
-["npc6790_gossip40"]="85,136,187,242",
-["npc6790_gossip41"]="172",
-["npc6790_gossip42"]="111,180",
-["npc6790_gossip43"]="127,154,252",
-["npc6790_gossip5"]="55,87",
-["npc6790_gossip6"]="49,112,138",
-["npc6790_gossip7"]="50,110,138",
-["npc6791_gossip1"]="16,40",
-["npc6791_gossip22"]="42,86,134",
-["npc6791_gossip23"]="50,79",
-["npc6791_gossip24"]="46,108,140",
-["npc6791_gossip25"]="46,108,136",
-["npc6791_gossip26"]="69,149,202",
-["npc6791_gossip27"]="94,191",
-["npc6791_gossip28"]="71,160,232",
-["npc6791_gossip29"]="111,197,226",
-["npc6791_gossip3"]="34",
-["npc6791_gossip30"]="81,138,216",
-["npc6791_gossip31"]="63,160",
-["npc6791_gossip32"]="52,125,166,204",
-["npc6791_gossip33"]="81,155",
-["npc6791_gossip34"]="36,120,179",
-["npc6791_gossip35"]="68,148,190",
-["npc6791_gossip36"]="36,108,169,230",
-["npc6791_gossip37"]="62,124,201",
-["npc6791_gossip38"]="74,170,199",
-["npc6791_gossip39"]="81,175",
-["npc6791_gossip40"]="82,138,188,251",
-["npc6791_gossip41"]="157",
-["npc6791_gossip42"]="100,164",
-["npc6791_gossip43"]="124,152,255",
-["npc6807_gossip1"]="21,47",
-["npc6807_gossip22"]="42,88,136",
-["npc6807_gossip23"]="59,94",
-["npc6807_gossip24"]="58,130,165",
-["npc6807_gossip25"]="53,118,154",
-["npc6807_gossip26"]="70,158,217",
-["npc6807_gossip27"]="104,213",
-["npc6807_gossip28"]="76,163,245",
-["npc6807_gossip29"]="107,220,253",
-["npc6807_gossip3"]="46",
-["npc6807_gossip30"]="95,159,245",
-["npc6807_gossip31"]="73,189",
-["npc6807_gossip32"]="61,142,186,229",
-["npc6807_gossip33"]="103,199",
-["npc6807_gossip34"]="42,148,214",
-["npc6807_gossip35"]="79,175,227",
-["npc6807_gossip36"]="43,118,185,242",
-["npc6807_gossip37"]="71,131,230",
-["npc6807_gossip38"]="72,179,208",
-["npc6807_gossip39"]="96,200",
-["npc6807_gossip40"]="91,154,210,284",
-["npc6807_gossip41"]="174",
-["npc6807_gossip42"]="110,198",
-["npc6807_gossip43"]="153,188,307",
-["npc6887_gossip1"]="62",
-["npc6928_gossip1"]="70",
-["npc6928_gossip2"]="22,61,134,176",
-["npc6928_gossip3"]="47",
-["npc6928_gossip4"]="57,116,180",
-["npc6928_gossip5"]="63,102",
-["npc6928_gossip6"]="76,172,217",
-["npc6929_gossip1"]="78",
-["npc6929_gossip2"]="46",
-["npc6929_gossip26"]="80,179,241",
-["npc6929_gossip27"]="123,242",
-["npc6929_gossip28"]="92,191,277",
-["npc6929_gossip29"]="141,247,289",
-["npc6929_gossip30"]="102,178,259",
-["npc6929_gossip31"]="74,202",
-["npc6929_gossip32"]="63,155,186,228",
-["npc6929_gossip33"]="94,183",
-["npc6929_gossip34"]="42,140,209",
-["npc6929_gossip35"]="82,160,222",
-["npc6929_gossip36"]="52,137,227,296",
-["npc6929_gossip37"]="78,152,254",
-["npc6929_gossip38"]="80,191,226",
-["npc6929_gossip39"]="106,219",
-["npc6929_gossip4"]="56,118,180",
-["npc6929_gossip40"]="94,156,207,276",
-["npc6929_gossip41"]="224",
-["npc6929_gossip42"]="118,214",
-["npc6929_gossip43"]="167,204,349",
-["npc6929_gossip5"]="67,102",
-["npc6929_gossip6"]="52,130,171",
-["npc6929_gossip7"]="60,142,188",
-["npc6930_gossip1"]="67",
-["npc6930_gossip2"]="36",
-["npc6930_gossip26"]="67,149,202",
-["npc6930_gossip27"]="101,200",
-["npc6930_gossip28"]="74,165,249",
-["npc6930_gossip29"]="152,239,265",
-["npc6930_gossip30"]="92,163,241",
-["npc6930_gossip31"]="60,158",
-["npc6930_gossip32"]="57,143,187,224",
-["npc6930_gossip33"]="80,156",
-["npc6930_gossip34"]="35,123,184",
-["npc6930_gossip35"]="74,164,210",
-["npc6930_gossip36"]="36,121,198,256",
-["npc6930_gossip37"]="60,120,205",
-["npc6930_gossip38"]="75,193,229",
-["npc6930_gossip39"]="80,184",
-["npc6930_gossip4"]="47,93,144",
-["npc6930_gossip40"]="85,142,195,261",
-["npc6930_gossip41"]="187",
-["npc6930_gossip42"]="108,192",
-["npc6930_gossip43"]="137,172,271",
-["npc6930_gossip5"]="51,80",
-["npc6930_gossip6"]="50,117,147",
-["npc6930_gossip7"]="47,112,148",
-["npc7172_gossip1"]="66,228",
-["npc7172_gossip10"]="58,94,186,289",
-["npc7172_gossip11"]="70,180,222,280",
-["npc7172_gossip12"]="39,134,176,225,285",
-["npc7172_gossip13"]="63,219",
-["npc7172_gossip14"]="72,194,248",
-["npc7172_gossip15"]="35,97,150",
-["npc7172_gossip2"]="124,198,286",
-["npc7172_gossip3"]="15,129",
-["npc7172_gossip4"]="56,104,240",
-["npc7172_gossip5"]="66,76,151,222",
-["npc7172_gossip6"]="41,148,261",
-["npc7172_gossip7"]="29,127,197",
-["npc7172_gossip8"]="141,213",
-["npc7172_gossip9"]="91,195,270",
-["npc7232_gossip1"]="20",
-["npc7232_gossip2"]="21,58",
-["npc7311_gossip4"]="21",
-["npc7311_gossip5"]="16",
-["npc7312_gossip2"]="32,47",
-["npc7315_gossip1"]="14",
-["npc7315_gossip2"]="41",
-["npc7363_gossip1"]="25,214,308",
-["npc7363_gossip2"]="36,142",
-["npc7406_gossip1"]="89,159,242",
-["npc7406_gossip2"]="28,122",
-["npc7410_gossip2"]="45",
-["npc7427_gossip2"]="54",
-["npc7564_gossip1"]="28",
-["npc7572_gossip1"]="93,116",
-["npc7572_gossip2"]="51,168,247,285",
-["npc7572_gossip3"]="68,180,229,257,299,354",
-["npc7572_gossip4"]="38,99,210",
-["npc7572_gossip5"]="10,27,66,93,131,165,193",
-["npc7572_gossip6"]="68,108,174,215,264",
-["npc7572_gossip7"]="39,78,140,188,225",
-["npc7572_gossip8"]="45,78,108,168,232",
-["npc7604_gossip1"]="10",
-["npc7604_gossip2"]="18",
-["npc7604_gossip3"]="34",
-["npc7604_gossip4"]="23,42",
-["npc7607_gossip1"]="23",
-["npc7607_gossip2"]="43",
-["npc7607_gossip3"]="15,47",
-["npc7714_gossip2"]="41",
-["npc7714_gossip26"]="73,164,225",
-["npc7714_gossip27"]="103,212",
-["npc7714_gossip28"]="69,156,234",
-["npc7714_gossip29"]="132,224,259",
-["npc7714_gossip30"]="89,149,218",
-["npc7714_gossip31"]="66,179",
-["npc7714_gossip32"]="65,156,200,242",
-["npc7714_gossip33"]="88,167",
-["npc7714_gossip34"]="38,131,198",
-["npc7714_gossip35"]="80,171,218",
-["npc7714_gossip36"]="36,114,197,257",
-["npc7714_gossip37"]="67,137,223",
-["npc7714_gossip38"]="76,186,208",
-["npc7714_gossip39"]="91,198",
-["npc7714_gossip4"]="46,98,153",
-["npc7714_gossip40"]="95,156,207,277",
-["npc7714_gossip41"]="183",
-["npc7714_gossip42"]="145,227",
-["npc7714_gossip43"]="137,170,287",
-["npc7714_gossip5"]="58,92",
-["npc7714_gossip6"]="53,120,151",
-["npc7714_gossip7"]="54,120,150",
-["npc7731_gossip1"]="67",
-["npc7731_gossip2"]="37",
-["npc7731_gossip26"]="73,162,215",
-["npc7731_gossip27"]="104,204",
-["npc7731_gossip28"]="70,157,244",
-["npc7731_gossip29"]="124,208,237",
-["npc7731_gossip30"]="86,153,227",
-["npc7731_gossip31"]="65,170",
-["npc7731_gossip32"]="58,138,184,226",
-["npc7731_gossip33"]="86,163",
-["npc7731_gossip34"]="40,132,199",
-["npc7731_gossip35"]="78,167,213",
-["npc7731_gossip36"]="40,120,197,261",
-["npc7731_gossip37"]="62,130,211",
-["npc7731_gossip38"]="72,176,208",
-["npc7731_gossip39"]="85,185",
-["npc7731_gossip4"]="43,90,140",
-["npc7731_gossip40"]="83,136,188,255",
-["npc7731_gossip41"]="170",
-["npc7731_gossip42"]="114,194",
-["npc7731_gossip43"]="136,169,288",
-["npc7731_gossip5"]="55,90",
-["npc7731_gossip6"]="48,108,136",
-["npc7731_gossip7"]="45,104,130",
-["npc7733_gossip1"]="18,53,79,107",
-["npc7733_gossip2"]="40",
-["npc7733_gossip26"]="80,170,232",
-["npc7733_gossip27"]="114,218",
-["npc7733_gossip28"]="76,164,248",
-["npc7733_gossip29"]="127,207,244",
-["npc7733_gossip30"]="99,165,242",
-["npc7733_gossip31"]="77,192",
-["npc7733_gossip32"]="62,147,194,236",
-["npc7733_gossip33"]="97,188",
-["npc7733_gossip34"]="48,158,224",
-["npc7733_gossip35"]="83,177,225",
-["npc7733_gossip36"]="48,130,205,275",
-["npc7733_gossip37"]="65,138,232",
-["npc7733_gossip38"]="77,178,208",
-["npc7733_gossip39"]="86,206",
-["npc7733_gossip4"]="45,92,141",
-["npc7733_gossip40"]="97,159,212,286",
-["npc7733_gossip41"]="189",
-["npc7733_gossip42"]="152,256",
-["npc7733_gossip43"]="140,174,302",
-["npc7733_gossip5"]="65,104",
-["npc7733_gossip6"]="54,119,154",
-["npc7733_gossip7"]="56,124,159",
-["npc7736_gossip1"]="34",
-["npc7736_gossip22"]="43,92,145",
-["npc7736_gossip23"]="66,105",
-["npc7736_gossip24"]="53,126,162",
-["npc7736_gossip25"]="49,116,150",
-["npc7736_gossip26"]="74,160,221",
-["npc7736_gossip27"]="108,209",
-["npc7736_gossip28"]="74,165,250",
-["npc7736_gossip29"]="131,222,252",
-["npc7736_gossip3"]="40",
-["npc7736_gossip30"]="97,159,247",
-["npc7736_gossip31"]="74,193",
-["npc7736_gossip32"]="60,152,196,239",
-["npc7736_gossip33"]="90,173",
-["npc7736_gossip34"]="42,136,196",
-["npc7736_gossip35"]="80,171,214",
-["npc7736_gossip36"]="38,122,207,271",
-["npc7736_gossip37"]="64,133,218",
-["npc7736_gossip38"]="74,159,190",
-["npc7736_gossip39"]="88,191",
-["npc7736_gossip40"]="84,143,194,263",
-["npc7736_gossip41"]="184",
-["npc7736_gossip42"]="105,176",
-["npc7736_gossip43"]="147,175,300",
-["npc7737_gossip2"]="35",
-["npc7737_gossip26"]="58,123,170",
-["npc7737_gossip27"]="99,192",
-["npc7737_gossip28"]="71,145,216",
-["npc7737_gossip29"]="114,197,218",
-["npc7737_gossip30"]="85,141,214",
-["npc7737_gossip31"]="61,165",
-["npc7737_gossip32"]="60,142,184,220",
-["npc7737_gossip33"]="68,147",
-["npc7737_gossip34"]="35,112,172",
-["npc7737_gossip35"]="74,163,205",
-["npc7737_gossip36"]="37,112,180,250",
-["npc7737_gossip37"]="60,121,197",
-["npc7737_gossip38"]="75,173,201",
-["npc7737_gossip39"]="84,196",
-["npc7737_gossip4"]="39,87,130",
-["npc7737_gossip40"]="93,148,199,262",
-["npc7737_gossip41"]="175",
-["npc7737_gossip42"]="114,208",
-["npc7737_gossip43"]="121,149,258",
-["npc7737_gossip5"]="48,78",
-["npc7737_gossip6"]="51,110,139",
-["npc7737_gossip7"]="50,109,134",
-["npc7744_gossip1"]="26",
-["npc7744_gossip2"]="44",
-["npc7744_gossip26"]="80,177,244",
-["npc7744_gossip27"]="141,280",
-["npc7744_gossip28"]="90,183,276",
-["npc7744_gossip29"]="149,255,287",
-["npc7744_gossip30"]="108,197,301",
-["npc7744_gossip31"]="88,230",
-["npc7744_gossip32"]="72,179,230,275",
-["npc7744_gossip33"]="101,197",
-["npc7744_gossip34"]="45,151,230",
-["npc7744_gossip35"]="89,189,240",
-["npc7744_gossip36"]="42,131,218,287",
-["npc7744_gossip37"]="78,150,252",
-["npc7744_gossip38"]="94,211,250",
-["npc7744_gossip39"]="111,238",
-["npc7744_gossip4"]="55,112,169",
-["npc7744_gossip40"]="104,165,208,285",
-["npc7744_gossip41"]="218",
-["npc7744_gossip42"]="154,282",
-["npc7744_gossip43"]="174,213,344",
-["npc7744_gossip5"]="62,96",
-["npc7744_gossip6"]="60,137,171",
-["npc7744_gossip7"]="63,137,168",
-["npc7763_gossip1"]="13,65,128,202,226",
-["npc7763_gossip2"]="83,141,204,261",
-["npc7766_gossip1"]="46",
-["npc7766_gossip3"]="32,78,103",
-["npc7770_gossip1"]="40,173",
-["npc7775_gossip1"]="14,29",
-["npc7775_gossip2"]="22,44,56,77,103,133",
-["npc7775_gossip4"]="26,117",
-["npc7776_gossip1"]="43",
-["npc7783_gossip1"]="20,31,57",
-["npc7783_gossip2"]="60,146",
-["npc7783_gossip3"]="66,136",
-["npc7783_gossip4"]="84,176",
-["npc7783_gossip5"]="50,78,127",
-["npc7783_gossip6"]="37",
-["npc7804_gossip1"]="n50,91,174,222,268,294",
-["npc7804_gossip3"]="25,52",
-["npc7853_gossip1"]="179,198",
-["npc7853_gossip2"]="64,191,198,217",
-["npc7866_gossip1"]="30",
-["npc7867_gossip1"]="36",
-["npc7868_gossip1"]="10,21",
-["npc7870_gossip1"]="35",
-["npc7875_gossip1"]="56",
-["npc7916_gossip1"]="25",
-["npc7916_gossip3"]="59,145,234,270",
-["npc7918_gossip1"]="16,38",
-["npc7944_gossip1"]="13",
-["npc7944_gossip5"]="88,167",
-["npc7948_gossip1"]="32,92",
-["npc7948_gossip2"]="39,87",
-["npc7949_gossip2"]="37",
-["npc7951_gossip1"]="45,129",
-["npc7952_gossip1"]="48,93",
-["npc7952_gossip2"]="99",
-["npc7955_gossip1"]="8,46",
-["npc7955_gossip2"]="54",
-["npc7955_gossip3"]="9,36,107",
-["npc7998_gossip1"]="20,54,78,116,132,188",
-["npc8115_gossip1"]="66",
-["npc8125_gossip1"]="42",
-["npc8126_gossip1"]="10",
-["npc8126_gossip3"]="51",
-["npc8142_gossip2"]="25",
-["npc8146_gossip1"]="24",
-["npc8306_gossip2"]="50",
-["npc8306_gossip3"]="37",
-["npc8359_gossip1"]="15",
-["npc8380_gossip1"]="21,45,186",
-["npc8399_gossip1"]="17,40",
-["npc8416_gossip1"]="7",
-["npc8436_gossip1"]="12",
-["npc8436_gossip2"]="73,152,233",
-["npc8479_gossip2"]="40,85,184,223",
-["npc8496_gossip1"]="n11,35,99,116,179,228,240,253,268,284",
-["npc8496_gossip3"]="13,54,85,105,159",
-["npc8576_gossip1"]="62,84,154",
-["npc8579_gossip1"]="47,89,121,187,255",
-["npc8579_gossip3"]="15",
-["npc8586_gossip1"]="51",
-["npc8612_gossip1"]="26",
-["npc8659_gossip1"]="41,64,117,144,214",
-["npc8664_gossip1"]="38",
-["npc8696_gossip1"]="15,45,118",
-["npc8696_gossip2"]="40",
-["npc8696_gossip3"]="28",
-["npc8696_gossip4"]="34",
-["npc8736_gossip2"]="14",
-["npc8737_gossip1"]="34",
-["npc8737_gossip2"]="66,85",
-["npc8737_gossip3"]="50,85",
-["npc8737_gossip4"]="9,27,58",
-["npc8737_gossip5"]="23,49",
-["npc8737_gossip6"]="7,30",
-["npc8737_gossip8"]="18,44",
-["npc8738_gossip1"]="13",
-["npc8816_gossip1"]="70",
-["npc8879_gossip1"]="22",
-["npc8879_gossip3"]="91,182,283",
-["npc8879_gossip4"]="16,81,138,206",
-["npc8879_gossip5"]="58,94,157",
-["npc8888_gossip1"]="36",
-["npc8888_gossip2"]="29,84,162",
-["npc8888_gossip3"]="72,106,173,216",
-["npc8888_gossip4"]="81,119",
-["npc8931_gossip2"]="39",
-["npc8931_gossip26"]="74,155,211",
-["npc8931_gossip27"]="114,219",
-["npc8931_gossip28"]="82,167,249",
-["npc8931_gossip29"]="125,215,247",
-["npc8931_gossip30"]="98,162,240",
-["npc8931_gossip31"]="69,182",
-["npc8931_gossip32"]="58,142,185,223",
-["npc8931_gossip33"]="90,170",
-["npc8931_gossip34"]="42,135,192",
-["npc8931_gossip35"]="72,151,199",
-["npc8931_gossip36"]="38,115,198,261",
-["npc8931_gossip37"]="66,132,214",
-["npc8931_gossip38"]="81,185,221",
-["npc8931_gossip39"]="82,201",
-["npc8931_gossip4"]="47,101,150",
-["npc8931_gossip40"]="94,151,199,260",
-["npc8931_gossip41"]="174",
-["npc8931_gossip42"]="118,211",
-["npc8931_gossip43"]="148,178,282",
-["npc8931_gossip48"]="27",
-["npc8931_gossip5"]="51,85",
-["npc8931_gossip6"]="52,120,150",
-["npc8931_gossip7"]="52,119,154",
-["npc8962_gossip1"]="34",
-["npc8962_gossip2"]="26",
-["npc8965_gossip1"]="56",
-["npc8965_gossip2"]="31",
-["npc9021_gossip1"]="n",
-["npc9021_gossip3"]="28,64",
-["npc9021_gossip4"]="153,193",
-["npc9021_gossip5"]="15,44,88,133",
-["npc9021_gossip6"]="n24,88,120,191",
-["npc9021_gossip7"]="54,84,100,183,263,303",
-["npc9021_gossip8"]="n26,68,92",
-["npc9021_gossip9"]="26,58,105,159,246,339,426",
-["npc9037_gossip1"]="42",
-["npc9037_gossip2"]="34",
-["npc9037_gossip3"]="25,50",
-["npc9037_gossip4"]="23,70,109",
-["npc9037_gossip5"]="46",
-["npc9038_gossip1"]="15",
-["npc9047_gossip1"]="25,90",
-["npc9076_gossip1"]="61",
-["npc9076_gossip1_pf"]="68",
-["npc9077_gossip1"]="45,137,216",
-["npc9077_gossip2"]="77,104,170",
-["npc9077_gossip3"]="46,103,140,154,194,264",
-["npc9077_gossip4"]="n51,105,158",
-["npc9077_gossip5"]="22,70,111,131",
-["npc9099_gossip5"]="17",
-["npc9116_gossip1"]="48",
-["npc9117_gossip1"]="37,110",
-["npc9117_gossip2"]="61",
-["npc9117_gossip3"]="42,96,157,184,216,245",
-["npc9117_gossip4"]="42,94,145,177,212,247",
-["npc9117_gossip5"]="38,94,161,194,219,251",
-["npc9117_gossip6"]="67,110,137",
-["npc9118_gossip1"]="40",
-["npc9270_gossip1"]="63",
-["npc9271_gossip1"]="13,58,118,135",
-["npc9272_gossip1"]="62",
-["npc9273_gossip1"]="28,59,127,205",
-["npc9298_gossip1"]="10,34",
-["npc9299_gossip3"]="32",
-["npc9299_gossip4"]="21",
-["npc9356_gossip1"]="62",
-["npc9356_gossip2"]="37",
-["npc9356_gossip26"]="75,167,229",
-["npc9356_gossip27"]="100,200",
-["npc9356_gossip28"]="77,174,254",
-["npc9356_gossip29"]="135,224,253",
-["npc9356_gossip30"]="91,152,231",
-["npc9356_gossip31"]="69,182",
-["npc9356_gossip32"]="60,143,188,227",
-["npc9356_gossip33"]="92,181",
-["npc9356_gossip34"]="42,149,212",
-["npc9356_gossip35"]="74,149,204",
-["npc9356_gossip36"]="39,110,185,256",
-["npc9356_gossip37"]="63,122,212",
-["npc9356_gossip38"]="78,188,221",
-["npc9356_gossip39"]="94,196",
-["npc9356_gossip4"]="50,100,156",
-["npc9356_gossip40"]="101,163,218,292",
-["npc9356_gossip41"]="205",
-["npc9356_gossip42"]="128,239",
-["npc9356_gossip43"]="117,148,249",
-["npc9356_gossip5"]="56,90",
-["npc9356_gossip6"]="51,117,151",
-["npc9356_gossip7"]="54,123,152",
-["npc9460_gossip2"]="91",
-["npc9465_gossip1"]="19,63,122",
-["npc9465_gossip2"]="70",
-["npc9465_gossip3"]="18,54,93,137",
-["npc9500_gossip2"]="29",
-["npc9500_gossip3"]="43,66",
-["npc9500_gossip5"]="27",
-["npc9501_gossip2"]="42",
-["npc9501_gossip26"]="92,192,258",
-["npc9501_gossip27"]="114,224",
-["npc9501_gossip28"]="89,184,278",
-["npc9501_gossip29"]="154,251,282",
-["npc9501_gossip30"]="97,173,259",
-["npc9501_gossip31"]="70,189",
-["npc9501_gossip32"]="69,172,228,276",
-["npc9501_gossip33"]="114,205",
-["npc9501_gossip34"]="47,152,222",
-["npc9501_gossip35"]="95,200,255",
-["npc9501_gossip36"]="46,142,220,281",
-["npc9501_gossip37"]="71,145,232",
-["npc9501_gossip38"]="80,199,238",
-["npc9501_gossip39"]="104,223",
-["npc9501_gossip4"]="50,103,158",
-["npc9501_gossip40"]="88,140,194,271",
-["npc9501_gossip41"]="212",
-["npc9501_gossip42"]="121,211",
-["npc9501_gossip43"]="158,193,338",
-["npc9501_gossip5"]="63,98",
-["npc9501_gossip6"]="61,139,173",
-["npc9501_gossip7"]="52,117,146",
-["npc9503_gossip1"]="20",
-["npc9528_gossip1"]="47,98",
-["npc9528_gossip2"]="12,72,105,132,170",
-["npc9528_gossip3"]="67,159",
-["npc9529_gossip1"]="37,83",
-["npc9529_gossip2"]="12,78,113,142,184",
-["npc9529_gossip4"]="7,18,85",
-["npc9529_gossip5"]="67,160",
-["npc9540_gossip1"]="27",
-["npc9543_gossip1"]="10,36",
-["npc9545_gossip2"]="64",
-["npc9545_gossip2_f"]="68",
-["npc9545_gossip3"]="83",
-["npc9545_gossip3_f"]="72",
-["npc9545_gossip4"]="74",
-["npc9545_gossip4_f"]="67",
-["npc9547_gossip2"]="26",
-["npc9547_gossip2_f"]="25",
-["npc9554_gossip2"]="35",
-["npc9554_gossip2_m"]="37",
-["npc9554_gossip3"]="23",
-["npc9554_gossip3_m"]="27",
-["npc9558_gossip1"]="38,124",
-["npc9559_gossip1"]="59,82,171",
-["npc9563_gossip1"]="n24",
-["npc9563_gossip10"]="22,37,52,68,124",
-["npc9563_gossip11"]="24,45,62,90",
-["npc9563_gossip12"]="n15,30,80,96,119,155,170,205",
-["npc9563_gossip13"]="49,66,141",
-["npc9563_gossip14"]="n30,42",
-["npc9563_gossip15"]="12,44,65,105,168",
-["npc9563_gossip16"]="11,38,76,135,161,187",
-["npc9563_gossip17"]="24,62,116,182,271,287",
-["npc9563_gossip18"]="n11,23,88,108,154",
-["npc9563_gossip19"]="12,26,90,105",
-["npc9563_gossip2"]="68,94,113,156,185,203",
-["npc9563_gossip20"]="n23,39",
-["npc9563_gossip21"]="n16,35,42",
-["npc9563_gossip22"]="13,47,64,137,204,228,264,295,303,313,343,372",
-["npc9563_gossip3"]="n20,47,125",
-["npc9563_gossip5"]="17,33",
-["npc9563_gossip6"]="16,49,97",
-["npc9563_gossip7"]="7,22,44,74,136,193,237",
-["npc9563_gossip8"]="19,65,97,137,163,179",
-["npc9563_gossip9"]="11,33,57,87",
-["npc9564_gossip1"]="46",
-["npc9566_gossip1"]="50",
-["npc9598_gossip1"]="62",
-["npc9598_gossip2"]="78",
-["npc9616_gossip1"]="17,37,83,107,128",
-["npc9616_gossip2"]="14,25,37,69,87,107,127,140,147",
-["npc9616_gossip3"]="19,43,75,93,138",
-["npc9616_gossip4"]="45,83,133",
-["npc9618_gossip1"]="40,56,153",
-["npc9619_gossip1"]="73,161,235,316",
-["npc9619_gossip2"]="44,128",
-["npc9836_gossip1"]="57,130,219,339",
-["npc9981_gossip1"]="19",
-["npc9981_gossip2"]="16",
-["npc9982_gossip1"]="17",
-["npc9990_gossip1"]="38",
-["npc9997_gossip1"]="66",
-}
+local D = "\
+npc10043_gossip1:0 #(*&&&\
+npc10043_gossip2:38 %&'++%$&+',D%)&()&\
+npc10043_gossip3:34 %&(%+&-),B-&%%\
+npc10043_gossip4:0 #')%:\
+npc10045_gossip1:15 #.,>$%')&*%+&$:*\
+npc10045_gossip2:18 #;,C$&*&%/*\
+npc10046_gossip1:16 !/,A#%')%-%)&$*(\
+npc10046_gossip2:14 !.,=$%(%%-)\
+npc10047_gossip1:19 #;,C$&'+&*%*+$<*\
+npc10047_gossip2:17 #;,?%&*&$:*\
+npc10050_gossip1:17 !:,C$%(*&<&*'$:(\
+npc10050_gossip2:18 !:,C$&*($:)\
+npc10051_gossip1:15 #.,?$&&*&;&*($/)\
+npc10051_gossip2:15 #.,@#&)&$.)\
+npc10052_gossip1:17 !<,?$%'+&+%+.$/+\
+npc10052_gossip2:16 !:,@$&)&$/*\
+npc10053_gossip1:21 !>,F$&(+&+%+-$:)\
+npc10053_gossip2:18 !:,D$&*&$:*\
+npc10054_gossip1:16 !.,B#&&*'*%*&%/(\
+npc10054_gossip2:16 #-,B$%))%:)\
+npc10055_gossip1:19 !.,G$&(+'-&*&$/)\
+npc10055_gossip2:14 !-,@#&*&$-'\
+npc10056_gossip1:20 #=,C$&)-(;%-($;+\
+npc10056_gossip2:17 #=,?$&+'%<+\
+npc10059_gossip1:20 #<,E$&).'=%+($:+\
+npc10059_gossip2:20 !>,D$&+(%:*\
+npc10060_gossip1:18 #?,=$&++%;(\
+npc10061_gossip1:20 !>,D$&(*&:$*&%/(\
+npc10061_gossip2:18 !=,B$&*'$/(\
+npc10062_gossip1:17 #;,@$&'*&)%**$.)\
+npc10062_gossip2:16 #;,>$&)&$:(\
+npc10063_gossip1:18 #>,@$&(+&:%*&$.(\
+npc10063_gossip2:18 #?,?$&)%%-'\
+npc10085_gossip1:18 #-,F$$&(%+$(%$+&\
+npc10085_gossip2:17 #-,C$%(&$+&\
+npc10086_gossip1:0 #(('+&(&*'&%(\
+npc10086_gossip4:0 &'H'+):%(\
+npc10088_gossip1:0 #(&&-$'%)%%$&\
+npc10088_gossip2:0 $%=%((+%&\
+npc10089_gossip1:0 #((&>%&%)&'%&\
+npc10089_gossip2:0 %$C%&(-%&\
+npc10090_gossip1:0 #&'%*%&%'%%$%\
+npc10090_gossip2:0 %%<$''*$&\
+npc10118_gossip1:45 $&-%%)$;&*+%,C+'%$&/)&%'+(&%%\
+npc10136_gossip1:39,78,157,174,199,240 #&*'$'/-&,H'%(*'*(+',D'<;-'&+*&;&++%.+/,:&')-,*$''('('',/%&/A&*%'(',-%%&&&&/&&\
+npc10136_gossip2:63,107,160,203,253 %+:((%@%&$&.;',D')&&-)$'+%&/,=$%&&&('.%%(%@&$&%',>$&.=<.&,C%+&&$&+$)*'++%&,?#'%&(%.-$%\
+npc10162_gossip1:45,62,77,123,172 !%&+$&<)&**%,D&%*%,<)&,@(%.';#&$&.%'$%,@&%'$=((+,]B);*&A*')&%)'\
+npc10162_gossip2:55,102 #$&(%<&*&%)$%(-'(,C&%(+'>(+&%)(,;&('%'G()+)A?)/'--*(+@:)'\
+npc10162_gossip3:46,62,77,120,144,171 #%'/&&+)&+*%,C&&*%,:(',A&%-&;$%%&-$&$&,=%%&%+&&-,-**;,D+&/)%'(&%%$(%\
+npc10176_gossip1:0 #&-'B(+''C(A*%/E%&\
+npc10182_gossip1:27 %+D,@(*\
+npc10216_gossip1:15 $+,?'/\
+npc10216_gossip2:0 #*>);%*\
+npc10219_gossip1:21 #&((&&,>%)$$)&&$($+.'\
+npc10266_gossip1:41 $+*(-.%&),C%)($'%+=&)+\
+npc10266_gossip2:43,88 $$')&&&'%/%('',?'&)&'%.%(%&%*)',:%(.%&%-'&(\
+npc10267_gossip1:0 #&+*%%/;'-(&&&++%-$\
+npc10276_gossip1:67,122 $%(%%+%&$-+%$(-$&=&*$',?&(&$;%:*($&+)*,A&=(+-&'E)-)(\
+npc10277_gossip1:11 (,>$''+&/(.(%.))(:\
+npc10278_gossip1:0 '&@&%)&%'''='*.\
+npc10278_gossip2:58,85 !*(%&%)$%+$%*%$$=%%&*,=$')&$)%(,?*'#*%%%&&&$+\
+npc10296_gossip1:66,88,110,124,140,156,210 %%+*/%()(%-/%($($$&$,E&$$<,A%+$$+,@%*,=&-,@%.%,<%E%'>H&$,C(&/%%%';:$%.;':.%&(%?%*?%'\
+npc10296_gossip10:73,188,239 #%'($(%=$$(+$&<%&*&/)$,D$%$('&$$%(*%*'=%%$%((%**$%&?$-$$:)-/%/,:+'%;$*$$*$&$&-&,D$&&$%>'&/$%;$\
+npc10296_gossip2:31,73 !%&($&=,I%'('*+&%*%(%,A&&#)%+&)-)%\
+npc10296_gossip3:13,52,140 %,D%)+'$$'$%&<,A?%&&(%-$$*$$*(%,~=*+\
+npc10296_gossip4:25,52 #*$&&%(%%,<&&'$&;,C%$&=/%\
+npc10296_gossip5:122 #<$/$$&&/%&.&)%($$(+-)+*&&)/%%**&%B)$$,.(-$=&-%+%((*&)&/)%%+<&&-<*-:*$-'&'*\
+npc10296_gossip6:13,97,125 ',A'('-A&/(-%%:$-:$&(/,E&-%:&,A&%&)?$'$$&=@)&<%)%;%%*)\
+npc10296_gossip7:45,124,185,242 #)%B*%+$)*,B((%%&&%)$$()<%-#'<&(&$*+$,C%)&&&-<:&%.*$(,G$&;*$;&(%E%)%(,<%(.:A'(%\
+npc10296_gossip8:30,79,119 #%%'%:&%$%,B;$*');'&$%*,E%$%+%()&'/$&,B%*+.&#%''&)))D\
+npc10296_gossip9:81 $%%-+/'$+<&)%*($?&'&$-,@(+$&&)&)+.*$&.(&'$\
+npc10299_gossip1:79,101,126,142,160,185,228 $%:+-&)*+&..'+(*$&(%,E'%%=,>'.%$-,A&-,>'/,@&A',B&;$&=@%%,A(&*%$&&<)$$-:'/:%%'&:%*>%'\
+npc10299_gossip2:23,66 #%'&%'.,:$'((*+'&)&'%,D&%$(%+''('%\
+npc10300_gossip1:7,51,114,150 #,;$&&(&.$*%;%%,C&%-%<%:&((%%(/('(,@%&*%..&-,@%/&%'<%;&&$*&&%\
+npc10300_gossip2:20,41 #(/,B&(+&$&,:&')\
+npc10300_gossip4:34 %%((%-$&(,F%(%'(-&%&%&&\
+npc10301_gossip1:44,77 !('$%-:&%)&.$&,;/$&$-+-,>*%+\
+npc10304_gossip1:38 $G''*,K$&C%%-\
+npc10304_gossip2:0 L%%%&I\
+npc10304_gossip3:0 #&E%%%/$%)%;$\
+npc10304_gossip4:42,73 #')&($;(%+&,D'$&()&$%-,A$&$\
+npc10305_gossip1:112,135 #:%(:%&+)B'*)@')'%:'&C%/),@/&)%%%,;%&%''&\
+npc10305_gossip2:30 &&%(-)),?))/$'&&\
+npc10305_gossip3:0 !'%#%)'#G).%')\
+npc10305_gossip6:0 #);'&(*'&\
+npc10307_gossip1:15 '*,=%-(;$(/%&())$)\
+npc10307_gossip2:25 $.&'&'',;'$(.&($%<&$&/%&\
+npc10307_gossip3:30,117,190 #&(%/(),B%+&'&%$C$&'&&**&+))&=&'*&',<*')%'@&&+;&;*&&*&,B&&);&'%'\
+npc10307_gossip4:39,91,153,223,246 %-%'**(-,F')$'&+)%&+'$$+,L$(%=)&.')&=&')),A%')'&)%A''$&.')%&/',C@&%$,?(()%@&%&(\
+npc10360_gossip1:0 $$&)C%%$'*)%%'+\
+npc10360_gossip3:44 %F&;:'%,B$&(&.\
+npc10378_gossip1:43 #(%)+(%%(%&',J&);*(&\
+npc10378_gossip2:25 #)$%-$%(,=-&+%-'&*(\
+npc10378_gossip23:0 #('%(&.\
+npc10378_gossip3:72 #'%<)$&$+%.$$A$+%;%),B''$(\
+npc10431_gossip1:16 !.&,?%%)&%'$'*\
+npc10432_gossip1:29 #''(-$%),?'$'->%\
+npc10432_gossip2:15 #',E$'*'+:'-&)\
+npc10432_gossip3:26 #&%'&$-,C%%'&+-\
+npc10433_gossip1:0 #&)''%\
+npc10433_gossip2:21 #(.%,CD'(\
+npc10433_gossip3:0 &&)#I.>\
+npc10433_gossip4:29 $)-&,O&'/*(\
+npc10445_gossip1:29,79,96 #(-&*$$.,;&$&&%&&#%&%$%$#(/&%'(,@(&%&$,<$$%%\
+npc10445_gossip2:20,52,105,138,196,227,259 %$+,F&())&*&$&,?%%%-%(%;&'&%+$:,D'+%$/+,F$&**+'@&(&')%'&,E&<%-&&&$,<%&'%-()',B$%&(%%((&)%+$&%\
+npc10445_gossip3:14,87,157,201 !(',>.'*)&%&$'$'%%-%$)%%'$%)%*,I$&)'%%&$?*;)$&/%%$%$',H&)%($'($*%.$,J:$%%'<'&*>%$%%%$'%-$)\
+npc10445_gossip4:113,222 $'$(($&$-*$$&(*>%$&&%$%$&)%(I)$%'$$)+$)&,?'&+*%:ABD-%@'&A''/%',D$%)'%%''%$$&%&#'%#%%%$*?*$+%$-\
+npc10445_gossip5:42,78,118 &%**%%).$&%+,@%:%)H(,:%'%*+'&$*$*&,?%%';/%:)'*$&\
+npc10445_gossip6:128,174,248 %&*?&$'(%'$+;)++%+%&-(.&%-('$$(+@*+%,=&&%%%'&+%..,M'(&%)%%)&$B%%++)&.'(,F+(*%&:)?$&)+D&*%\
+npc10445_gossip7:36,66 #*$)$$.(-,C%*&&%%$%.,A%#%%%-(%:$'(\
+npc10475_gossip1:19 #&,O'&+&-%\
+npc10475_gossip1_f:14 #',B)&'&-%\
+npc10475_gossip2:0 $G(FB%)*\
+npc10475_gossip2_f:0 %/*<@'+?\
+npc10475_gossip3:0 K''D$%%$.&\
+npc10475_gossip3_f:0 $(+?$%%&:'\
+npc10475_gossip4:22 #+,O&))$('$*$'\
+npc10475_gossip4_f:16 #(,E$-*%*'%>%)\
+npc10475_gossip5:37 !%@)&/,J$&'+%)@&&=\
+npc10475_gossip5_f:34 $'&-'.,L&&)/%*=&&>\
+npc10475_gossip6:28 #%&;.,D$/'''\
+npc10475_gossip6_f:27 #&&*;,D&*))(\
+npc10475_gossip7:22 #'&($(,B$*+\
+npc10475_gossip7_f:24 $)()%(,>'B;\
+npc10475_gossip7_pf:31 &)(*%+,E%/<\
+npc10475_gossip7_pf_f:24 $)'*$),='-.\
+npc10475_gossip8:24 !%*(&(,A&#'%%\
+npc10475_gossip8_f:22 #&&('+,=($($'\
+npc10540_gossip1:17 &+,B%*-*&$)<\
+npc10578_gossip1:13,36 #),?&&$&()%&,.=&$&.*%.%&(')\
+npc10578_gossip2:14 %-,<'%&&(%#&&?'''(\
+npc10578_gossip3:52,83 &(';+'&(%)((+,B'&)/&'&&,>)'\
+npc10583_gossip1:0 E)'&')\
+npc10618_gossip1:14,32,76,119,153 #*,@'''%%',.%&%/%%(&/:%),;)'%$(*%+$.$%%,C'$'-%.%)&*,-$''(&$&%(<-&(''$$&&=&&&-&%%+\
+npc10637_gossip1:37 %&./'&*)&,='\
+npc10637_gossip2:38,115 '($*.%$-$&,D&(/*$-(%$:*%<%&+:%(,E:$%%&%$.'&&<$&'+*.&&%\
+npc10637_gossip3:50,79 '%*%('%/'$(&%&%%$,E'(%$:,I'$(:-$%*'&(+***$$.%*%(*#:-%\
+npc10665_gossip1:32,83 %&'%'%--,A&*$%)%%($%:%$=,H%&&(%#(/\
+npc10666_gossip1:57 &:+.*C')),J)(\
+npc10666_gossip2:29 %/(-,G(C)%(\
+npc10666_gossip3:0 '(J(\
+npc10666_gossip4:0 $D)?)$=';/\
+npc10667_gossip1:23,60,91,121,170,193,220 !)-,I%$'&A$%&(',C$%/%(,P&*&%%&&'(,A$%%#%*E**$&%%($,?$&&%%%&,D%(-%+)',.$&%&($)+%&+/'$&%*$%$*$+B$(%%($%($%\
+npc10667_gossip2:22,62,93,126,179,202 #)(,L%$)'B%&&(%,C$%.'(,P(.&&$'&'(,?%%%$%-D+)$'%&'%,B%''%$%&,A&(*%()(\
+npc10667_gossip3:24,82,126,171 #*'),I%(%%(%(+)'<&%(.,E'./')*&$*,H'%*%&$&<&*'*,A%/%'#%&%-'('\
+npc10668_gossip1:38 #&=%'$&:',C%&+''-%>:+&:$'\
+npc10739_gossip1:26,98,173 !@)',B#(+*''C%'&.%*$'('*($,B%<<'@&>->&%+',C&'&(;&'++%\
+npc10739_gossip2:40,89,135,206,278 #B$($+&;,A%%&=&)$'*.&(%%,A&=(*%%@&&/',*E'+&:'(A%''.,M%(%'*&*'&?&*&%&&:)&(',>&)%-:%&.<%\
+npc10740_gossip1:18 ),J&&<\
+npc10776_gossip1:7,61,94,114,126,150 #,/$'$*%%(%$.-)&(=$',<%&(*$)#'(',?'(%%,D%,B&'*$&'.,++\
+npc10776_gossip2:12 #,C.+&.\
+npc10776_gossip3:14,59,76,118,186 )-,-'$%(#%(($$(/*&&(,<+$),=$''&%(($&()*$*,>%)&)*&&*)#&B&%$+&(+&$,;(%((%(++%*%)*E$&$')\
+npc10776_gossip4:0 #C&)#*$/$&(()/+&$\
+npc10776_gossip5:80,145,156,176 '&($$%)#')&&'&>&*&-*&('-,ED&'*')%(>'&'&%%%-,=,C'+%%,B)$&&%\
+npc10776_gossip6:33,120,160,210 #-(-&$)'(,;)&#&'$$($&/%&%/()'$+*-$&$''#&$-%$,=')%&)#:*&$$',@%&(%'$((:/>%,B&)&'+&$($$('.&&(\
+npc10778_gossip1:0 %?&(.\
+npc10778_gossip2:21 #&%*(,@&;\
+npc10778_gossip3:0 #<F(%\
+npc10778_gossip4:0 &$)()&>'*-%*\
+npc10778_gossip5:0 #(%*&&<(*\
+npc10778_gossip6:70,109,141,179 %%*((%&%)%<&/%%&'),U&)$&$**&&+&&,@?$')/$,@$&&<&%)'),D(;\
+npc10781_gossip1:54,118,182,223 %%%$-$%<*$%<#&:,A*'<&%@$&*$''+(%%*,A*.+&;+F$&&'+',@%%'+&'C+,C&*=$'A&(\
+npc10782_gossip1:21,80,132,195 #-$,J%%%#%+B(%:$%)(&-,C$&&$($/*?&$'&'&),:)./'-*B%%''+(,C$'(-':&-\
+npc10837_gossip1:34,107,165 #-%%(>,H(;&+%((F(*'(-+$&,D(%$F%&'&%--$$(*,D$'&&(%$(%(-%$A%'(+$;%&\
+npc10838_gossip1:22,85,133 #+%$(*,=$*$?%&&$%:%'&&%)%+($%,=($.-''%%./$$),?#'&&(&#)%(+%$<&())$:%&./$%'*;$*-'&+%+\
+npc10838_gossip2:22,83,128 $*%$(+,;%*$=&%&$%/&&$&&*$+($%,>'$*-&'%%./$$),>#'&%(%#)%&+%$<&'(*%:%'/:$&'+<$)+(%+%+\
+npc10839_gossip1:16,89,169,207,304 #'),?%&+>%$%%**$%=@(%'+,D'*%$*=%<-)+')(:&,U%%&$-*&%&&($.,:&-%D%&)'&)(&-&/(-.+%%+&:',<%&H)\
+npc10839_gossip1_pf:18,90,159,203,287 $)',B%%-@&%%&+*%%<<'%'*,D&)$&)=&<*'++)(;&,=&%&$.>'%%'(%.,.'*%=%%'&&('%*$/&-+*%%*%.(,=%&D(\
+npc10840_gossip1:18,83,147,190,265 #'',G$%*=%#%#)'%#.;'$'),L%*$*-(-%:+'(''&.%,@&%&$+;(%&(($-,:%'+&&&%;%%:'%+/+$%)%.),:%&/%\
+npc10840_gossip1_pf:26,94,164,205,276 ;&+,E$%*A%$%$))%#/:($(),K%*%(/).%<+')''(.&,@%&($+;'$%&'#-,<$(&%''%/%%)'&*;*$%(%.),>&&/-\
+npc10840_gossip2:18,87,156,198,266 $'(,C$%*@&$$$*)$#:;'$)*,K%)$)+(+%;+')'+'/',A%&&$-:&%&&'$+,?%(&%''%/$%/'%*+($$(%+(,@$%-%\
+npc10840_gossip2_pf:16,79,142,181,249 $'&,A%%*=$$%$('%#::&$'),J%(%)*(-%:*&*&(&-&,@%%%$-/&$%%&$+,>%'%%'&%-$%.'&*:+$$)%+(,>%&:&\
+npc10856_gossip1:41,122,225,314 #(*+/<,M(&/<(''%+<?%:F&%,;%'.-*&:>&&--%<%**)(--*:,?*(&E&&%)-*)%A(&&%+%.+,B$(*&*&%<(.)**&%'-%\
+npc10856_gossip2:28 $)%)-,G*$*(%((\
+npc10857_gossip1:32,88,161,254 $'(/+-,@%)?%%$-:%-;&$,A%&)('%+*&$)(%.%)'('*+'+,:.('C&(%(+.*$;&&(&;$/.,A%&*&+%%?'>&*-'%&/&\
+npc10857_gossip2:22 %)%(-,;?$:)'*:\
+npc10877_gossip1:29 #.%@,F$&%*('(>&*+%&\
+npc10878_gossip1:37 #=&G,H%%%+(&'C&++$&\
+npc10880_gossip1:28 !:%A,A$&$*)'(@&+*&&\
+npc10897_gossip1:0 #(%%-&\
+npc10917_gossip1:71,85,106,181,208,265,308 $%&(&))'('/&G&%%*%%,I,I$(,N$(($;$':M&(-*/,J<;),=&/./%)=&'$),M/*'/%(%',M%%%+:&%+A(%H(A''*$%-\
+npc10917_gossip2:92 (%&&()-%'@)-A%'-+&=*,F&(-.O&(('\
+npc10917_gossip3:19,73,101,135 %),I'.&D&&*%(/,I*/,Q$(*=&+%,B(>(\
+npc10918_gossip1:0 #=)(@\
+npc10922_gossip1:36,91,134 %(+/.*,C/+%&'D%-(/,E).($/$&?$,C&(&:%%*A((*.'%)(/\
+npc10929_gossip1:0 $'%%('$%(\
+npc10930_gossip1:0 %-G&(.\
+npc10930_gossip2:30 )%+)'(,D)()*$-\
+npc10936_gossip1:64,90 %$;&+'):'')('(.,F(-(,K(/&(;&-\
+npc10993_gossip1:17,52 '%(',<''%')''%$)&$,?'-&$-(%%%$(%)>%\
+npc10993_gossip2:20 #+%&$$&,<'%%%'&&-\
+npc10993_gossip3:27 %<.%(,=&%&'%*%\
+npc11016_gossip1:20,43,68,74,84,105,125,135,157,187 %(/&,<&')$%&(,<#''$&&$%$%'$,.,/(,<*$%%%%,A$$'%$*%%(,($&%','$%''$%%$&%$,.(%+)-$((,..&$&\
+npc11016_gossip3:53 %$&*%)$%'&=%%''(%*,=&'(%%&(%-%/$(%#%$&&%\
+npc11016_gossip4:36,54,153,212,242,266 #')&($*>,C%.%),/%=$%&:$&$&'%;$&&;'*$%&$>$-$(:$%&%,/&&')(*<$&%%&&+%$$,N#&(&%+%.,A%:,L#%$$&%%<$%%&&\
+npc11017_gossip1:0 'E%B-\
+npc11017_gossip2:22,63 '$)(&%(,/''%&)&%&&'%+**,+'(*:%\
+npc11017_gossip3:44 %/.&''%'/**&,*(%$\
+npc11019_gossip1:15,34,91,175,229 #*,C$$),G$%%%>)''%&'%($$(*$,J%(()@&'B&'$&))?'%)&$%,E&'(&($-%>%/$&&%%,B&+&$&&%%@%<%&)\
+npc11025_gossip1:18 #%&%),>%>%&$))&'\
+npc11025_gossip2:23 %%'$(,G&'%&(\
+npc11026_gossip1:0 %B'$;(&*.\
+npc11026_gossip2:50,88 #))$++)&%/),M)'.=%&$%(,?)'&$&(\
+npc11028_gossip1:49 &%&$&+>&%)%%+(,A$&)+&\
+npc11028_gossip2:10,65,84 #,A%(%)&%&-&$'%%(&$%%%/,@$&&%&%&(,**-'&%*\
+npc11029_gossip1:42 #%)&%.').'+,@+&$(%%/(\
+npc11029_gossip2:46 #'*)'$'-(*$%),C%&&%'/&&'%&&$%:;\
+npc11029_gossip3:20,50 #+&',B%(&%$&$&(),@')'&$*%-'')$%%%%-\
+npc11031_gossip1:0 %%'')((C'$\
+npc11031_gossip2:25,55,81 #'%')$'(,=-&&$(),H&')'',G*)\
+npc11031_gossip3:34 $'&(-(&(,F%&+&(%&?&)%'%(\
+npc11033_gossip1:0 ''&&(&D\
+npc11035_gossip1:0 #&>%'-+&+*&\
+npc11037_gossip1:11,23 %*,.'),/'\
+npc11037_gossip2:31,66 %)'')%(%(,=$&&'*%$(&%(),?&'%'$*-$=&&%(&\
+npc11038_gossip1:0 #&(%.%=%)&%&\
+npc11039_gossip1:22 #?,F$%*).#%)\
+npc11041_gossip1:18,34 $:%,@%%*,?<$#&$%%($&\
+npc11041_gossip2:37 $%$%/'$&)%%)$$,?=)')%%%\
+npc11041_gossip3:19 %<%,='%+\
+npc11042_gossip1:46 #()<%#+:&)$,F-$?)*%&'%+&&(%\
+npc11042_gossip2:36,72 #'*%*-%.%,@%%'%)'@)&,=%&:%%%'&*\
+npc11042_gossip3:41,70 &'$$'/%$%++$%',=(%%+&/,C&&(%*<%(>&\
+npc11044_gossip1:49 BD%&A$(,@'(:&%:*&'KE'$*+J\
+npc11044_gossip2:15,55 %*,@)+)&-'%$(,G(&*&(*(:%%%.&\
+npc11046_gossip1:38,69 $'$-$'*%/%),>$''%-*),C\
+npc11046_gossip2:28,76,94,110 #&(&<%'',/&'%))($)&'%%%&*),?;&$%,<)+(,+\
+npc11047_gossip1:27,103 !+)*',F)&;$'('*&)E**+-&,H%)(/.(C'%*&-&&'.&\
+npc11047_gossip2:67,112 $%((-:%;(%*/.,R%.()/%':,K%)&%);)%\
+npc11048_gossip1:31 #''').%,F)'*'%\
+npc11048_gossip2:26,48,78 '&($*.,=:&,G)-&%*',D&%(#'&\
+npc11049_gossip1:24 #-%&%(,A%&%&(&&+\
+npc11049_gossip2:34 #&&'%(;'%%$,?&$*%'$&%\
+npc11049_gossip3:26 #%&$'&*%$,B)*&)*\
+npc11050_gossip1:0 #(%'-(&)%+'&\
+npc11050_gossip2:45,76 #(:'=%&*;,A$%'$()&'(%,@&&)\
+npc11051_gossip1:0 #'($'+&>%\
+npc11051_gossip2:23,51 #')$*,E+'*&(,D&'%.-\
+npc11052_gossip1:26 )((-,D(%+<).\
+npc11053_gossip1:0 #%''>%)&;$'&%'%%\
+npc11053_gossip2:51,87,136 !%$-:%$''$+$**&%,C&%&$)#($&&;%$,>&'++%.*$.''%$#,A$%%+&--%%$%(C$($*)$\
+npc11053_gossip3:70 #$-((-$@$$%$'%$&'%'&$)'$(,C)$->%&$$'\
+npc11053_gossip4:69 #%-)%)$$)A$-&+:%&%&$,C%&$$&($(\
+npc11053_gossip5:52 #$&($&%+');&%($+$,B%&%%$)%+%\
+npc11053_gossip6:63 #%%.%+/%*$%)(%(&&#(*(,>$&#'$'$$<&$&%.$)%$\
+npc11055_gossip2:0 $&)&A'*';&'(%*&%\
+npc11055_gossip3:58,99,161 #'%:<&$)'%+%+.&%,?''&$+$)$&&>%%,<'&:+%/-%?)*($$,D%&%;':A%(%$+A&-$+)%\
+npc11055_gossip4:97 %&:.*/&B%''$+(%()%)&')(%+,H-%<H&*%&*\
+npc11055_gossip5:90 $&:+%+%%+G$:(/<&)%'$,K&(%%&(%)\
+npc11055_gossip6:84 H&&-&(%:+*>('*&/$,F())(%-';'\
+npc11056_gossip1:0 #(;%/%<H$\
+npc11056_gossip2:40,83,157,201,230 %('@'%$(#',E$&'$'%-&.&&$.-&,(('$'%$'&<%/;)$%?$&*',D(*/%(%--%%,E((:($%,C%&()'''))'&')%/$.%='*\
+npc11056_gossip3:98,165 #($$)$$*%*'.%&$%'$=(-=**A&()$,=&%--%<+%.&:<'$$,F&%&'=$&%&%($*+&'\
+npc11056_gossip4:115,185 #($%)$$*$+':''%&&%?(+=).J-'(+$,>&%/-$;+$<&;%(+'#$,G%&%'/%'$&$'%*/''\
+npc11056_gossip5:103,176 #($%)$%)&+'.%'$%&%='+>);D&(($,>%$.-%<*$:%:%+<&$$,I%%&(;$'$&%($*/&(\
+npc11057_gossip1:55 $%+*%)/$%)%''$&/,C$''%'&(%%\
+npc11057_gossip2:45,101,165,202,232 #)(D(%%)%',F$&($)$:&;&&$/.&,B(&$&%$%&/$/;($%*%&'',E&(&$)%++%%,E'(;)%$,E&&')(&'))'&$(%:$;&*'*\
+npc11057_gossip3:122,189 #*$%+$%-%.'>%'%&&$A&-F*-C%(*$,L%%/.%(-&/&/+'$%,O&%&'.%'%&%(%*)&&\
+npc11057_gossip4:120,192 #+$%*$$*&+(/&&%&&%B%->*-H&'(*$,L&%-+%;-$='-%)+&$$,M%&&'=%&%&%'%*(&&\
+npc11063_gossip1:82 $'*&(<&=E&&)(''-&&,LB**<.&*'<'*+&\
+npc11063_gossip2:70 #%&&&/%-H%&'&&')&%,NC))EK%)&?&<*$\
+npc11063_gossip3:33 $&)('(%',H($.F&%+&-C%%(%*%)\
+npc11063_gossip4:49,69,96,134 ':K<=*,.&:(,?:++*,:..(.+%,G;$'(%-$B%%:$&-&)%%+%)*)\
+npc11064_gossip1:9 ),.C$&&#-%B'&%$\
+npc11064_gossip1_f:8 &,:?$'&$/$?()%(\
+npc11064_gossip2:12 %(,<&(%=))%%(''\
+npc11064_gossip2_f:13 $),>%*&:+-&('((\
+npc11064_gossip3:0 &$='*%\
+npc11064_gossip3_f:0 %%;(/'\
+npc11064_gossip4:23 '?(,>$%'+$(.''\
+npc11064_gossip4_f:21 %A(,/$%')$'-''\
+npc11064_gossip5:12 $),;(;\
+npc11064_gossip5_f:12 $),<&?\
+npc11065_gossip1:71 $)&*&>.-&+(D+,H+'+\
+npc11065_gossip2:26,55,96 $($*:,B)**&'%*,<$('%(&*D,F-$'%$/%(*&%%&/'(&\
+npc11065_gossip3:0 #)%+(=.+&;'D=\
+npc11066_gossip1:13 $,E('*;\
+npc11066_gossip2:25,54 #*(&*,D)%&-/&,?+))'\
+npc11067_gossip1:50 ;(%&')'E,L*(A&)\
+npc11067_gossip2:69 '/(('$(>'';-%%'/,C$&'')$&<(%%)&\
+npc11068_gossip1:17 #+,D''&$'\
+npc11068_gossip2:37,61,90 $&)$&'%'%(&&,F$%('%%$$',>($(/(%),=&'$&$('#&\
+npc11069_gossip1:15 #/,>$&&)&)%*%$-'\
+npc11069_gossip2:16 #/,A$%)&$-)\
+npc11070_gossip1:32 #%*&-'/,A%%%%/$&)%%$\
+npc11070_gossip2:25,54,73 $'*%+(,?$%(%%$*&,G-&&&,=%$-%%)\
+npc11071_gossip1:0 #'$+'%&'$%(-%#''C='-.\
+npc11071_gossip2:35,78,95 %%+'')&)*,A=%+%&.)/(,;&;%(&,%)\
+npc11072_gossip2:30,88 !%&*($*$&,C$(%+-%%+?$(&&.%(,@%'%?$%'(&%\
+npc11072_gossip3:21 #&&)&%,@<%$&&(%(%%(%\
+npc11072_gossip6:0 #')&%$\
+npc11073_gossip1:55 #-=%%'-/%:%&+,>$%)$&$&&$(&\
+npc11074_gossip1:0 #(&*&)%-%\
+npc11074_gossip2:33,56 #&&*&'+-),<&%'%-&,>'%=%%')+'\
+npc11074_gossip3:27 $+<*),;%%%&.'?.-\
+npc11079_gossip1:27 $-%;+,>%%(%+\
+npc11081_gossip1:61,108 #:)=%'$(&&*%%$(%%$))$,<%&+$=$'%&%()%%'%,<%'('\
+npc11081_gossip2:50 %$&%'&*=&)?&,C($)&/&<%&(\
+npc11081_gossip3:36 %%)%%%(%&$%&*,A);+'<&'$&&%'\
+npc11083_gossip1:60 $%(;%*'@)/(%%),C/%;'+B&$(&+)(\
+npc11084_gossip1:45 #)&&)(?&$'%'%,B)-%(&'(&.*+/&''@%'-*(\
+npc11084_gossip2:65,97 $%)'&&->(.%*'*:(,?&()*/',B$'*&'/&/\
+npc11084_gossip3:40,71 $)/&;%)'&,C)+%('),G%&'(((')&&.\
+npc11096_gossip1:25,64 %%(&#&(,D&&'#(%+$-&(&,A&;*%(*'(&(\
+npc11096_gossip2:51 #**$''-&&($*%&)&,B'%*)&/$($&$--&(&\
+npc11097_gossip1:41,86 '%&'/(&$;$(%,<&::'%<-%',A'%#($+>%&%''+\
+npc11097_gossip2:24,40 &%&$':',/&$)',;%)&''%%:(&\
+npc11098_gossip1:45,103 &%-&&*&%'%-&%,E?-)&%D&&C*,;')+'$(-+)&&)\
+npc11098_gossip2:33,71 %&')$&(-',A')&+'('(,J$+'\
+npc11103_gossip1:42 #());%(>,C)/+%;%*)%('\
+npc11103_gossip10:0 #&-.('-$%;/;%<%$\
+npc11103_gossip11:0 #=;%&/?)*&:\
+npc11103_gossip12:0 #>*&%*$%-'$->(%+'\
+npc11103_gossip13:0 #&;:%)'%)*%\
+npc11103_gossip14:0 $:)%&*$$*+'$%;$$*($$\
+npc11103_gossip15:0 $<&&*&/)\
+npc11103_gossip16:0 $:=*$%-/%<\
+npc11103_gossip17:0 $;-%&*$%+*'%%=$()($%\
+npc11103_gossip18:0 $=%;$%*%%/*%@%%+&\
+npc11103_gossip19:0 %-&%*$%+.'$$\
+npc11103_gossip2:42 $:%/')&(%)',>&&)'(;(%':%@$()&\
+npc11103_gossip20:0 #%+$=&.$$;*$$/\
+npc11103_gossip21:0 #;+)--+$%-%+-$%\
+npc11103_gossip22:0 #&.-%&*$%+$%*-'.*%\
+npc11103_gossip23:0 $'-'+;/(.\
+npc11103_gossip24:0 $%-($?*$&-;%&($%\
+npc11103_gossip25:0 #&.&>(%A&$%:*%(.%$/\
+npc11103_gossip26:73,152,209 #;-/%#-$/-)'-&-(',E=)&(&$))$$-*+&)%.)$/+,?)/)%&+:-%*/%,E(*&&'.-%*$%+@%&+'%.&$%(&&+('&*$%*\
+npc11103_gossip27:110,208 %(%.*/*$%*<%(*%&:%%->%'*%).''+,;%%+%%*&;$*/&&&)++$$($%*.%&&&)$+,D*)$&%)'%;)'%=<+%\
+npc11103_gossip28:75,165,247 #?%)&+'?-$-'//(%'$%,=-%)'%--%..%$<%)+.'-$%-*,?'-**$.<%)$+/+($'%;+,E%$'&.(.+*%;)*'*$&*\
+npc11103_gossip29:121,202,227 $:&$--'%-)'*($(=&;.+%('?.%-&)-,>&:+$>'+($%*:%(+$%($%*+,B%**&(+%,-+)(:..%.%';&.%%+.<\
+npc11103_gossip3:0 $%(.%:%$&\
+npc11103_gossip30:97,162,242 $;*%.-'>=*)&$:+:$%)(=,@<%+:+%*(+%+%-$%+,='%/-%-+&'+*+%-&-+&'&,C-(&'+-=&*&.)$-\
+npc11103_gossip31:70,184 #&:%$A+@(*%+-%;,>:'&+@%:%'')/;B=%$-%%*;/$%,@?$;+&-%#(%<)%:(&$)%&)+%%/)\
+npc11103_gossip32:62,144,194,235 #($)$&;%<:)+%)&+,@$:)&=(()$'*&&*:.;+-&,-&:((.(;&*(,B&+$)-C%%,E:*'-&%<-C(*:%&<'*$%-%';\
+npc11103_gossip33:89,172 %:%'<<%&$*-(&A&$&-/'+,B$%-*%C*-?)%;*$&*>),/'%**>'*:<%$*')%(+$%-'&=%%'*&.**%'&*+%-\
+npc11103_gossip34:39,128,196 #%;''$+%*%,E&%)$&+-'%)<$-:%/'$<$%:-,B%<%/)&<=:%/&,H&*((((;$//$'-+'%)%\
+npc11103_gossip35:76,162,204 #-%%(+%/=./$%/-)$%-,>%;::-$/)$*<%'%&(+.$*&,>.:$-*&*&$(,>*%'*+''&%:-%/&&*.&$--%(%($+'$-&+\
+npc11103_gossip36:42,126,209,269 #;&$%$+-**,C&)A%%+)%C%&).-)%%>,F+)';%&(.:C='A/,A%%)&)&=$;.*$'+%),<(+%:%&:*-+(%-+*''-&'-\
+npc11103_gossip37:64,134,217 $:%'++*%&)*)&((%+,C:=#%)'..%-)*B%,B-(%%%.*%+;$*&):.$%.%$/,?*.%/$%--%:*-;&)$%)#&-/:&-<%+\
+npc11103_gossip38:77,172,205 #'?*%($&::)%':?%),F*.&$$.+):%:%)-%/)%/%&%(/$,B(-&*'-',?<-&<%&(*&%+-)>\
+npc11103_gossip39:93,190 %(%.)$%/(=(;:)-%&)%+&<%,?;'+%*%+((*&*$(''%;-&&&%-$($/,A:&+:%%:=:%%&'.&+*\
+npc11103_gossip4:45,94,145 #$&&&/&<%(''',B($&&&.(<()$(%,B&=$()$(:&'&*),>('%*%=((+\
+npc11103_gossip40:87,139,195,265 $'$-(*$(%).(%'-+%''&*()(*%,E&$.)(%)&/'-$%)$,A)&-$*%+%-%&.'%-,@%/./()$%:;&-%+)$,B&(.%--%+%&*)\
+npc11103_gossip41:183 #&*/*(%-+$;/&)%&..'.&:)/'%+($$<.''.$&(.%')$$+:$$./,A/%%+%'&%*.>:*;)%)':%(%(%;+%\
+npc11103_gossip42:120,194 #+-+()&$-)&('@&-)&C('$-*/*.-,C'$'.&$+.$$='$$+)*-$%:),.%.*/:%(.*')%/+:%.>)<'.\
+npc11103_gossip43:141,169,285 %(&(&+>&(%:$(++(*&?*?&--$('.%%+%%;$*',B).$%()(,:%-)%'.&'--''%%.:F$$;$+A'&)/,E%')&(&=-\
+npc11103_gossip5:67,106 $):&+:%.%&)*--&),A(*&-&&$)&,H)$''--'<'$%)(&&$)%\
+npc11103_gossip6:57,123,151 #&&(*.%@'-++$,C'$''&$('-')%&*/&*%'-,A-():&'&,))&&*&?;&\
+npc11103_gossip7:61,132,160 #&&*).&@).-+%,D'$)''%)(.')&&+;%)$(.,A+)&;%'',**%&*(<=&\
+npc11103_gossip8:0 $:+&%**%++$&)'\
+npc11103_gossip9:0 $%;%%++/$&)%\
+npc11104_gossip1:16 #.,@$%&)&)%)%%-(\
+npc11104_gossip2:17 $:,@#&)&$:(\
+npc11105_gossip1:19 $:,D$&(+';$*-%;-\
+npc11105_gossip2:19 $<,C$&+(%;+\
+npc11106_gossip1:0 )%%+$%?&(--\
+npc11106_gossip10:0 #%.?((.$&:B=&>$%\
+npc11106_gossip11:0 $<:&%+C**%/\
+npc11106_gossip12:0 #<)&&*$%+&%*C(%+%\
+npc11106_gossip13:0 #%:D%)&%*<&\
+npc11106_gossip14:0 #/)&%)$$**($%?$%+)$%\
+npc11106_gossip15:0 $:&%.&/(\
+npc11106_gossip16:0 %.=)$%+B%<\
+npc11106_gossip17:0 #;+&&*$%*+)%$B%'(*%%\
+npc11106_gossip18:0 $.%:%$)$%-)$D$%-%\
+npc11106_gossip19:0 %-&&-$&*:.$%\
+npc11106_gossip2:46 $:%@&)%(%)&,B%''%(;'%'.%=$'+&\
+npc11106_gossip20:0 #&-%F&:$%>+%%/\
+npc11106_gossip21:0 #:.(++.$%>&--$&\
+npc11106_gossip22:0 #&-+'%*$%-%%/;(.-%\
+npc11106_gossip23:0 $%-%+-+'/\
+npc11106_gossip24:0 #%+)%B+$'+D%%)$%\
+npc11106_gossip25:0 #&*%=(%E%$%.)%+:$%.\
+npc11106_gossip26:73,157,222 #;--%#-$.<*'*'+(%,F@*&)&$**%%-*<'*%.($/-,/)?)&%-A/%-;%,A(-%'(+.%)$%)F$'-&%./$%)%'+'(&/%%*\
+npc11106_gossip27:112,213 %'%.(.*$$)>$(*%&:%%-?%&)$)*'&+,K%%)%&*%:%).%'&(+-$$)$%*>&&'')%+,B*)-&%)'%<(&%@<-%\
+npc11106_gossip28:86,178,257 #C%*&*)D.$.&:-)%'$%,F.$(&%--%-.%$C%+*/&-$&/*,=&*+)$.>&'$*.-'$'&/+,D%$'&/'.+*$=*)'($&*\
+npc11106_gossip29:133,232,266 $:%$-*'%.('*'%)='<>-%)'@<&-&+/,E%<-&?)+)$$+C$)*%%'%%=-,K&)+((;',>*(&;++%:$':%.%%)(A\
+npc11106_gossip3:0 $%';%=%$(\
+npc11106_gossip30:110,175,263 $<($-*&D<*(&$:+/%%)+L,I-%*/+%*/+%+&*$%+,@(%-.+;)'&)*.%.&..&(&,G.)%(*;A()%/(%-\
+npc11106_gossip31:75,188 #&<%$A*D**$++%:,B/'&*C%/&(&)>/A?%$+$$(/-$%,B=$H.&:$$(%>'%<+&%)%&*-%%:*\
+npc11106_gossip32:59,149,189,217 #($($&=%:/((%+$*,?&/)&D'')$'*&&*A-:*-&,?%:&'-'=%)',+$($$&*$&,G:)&+%&;-E'(:%&<(*$&;'';\
+npc11106_gossip33:98,183 $.&'>:'&$*.)&I&$&//'*,H%$/+%F'*<(%:+$%+<(,D&%*+C');B%$*&)%(:%$-(&B'%(+':+@%(&-/&/\
+npc11106_gossip34:39,134,194 #%:'&%)'*$,H&&)$(+-'%(/&-;&.($<$$;+,I%:%.''/<:%.$,E&-)(((:$:/%'++.&)&\
+npc11106_gossip35:75,168,214 #+&$)*$.>/*%$;-)$$.,?&:=?*$:'%*>&'$&(..'*(,?:>%**&*&$(,@+$%*-'&&$;-$;-')/%%/;%(%)%+'$.(+\
+npc11106_gossip36:45,138,209,274 $>&$$%(.+*,H%)@%$-)%D%%)-.(%%H,P*)'-%&*/.=*%?-,@%%(&)'?%:.)$&+%*,F')&@%&:*/*($.*)&&.%&/\
+npc11106_gossip37:72,142,222 $.%'**:&'(+('-(%*,M.<$%/'./%-)*@%,@+(%%$-)%):$+&(;/#$.$%+,B(+$/$%*-%/A.?'(#%)$&*<='.E&*\
+npc11106_gossip38:78,181,209 #(?)%'%%:;(%&:=%),M(-'$$.+);%A$+-$:)%.%&%(/%,H))&*&*%,=D-&C%&'<'%*+*?\
+npc11106_gossip39:83,185 %'%-'$%)'<'/<()$&&%)&/%,E.'+&*%-''>%+$'&'%;>'&&$-%'$.,?.&-;$&/A/&%)':&-*\
+npc11106_gossip4:45,96,149 %$&&&-%>&'''&,A(%&'%+)>')$)$,E&>&')$(:&'&+),A('%)%>)**\
+npc11106_gossip40:96,155,208,278 #($-(/$(%).($&)@%''&*()'-&,K($-)(%*&<(-%%)%,G'&+$)%-%+&&:'%-,=%--/()$%-;&/%*)%,G%(/%-+%+&$*(\
+npc11106_gossip41:200 #&+:))%.*%:=&)%&/.(-&:):/&.(%$?.+(.$&(=%')$$--$$.:,D/%%*&'&%**A:*;($)&<%(%*$/-%\
+npc11106_gossip42:121,203 !*+-(*&$.*%('F')($=(&$.(/)+-,N'$':%%)+%$D)$%+*)/%%:+,;&.*:?%(/*'*%/:<&/A+.&/\
+npc11106_gossip43:142,169,302 %(%)%+A%)$>$'))(*&<)D&.+$'&=$&-$&:$)%,B).$%()),/&-(%':%&-//'&%/?J%$<$-I'&):,F%(+%)&A.\
+npc11106_gossip5:57,93 $)+&)-$-%%')**%),A()&*%&$(%,I+$%'-*&=&$%-'&&#($\
+npc11106_gossip6:53,120,156 $%&'(+&?'+**$,D'$''&%''.&)%%*;%(%'+,D.('>&(&,A(%%)(=:%\
+npc11106_gossip7:54,122,159 $&%'(-%@'***$,F&%''&%('+')%%+<%)$(+,D-)&?%)',A)&%)(<>&\
+npc11106_gossip8:0 $<+&%)*&*>$&-'\
+npc11106_gossip9:0 #%=&%**C$&*%\
+npc11116_gossip1:0 $&%*%$>&)-+\
+npc11116_gossip10:0 !%-:''-%%<F=&>$$\
+npc11116_gossip11:0 #=<%&-H**%/\
+npc11116_gossip12:0 !;*&&*$%*'%.D)%*&\
+npc11116_gossip13:0 !&;D%-'$(>&\
+npc11116_gossip14:0 !;*&%+$%+*($%C%%++%$\
+npc11116_gossip15:0 #>'&.&/*\
+npc11116_gossip16:0 #.<*$%@<$=\
+npc11116_gossip17:0 #:.%&*$$*+'%%A%')*%%\
+npc11116_gossip18:0 !:%/$%($$-*$M%$*%\
+npc11116_gossip19:0 %-'&@$&*:)$%\
+npc11116_gossip2:43 #:&:&(%*%)&,A&'(&(A'$'+%B%')&\
+npc11116_gossip20:0 !%.%G%/$%<>%%.\
+npc11116_gossip21:0 !:<-/-=%%:%->%%\
+npc11116_gossip22:0 !&.+&&-$&-%$*<'/-%\
+npc11116_gossip23:0 !%/&*C/&.\
+npc11116_gossip24:0 !%+)$B+$'*F&%+$%\
+npc11116_gossip25:0 #%-'>)%F%%%**%)@$%.\
+npc11116_gossip26:83,178,240 #;-;$$-$/A*&+&.*&,LC*&+&$))%%+*@'*%D)%:+,;(>*%&*C.%*<%,=).&(&/-%*%$-E&&.&&/-$%+'&>(((?&%+\
+npc11116_gossip27:122,237 $'%.)/*$%)B%(*%&/&%-D%&(%)-&&*,S%&;&%*&:$*.&&&(+.$%($%+I&&'&;%:,?-($&&''&?*'%J;-%\
+npc11116_gossip28:93,193,299 !B%)'+(D/$.&;:)%($$,Q/%(&$-;&-/%%J&*-/&/$&-*,;(-++$:I&)$-/.($+'@+,S%%(&;*:--$F-+(+$'-\
+npc11116_gossip29:149,258,293 !:&&.+)%:*'-)%(J&;*:&)'C;&-&+:,P&;.%?*-*$$-=&*+%%)$%@-,Z%**'(+%,H*('B;-%:%'B%;%&*E<\
+npc11116_gossip3:0 #&(/&<%%)\
+npc11116_gossip30:108,179,270 #<(%++%M<+''$./:%%)-=,I+%)/+$*<-%+%.$%*,G+%..+/*&'*).%-&./%(%,O+(%'*?E'*%?)%-\
+npc11116_gossip31:77,214 !%;%#A+E*+%-/$;,B.(&+J%<%*&)B/FG&$+%%(//$%,RD$D-&.%$)%C+%<?'%*&&*?%%@+\
+npc11116_gossip32:78,191,251,301 #)%)$&A%=<)*&+&-,R$/-&F&(-$&+'&*?/E>/&,N%=)'.(G%)*,I&($(.L&&,M<+(-&%N.O&(;&(@)-%%@&(<\
+npc11116_gossip33:108,205 #/%(A<&($--+&L'$&.:&.,N&$-;&A(*@(&:-%%-<),R'$-+L(.:L%%+'(&(>$%.*&B&%+-(=-J&'&C:';\
+npc11116_gossip34:52,160,240 !%;)'$-&=&,S'%-$&-:)%)A&-=&/(%=$%;+,O%=&<(';J:%D&,F'.)))(<%/:$(-+B&(&\
+npc11116_gossip35:85,177,226 !.&&(.%.@/.%$;-*%%-,F%/;A-$:($*C$'$'(+=%*',./<%+-'*'%),B+$&+-*&&$B/%:;'*:&%.@&(%)&?($?(-\
+npc11116_gossip36:47,151,233,310 !;&$%$*-/*,L%*B%%+)$N%%)-<(&$R,N+)&+$&:/:E*&?/,F%%'&)&D$:@*$';&),K)+%F%'A+:<*%.*=)&;&):\
+npc11116_gossip37:78,161,259 #/%'*-;&&)*)')($-,W:>$%<'/=%:*+I$,B-'&&$:*%*=$*&(C:$%:$%-,O)-$/$%-+%/E-;(*$%+$&*;<(.H&+\
+npc11116_gossip38:100,237,274 !'A<%)%%:C(&':F&),Y).($$/=*I&D%.-%/>&A%'%)=%,T(=%*'*&,F;-'D%&'+&&*@->\
+npc11116_gossip39:94,205 $'%-*%%+'A(:/(+%&'%)&:%,N:'-$-$-('>%*%'&(%;E&&&&.$-%.,?-&/=%&;E;'&((B&.+\
+npc11116_gossip4:49,110,167 #%&'&-%A%('&&,H($&'&-(@')#+%,V&?%'*$'=%&&+(,F('%(&?(--\
+npc11116_gossip40:113,183,242,323 $'$+(;#(%+-*$'F-%(('-':(.%,V'%/)*%.&?'.%%)%,R)&+$-%>&-&&:(%-,/&-//)*$&.C&-&+*%,L&(>&+.&+&&*)\
+npc11116_gossip41:224 !%+/+(&++&/?&)%&.*(<&?*.M&-:$%>.():$')A%)*$%/.$%.:,H;&%+&)&%-*L:<;)%('D%)%(%.;&\
+npc11116_gossip42:119,198 !))*(*'$+(%*'F&*(&<('%+(/).+,O'$%:%%(+%$D&%$+;(/$&.),:%/)/A%'/)')%.@=%:K+?%;\
+npc11116_gossip43:151,182,338 $'&+%*C&*$;$))+(*'A(C&.+$&&B$&+$&/$*&,H)/%%(:*,-%.-%';%(/:-'&%/?P&#=%.L'(+I,M%'-%*&E/\
+npc11116_gossip5:68,110 !)-&*-%=%&()++&),J()&-)'%)%,L+$&&++'@'$%:(&&#-%\
+npc11116_gossip6:60,137,172 !%%''-%?(+*/%,Q'$''&%('?&)&%*=%)&&+,K+)&/&'',E'%&''B<%\
+npc11116_gossip7:59,142,184 !%&'(-%A'++-%,M&$((%%)'?'*&&*?&*%'+,P++$A&(&,K)&%+(?>&\
+npc11116_gossip8:0 #=.&%)*%*?$&-(\
+npc11116_gossip9:0 #&='&++A$&*%\
+npc11117_gossip1:14 !+,?$%&)%*$)&$-(\
+npc11117_gossip2:17 #/,A$&*&$.)\
+npc11118_gossip1:21,50 #)'-,A()'')%&,B$)/%;%'%&*$'%''\
+npc11118_gossip10:0 $/)%%($$*)'$$*$%''$$\
+npc11118_gossip11:0 #/%&)&.(\
+npc11118_gossip12:0 $-<)$$*>&;\
+npc11118_gossip13:0 $:)&$($%*)&%%)$&&'$%\
+npc11118_gossip14:0 #:%/$&(%&.)%B%&+'\
+npc11118_gossip15:0 #-&&)$'++&$%\
+npc11118_gossip16:0 #&*$A%/$%<)$%/\
+npc11118_gossip17:0 #;+(-+)$&-&+)$%\
+npc11118_gossip18:0 #(.+%'+$&-$&+('-*&\
+npc11118_gossip19:0 #&-&+-+&-\
+npc11118_gossip2:0 %%*/$?%$)\
+npc11118_gossip20:0 #'+(%B($'+@%%($$\
+npc11118_gossip21:0 #&(%:(%@%$%+'%))$%+\
+npc11118_gossip22:40,82,122 #$%'%+%>%&&&&,>'$&%%/':%($(%,>%;%'($&-&$&)),.'&&)$@'**\
+npc11118_gossip23:57,90 #(*&*.%+%&&(+(&(,C')&*%%$(&,E*$%&++&/&$%''%&$'%\
+npc11118_gossip24:50,112,137 #&&('*&<(*+)$,B'$''%%''+((%&**%)$'+,A+('/%'&,((&%''@<%\
+npc11118_gossip25:51,111,138 #%&((+%?'***$,B'$&'%$''-((%%*+&)$'*,?++&/%(&,)(%%'(;;&\
+npc11118_gossip26:66,135,193 #/++%$*%-+(%*%+(%,H=)&(&$'(%%+)*%)%-'$.*,-)<'$%+/+%*:$,H()%'$()%($%)A%%*'$-$$$'&%*&%%)$%(\
+npc11118_gossip27:104,204 $&&+(/($$*<&')$&/&$/>%&(&(+'&+,@$'*%&)%:%).$&&**-$%*$%+;%&'&(%*,E)($%%(&%/'&%<.)$\
+npc11118_gossip28:74,161,239 #A&'')'=.%+&.+(%&$%,A-%'&%+-%.-%$?&**.&+%$-),>(*+(%-=&&%+.)'%'%/+,C%$'&-(+**$=)(&($')\
+npc11118_gossip29:125,204,232 #/$%-*'%-(&-($(@&;**&)(@<&-%*:,@%/+%;(*($$).$((%$'$%=),F%(*&'*&,>+'&@+-%*$&=%.%%*(?\
+npc11118_gossip3:38 $.%+-'%'%(&,<%'&%(-'$&-$/$&)&\
+npc11118_gossip30:89,144,218 $:(%)*&A:('&$/*/$%'(;,E-&)-*$)+*%(&*$$+,-($-/#+*&')*+%*%*)&(&,E+'%%*:@&)%.($-\
+npc11118_gossip31:64,161 #&/%$?+?((%**%.,=.'%*=%.%&%)/-?:%$*$$(.-$$,@>$;*&.%$(%=(%<-&%(&%*-%%/*\
+npc11118_gossip32:57,129,176,211 #($($&<%/:'(%*%*,?$-(%>%'($&)%%);+.*-%,../''-'+%'',E%'$'+=$%,D/)&*%%<+B')<&&='*$&.&&=\
+npc11118_gossip33:91,175 #.%(>:%&%*+(&H&%%-/'),D%%-*%B(+B(%<*#%->*,:&%*)B&).=%$('($'+$%*(%>&%()&)*(%&&.-&-\
+npc11118_gossip34:39,125,195 #%/'&%)&*$,J%&($'*-($(/&->&-'%;$$;),<.;$;'&/@:%-$,L')('$&/$.-$'**)&(%\
+npc11118_gossip35:81,175,221 %.%&)+&/>/*$%:-)%%/,?&B<?*%<)'*>%&$&(.-&((,.:>$-)'*&$(,?*%&+-('%&<-%:)&*.'$//%'&'&*'%.&-\
+npc11118_gossip36:38,119,190,246 #/%%$$(-(*,D&*=$&*(%G$%'+))$$A,I*(&*$%'..C-%?/,?%%'&)&>%:-)$&)%(,<'*$A%&<).+)%**+'(+%'-\
+npc11118_gossip37:59,123,205 #.$(*+($&()''''$),I+;$%)&++%-()?%,C+'&&%-)%);&+&):.$$/$%:,?(+$+$&)*%/*+-&'$%($%);-')/$)\
+npc11118_gossip38:73,180,214 #&=(%'%%/='%&:;&*,G)+'$%//*@'<%*.%/($>%'%*/%,C(/'*'+%,@>*&:%%()&%)))=\
+npc11118_gossip39:89,196 %&%.($&*&B':;()$&'%+&@&,>/&-%-%-&'?%*%('(%=>'&%%.$($/,B/&-:%$;?:&%('?&.*\
+npc11118_gossip4:0 %<+%%(*&+:$%+)\
+npc11118_gossip40:84,139,191,252 $&$*(+$'%(-'$%;-$''&*(((*&,E($/)*%(&-'+%%)%,A(&+$*%-%+%%.&%+,?%-+*''$%./&-$*($,C&(:&-*%+%'*)\
+npc11118_gossip41:175 #%*-)(%+*$//&(%&.*'+&/(;+&-'$%;..'-$%)-$'($%+-$$+:,;-%%)&&%%))/:::($(%/$'%&$/(%\
+npc11118_gossip42:101,171 !))+('&#+(%&'@())%;&&$*(-(+-,B&$'+&&)-$%='#&*))*$&/),-%-)..%);)&)%..<$-?(*&-\
+npc11118_gossip43:130,157,277 %&%)%)>%($:$&))')&A)@%+*$&&>$%*$%/%(&,@)-%%()),:%.(%'.%'-+*&%&//I$#:&+@%'*/,F&')%)%A.\
+npc11118_gossip5:0 #&;%%()-$%($\
+npc11118_gossip6:0 #%++''*$$B-/$/$$\
+npc11118_gossip7:0 #;'%$+:(($.\
+npc11118_gossip8:0 $<(&$)$%*$%->(%(&\
+npc11118_gossip9:0 $&;<%)&%+*&\
+npc11119_gossip1:16 %.,>$%&*&)$*$%-(\
+npc11119_gossip2:15 #.,?$&*'$/(\
+npc11139_gossip1:0 #'&'('\
+npc11145_gossip1:23 #;,K%%.B-%%(\
+npc11176_gossip1:57,147,213,234,291 #&$'$#/(&(%)C%)%%$,A&%%%+$&#:%%.%&$-*U%%'$&$/,E$%%-:%@%-&/'%*%*,C&+,J&%)%($$*-+J&$&(,=%&'()&\
+npc11176_gossip2:0 '&&B=%*\
+npc11191_gossip1:27 !('(*,I&+&<%(&-(%%($&\
+npc11192_gossip1:0 (&&>=%'\
+npc11193_gossip1:0 #(.%&&%&\
+npc11216_gossip1:15,50 $)',=%&'<%&%'/,>$%$+$&%\
+npc11216_gossip2:n15,63,98,134 %/,<%)'*$%';&%((%%,D$&%&($*&+.,?&&)%$+'?,@)\
+npc11216_gossip3:28,67,118,170,183,224,262 %%('(;,?%)+)&&%:&%,B&*%%./=)()+,>)&$)-$%)=&-+,C,H<&+*+%+$,D%-%&&$;*$',B&%%='*%-%:%$\
+npc11216_gossip4:136,207,250,293 #':&&'%-'<&($%()()&//%.&%(%&/))(,v&(.+%)$C$)'($'$%*$&)&,A''':%()*($',D*+($(-$%.)#%,=/)C%\
+npc11216_gossip5:12,59,112,154,171,220 #&(,/$(%%';%&$&+'&%%(',;:%)+%$-&=&/&%,='''%)$%'>'$&&,>-,E(%%&)$;*%%&)$(%%,@)%+%%)&/>*&)%%*&(%\
+npc11216_gossip6:54,83,154,182,213,270 #&%'&)).%*$%(&(:,B)/*'%*%,/+;B-&(-?+%-&,F''%%&&)(,?&=%'.&,@(+&*(&=&(&%+%+&,@&'&(<;'\
+npc11216_gossip7:11,75,133,151,185 $,B&%)%(;)&<'-&?),A'//.;/&&<&$,B/&,@&--%+-,C&(%'&$%\
+npc11216_gossip8:33,69,112,127 #'+:%&+&,>%*.%%(%%&&',A'&%&+B+$+$,>&((%,:%%%(#%('%%&%%&(-(%+'+\
+npc11216_gossip9:52,75,108,130,144,184,231,267 #%)&($&(&>%'*+,E%%&'+',><%*&'%&,E&$&-'',;&-,<&(*%'')$%%+$%),;%%'.=&*.%'*,=%%$%)*&)%&-,?&*%%)%*.&\
+npc11277_gossip1:0 &<*+$%.\
+npc11277_gossip1_f:0 %?.+%'>\
+npc11277_gossip2:82 #'&)(=?'&')%$$;'$%%&*$+&(,?')/%%/'%\
+npc11277_gossip2_f:90 $'&**;@(''-%$$:)%&&(+&+&(,?(((%%/($\
+npc11277_gossip3:0 #-&)A\
+npc11277_gossip3_f:0 $:&)<\
+npc11277_gossip4:19 $%&(&,?)+%$$&+'$%&\
+npc11277_gossip4_f:24 %%'*&,E*/'%%(..%''\
+npc11277_gossip5:37 %&%;'($*'(,>/'$$&;$&''*\
+npc11277_gossip5_f:46 #*):'*$*(-,D''%$'.%')(+\
+npc11279_gossip1:0 #)'>)>>.&*&')(A)%*\
+npc11279_gossip1_f:0 #*(=);:+&)$&((=*%)\
+npc11279_gossip2:0 #@&%&$*)\
+npc11279_gossip2_f:0 $@%'&%-.\
+npc11279_gossip3:38 (%%#&$+')%,N('%$>\
+npc11279_gossip3_f:43 ')&$(&*)*%,N+(&&<\
+npc11279_gossip4:0 '&''%%=\
+npc11279_gossip4_f:0 $%'*&$)\
+npc11279_gossip5:23 $'&;,B&%&);$&\
+npc11279_gossip5_f:27 $)(<,D%'():%%\
+npc11281_gossip1:0 $(&>(;;;$)%%(&;)$*\
+npc11281_gossip1_f:0 !)(@*==:'*&&)'?/&)\
+npc11281_gossip2:0 %=%&%$**\
+npc11281_gossip2_f:0 @G&'&&./\
+npc11281_gossip3:29 &#%$&%(&'%,D*&%$:\
+npc11281_gossip3_f:44 %%'&)%***%,P.('%A\
+npc11281_gossip4:0 %%&'&$.\
+npc11281_gossip4_f:0 #&'(&%+\
+npc11281_gossip5:24 #'%?,B$%%(-$$\
+npc11281_gossip5_f:26 #(&?,C%''*/%%\
+npc11285_gossip1:39,105,127,144,167,239,301,329,347 #&)/%'=,K&%+%-&**'))%)%(*%&/,?*$;,A)&',?&'%-%,B&/&'';+%&;%&&%+'&%:,C<''%+%$+&'%$;&.%,G$'B&,G(,J))*'-\
+npc11286_gossip1:0 %&&D'<&+\
+npc11286_gossip2:30,110,124,162 #%($$)%'*$,A)')%$-%%)-$+$'$($>&()')&,F%&&%,=-)%'%+%*%,D%%'.$%%-($&%<&&&\
+npc11286_gossip3:9,37,85,174 $%,/&%)&%'%,I&$%)*%I$%&(*,?$<<*%%&&%&#C$&($*-?%$*),EA%)%%((+%*:&)'\
+npc11286_gossip4:15,35,77,133,154 $(),;(&/,A%/$&/(%+$,K$$&&%%(()%$F&'&'%,F&%&$&)$$,:%(($$($%\
+npc11286_gossip5:16,40,65,126,144 $((,?%%%%$(%*,=)%(&(&,A%%(&)$'#(&*$/$&$')$-$+',/&$($%$,>$(%%%$(.$)*'$\
+npc11286_gossip6:18,52 $'-,?($-)<$%,D*$%%(($&('&$'\
+npc11286_gossip7:35,64,98,125,181,225 '=$*$$$''$,B'=$&*$&,>%';&*%$%(,B#-%**%,@$'&#(($?$((&&*%))%,A%:&$;(&&$($'%,?)&$''.$&'\
+npc11286_gossip8:18,71,103 $%($$,A((-&$($$:%''-*',B*%((A$,>*$$\
+npc11316_gossip1:0 %U&(=$&%\
+npc11316_gossip2:0 !>%&('&++/*$(.&\
+npc11316_gossip3:0 #((=&-@\
+npc11316_gossip4:28 #%)'('&$,C+''$.(&#\
+npc11317_gossip1:11,37,65,118,153 !',>(&'*'$&,?&&&%%#)?,/'$%.&%'*>'(%$*%',=:'&*+&%%/,+$&&%;&)-)A%%%&\
+npc11390_gossip1:48,107 $''(%-%'(+)&,K&).$%#%)<$'*$''$&%')&',-)(>&&))$'&\
+npc11390_gossip2:9,26,58 $,<$&&%,C$%%($*/&&$%,;%%('$%%\
+npc11397_gossip1:0 #*%'.\
+npc11397_gossip2:29 #&*%;%%&,?&&$&&*\
+npc11401_gossip1:0 $;&%)\
+npc11401_gossip2:29 #&*$;%%&,@%'$&&*\
+npc11406_gossip1:0 #%*.;\
+npc11406_gossip2:30 %$'%(%%+,F$'*$&'&%\
+npc11406_gossip3:0 %-&&<\
+npc11407_gossip1:27 &%&->,<=(&:%%:%)\
+npc11441_gossip1:0 #A'>+\
+npc11441_gossip2:50,69 %)&/%'*&-*'?,;$'+,B\
+npc11441_gossip3:43 &)+)')'*;,A)'&)*:&+$\
+npc11441_gossip4:39,89 #'%*-'*+$,H(()<%(%($((/*,:)=@\
+npc11441_gossip5:42,85 &')%&)').'(,B'++&(*(''&,D/)-'(\
+npc11441_gossip6:23 %''*,E\
+npc11441_gossip7:25 %(++,C@\
+npc11441_gossip8:0 +'/(*E\
+npc11444_gossip1:0 %B'><\
+npc11444_gossip2:50,68 %(&.$'+%.('@,<$'),C\
+npc11444_gossip3:46 %+*-'('+<,C*%')+.'/%\
+npc11444_gossip4:44,103 #-$*-(+*%,L*()=&+&-%'(<),@(?=\
+npc11444_gossip5:42,85 $'+$&*'*/(),=(-/&'*)''&,A/**&-\
+npc11444_gossip6:22 '&%(,G\
+npc11444_gossip7:26 ')-*,B;\
+npc11444_gossip8:0 )&+))B\
+npc11486_gossip1:31,96,138 #&<)$%(&,@$':$$'(:*%'%%(%)*$$'%,F%%$($&:%'.+%,A$&%$+'.$)%%&$'$\
+npc11491_gossip1:23,89,145,183 #-),J-&/(/&%))%'.$.&%,G&+':G;-(,H%*(%);%,K(-'(J&::)\
+npc11536_gossip1:15,77,157,242 !/,?$$..-%$&$*-.$.;%$,=%%))'$+/%%*)$-$))('*+&',H*)'C%%$'*-(%>%&%&-$.-,C$%)%*%$='/%()&$&-$\
+npc11536_gossip2:19 $.,G&('%'%&;%%&%'\
+npc11536_gossip3:18,98,174 $.,D:%%*($+(/$-)%-;&*;,H'-*$()>$&$/%*#(%D,M$(@%)%'(%/')&$\
+npc11536_gossip4:18,88,160 %-,C:%$))$)&*#.)%*;'):,@&-($(*:&%%.%*#)&>,N%'E$*$)'$()*$\
+npc11536_gossip5:21,95,163,213 $;,F/%%))%.')#/)$.:&(:,B(+)&():%&$.$*#)&-,M(%$*%%-&&%+$:)(,?$+%$'/-%(\
+npc11548_gossip1:17,132,263 #/,B)/'+%)%&)&.%(&%+')&C&*$&/&'%;(/,A%%*=?&$C'(&''+@%%)&&+)')'%.:+&%/,E%&(&'='$'=.&B+(&%-'\
+npc11548_gossip2:67 #*&((;$''&'$($(-$%%*(%&,@'-%'>'-$&(&&+&)/-'%\
+npc11548_gossip3:124,144 $%*%&&(%C&$%((I%$'')(*'%&*)I.$&+$&,B$-)&(,.B$&'.$&;&(&)%%@%%(:=$'+\
+npc11548_gossip4:80,151 $'$(($%):&:'(?/)%.-,E&&*=*%?%')*%'=%%<,;%<&%*)&/);<\
+npc11548_gossip5:75 #$/)-&+%(%%B&))%%*'(-,=$&')'G'$%)&.%;%%('*&'$&%)%(*&\
+npc11548_gossip6:78,114,152,232 $'*.+*$%:%%*'G&;&(,C%(.%())%',C$'.&%*/*),<&D&&+*$(+$((+/&))%*,H(=)$&-.%)&&'&\
+npc11554_gossip1:39,219,300 #?%&-%%:,D&/B<O=')&+<)L+H&%%*E&&)+'H&<%,E($&&*%&)'F%*')&&'C&)',@&G$%($&%+*%@'&&'%%%\
+npc11555_gossip1:20,34,51 #@,@&),?(%',B&%('&+$%?&%&((''&)%+\
+npc11556_gossip1:0 #&;&)(*-'%CA&('/-%(\
+npc11557_gossip1:0 %$'.&'&$+F$(:+\
+npc11558_gossip1:0 #'%'?\
+npc11608_gossip1:18,80,148,216,267 !;,B''$*'$%:%'&?%&*&%,K&')&')*-'%/%D(-(,>%&/&%-;&*':&.'+&,D''%$'-$#;-(%/),?$('/$&.'\
+npc11609_gossip1:18,90,184,253 !<,A'%%''%G((.%#($&&))'%,L%''&)%&A&*-&#))%&%%($*.*%(%%,M%&'$%/$?%:(&+&$&*+'%,@(&(%$'%$C$)%-&.&\
+npc11610_gossip1:33,63,113,133,158 $>?,I=&:'',?+->&*'$%(=*,/(+'(,<'';/,:''%'&&&+$\
+npc11615_gossip1:48,120 #(+(%+)&$('+,I%%/%$)@%'%-/%*%-(&%$,F#''(('-%*(\
+npc11616_gossip1:52,81,135,179 #(**$))*&+'%:+,;%'(:%$&-',*&%);%%'%$*-'&&)$,D&$-$%-$$)$$->,</()\
+npc11625_gossip1:20,56 */$,>'%%)>%;,C$&%%.%$$-&%&'(#%-)$>%%'%&-&&)%/%$(&+$$(&\
+npc11626_gossip1:77,123 #)')$%&)=%&/?E,V'&*&(&($*/,M&'%'%?&*)''@=(&('\
+npc11627_gossip1:56 $):)+-'&-%;,I&-%%@&(*+\
+npc11627_gossip2:0 #+&%)/;(&F(.B(/\
+npc11627_gossip3:61 #-&&;).&;.&),L:'-/&\
+npc11701_gossip1:0 $$'$'$/&;%/$\
+npc11704_gossip1:57,92,109 &))%$<%$:&(+$%+%%,@%/<('&)(,:&&#',@('\
+npc11798_gossip1:0 !(.$\
+npc11798_gossip2:0 $$&*&$*('<@&&')&'-*H/\
+npc11798_gossip3:0 #'%(%+&-A>%&>\
+npc11798_gossip4:92,146,225 #%-%C%'&)A-C$'%**:)%&,A&*)'$(&*+:.-%,?&:.%*@-(+&-(%/.(,F'&$-:'&;;:$+-%(>-;/#-':\
+npc11799_gossip1:85 #%)$.%$-('%$$/*($B&'*)$$(-#,@#*&)'&-*$''\
+npc11799_gossip2:23,60 #&.('%,=%%<&$%$*-$&,@$$()$')<%#.$'*\
+npc11799_gossip2_pf:24,61 #&/(&&,>$%>%$%$(/$%,@$$')$((;%$*$&*\
+npc11800_gossip1:0 #''#\
+npc11800_gossip2:0 !&%'%)&.>-$%:\
+npc11800_gossip3:0 !$%(&$((%*;&%''%&)F+\
+npc11800_gossip4:64,132,199 #$$*'$/)$/<*'&$*''%,B$%(*&'*&&%+/**$&%+($&),:$-<&*'%**&&&;$&%&*&&,?%*-/*&%)>%%*)%:$&\
+npc11801_gossip1:59 %-;&&.%%*)(-:,D'-%\
+npc11801_gossip2:54,118,147 +/'%)%&(++-,L%&&>';/%&--**-,=(*%>*,>%(*&&@%(.:+%)')&A'\
+npc11801_gossip3:80,182 %+$%//&-/;:%%*B',G&$%&/$&&%'))%$''*+)''&*+:.%.<%&,?'<--%;<$&:&+$&:)%'/%\
+npc11801_gossip4:87,177,295 $&).:&%.&/;$&&*(&+.-.,A&(*&'/++$:'*$*&*;(/;',C&($:%&.@('$:.:%'%:'/*%&:&')%:%,B&%?.&%\
+npc11801_gossip5:39,119,163,213 'A%**'$,G#*%%%($$:*'%.&+/%>(%($%,I<%$&&%<'+(,C%)$:@&*%%*%&,C&$):&$/;$'.&H;&\
+npc11802_gossip1:13,50,99,140 !.,<&%*&>%'(&$,?%/)/&(%-%-%+$,<'&$'*&'%*%*&&,>=%')+$%*%(%-&:)\
+npc11806_gossip1:17,37 #&%'',>:),A&$#&$%(\
+npc11806_gossip2:34 #(%&'%'($&$-,=&*&$>&$&'$':(\
+npc11806_gossip3:18,37 #&%'*,<:(,A%$$%$$)\
+npc11811_gossip1:28,53 #-@%',>:*$),B#&&%)($&\
+npc11811_gossip2:7,14,31,35,39,42,48 !'&,',:%$&&&,?,*,),(&,-$&$&%&\
+npc11811_gossip3:n4,24,39,44,54,61,80,83,90,131,171,195,209 %,&-+,D$)',<,-&#,<%,.$&((,B,',;$'%$(#)$$,a&%&%#%'&(($&$**,>))$$(,E+,A'-+$%-\
+npc11811_gossip4:30,55,78,112 #+B$',B--#*,C$%&%('$&,>$%%%%$)$>%$(&,/))+;&\
+npc11811_gossip5:10,15,36,45,53,61,73,98,134 #'',-,+&%(&&,A,?,>,=',@&%$'%:,B#&&$&%)$<&%(&,/-(.;'\
+npc11811_gossip6:35,48,52,61,74,109 #*('-*%%,F',B,-,=&%,A$&&$&$*$?%$'&,.+(+)&\
+npc11832_gossip1:35 !&)*%)%:,F%';/%'&%;&*('.%(&*\
+npc11833_gossip1:20,78,136 $+*,C&(-&)(&'/.&'.,F%((*$'-&'&%';%(/,B>'&))%&<.(-+'\
+npc11865_gossip1:43 #)(%&.$&'$%.*,@+(*(L-&\
+npc11866_gossip1:0 #%)'($)$'*$&(<%$''&'($-\
+npc11867_gossip1:0 $&&-++%$-.+\
+npc11868_gossip1:0 #(&(&&*$(B&(&*(\
+npc11869_gossip1:0 $%&%*%):$&'$%/'$&A'&'%/&*)\
+npc11870_gossip1:52 %$.&%'%&.$&(%%),N(%K)-\
+npc11878_gossip1:81,139 $&'%%)*B'&%):&+'%,e&'($$&'$&%B#'%&$%%'*',A);%%&-=&+%)%&-.\
+npc11899_gossip1:0 #(&&'&;\
+npc11901_gossip1:0 #)&%'&\
+npc11939_gossip1:67,123,139 ##%(%.%%/*&%+?)'%&$(,C';&&$%&.&)')*$&((,<&&',@\
+npc11956_gossip1:0 #$''$&+%:%(\
+npc12018_gossip1:52,102 $&/$&-&)(&&-=,A%$+#%':&'(%*&:#(,:%;;+&=%&*%&-)*)$)=(&'%\
+npc12029_gossip1:0 #%%$('\
+npc12031_gossip1:54 %$&(&*;$%'((&'*',D&%'&=$&'\
+npc12032_gossip1:68 $'*./+&'(&')$)'&*$&*%,;(&'$'&+&\
+npc12032_gossip2:0 %&((%+):';.%+('%%%\
+npc12042_gossip1:83 %(*:+-'%&'(+'A%')>%,E%;%&'&*(=*'++$(\
+npc12042_gossip4:20,60,110,160 %/&,A$&%'&<&$%%/$),=%&%#-(&&)$%*+&()$,<&':&)/%))%.%,C$%)%*%)-+&(\
+npc12096_gossip1:43 #(&&)+%%;&.%,?''-%>()%$&:%(\
+npc12136_gossip1:34 $'(-&(&$'%,B$&$()+'$'<)#&'$&$(@&&$)*\
+npc12136_gossip1_pf:27,66,100,165\
+npc12137_gossip1:47,56,137,180,221,271 #*$(-&%+:%&'%(,>%(&,'.&$&(#%$&&)<*;$&I$(-%',=((*''&(('+,I&*%'/&>&%,A')<-&;))-,D/%-%&':&%'(%&*(\
+npc12137_gossip2:38,79 %'.:)&+&,A.)&))%%**,E%+-\
+npc12137_gossip3:105 '&-$&)(:%:/&':'&/*+&;A'%,E%-%+'%;\
+npc12144_gossip1:0 L%-/&O.$'K%'/-(\
+npc12196_gossip1:71 $$&&%'('.;&'((/&*%+*,C&*(&&;&)%/%'*\
+npc12196_gossip10:0 #&.?('=$%;B;&E%%\
+npc12196_gossip11:0 $=*%%+G)+%:\
+npc12196_gossip12:0 !=)&%*$%*&%-@+%*&\
+npc12196_gossip13:0 #&;=%)(%*<&\
+npc12196_gossip14:0 #;+&%+$%+-($%D%%*-$%\
+npc12196_gossip15:0 #;&&-%:)\
+npc12196_gossip16:0 %/G+$%+:%=\
+npc12196_gossip17:0 #:+&%+$%+)'$$B$((($$\
+npc12196_gossip18:0 #;%:$$)$&.*%C%%<&\
+npc12196_gossip19:0 %-&&+$&--(%%\
+npc12196_gossip2:38 $;%.&'%(%(&,<'&(&'<'$'.&;&))&\
+npc12196_gossip20:0 %&-$B%@$%<:$%:\
+npc12196_gossip21:0 #;?)+.-$$=&--$%\
+npc12196_gossip22:0 #&--&&+$&-%$-?'.+%\
+npc12196_gossip23:0 $&.&+-.&:\
+npc12196_gossip24:0 !&-)%F-%'+K%&;%%\
+npc12196_gossip25:0 #&+'B(&G&$&+(&.;%%-\
+npc12196_gossip26:81,176,243 $=.:$$/$:/-'+'-)',GB*&*&$)*%$.+<'+&<)$;.,A)@+&&+C.&-<$,@)-%''/+&)$$+F%'-&%/%$%)'&-'(')%$*\
+npc12196_gossip27:126,234 &'%:)/*$%*A&*-%(:'%.C%&*%+<&'.,@%%<%%+%:%*.%'&)+/$%*$%-/&&'')%:,B+))&%''%<*&%?<+%\
+npc12196_gossip28:89,186,279 #E%*&+(@/$+'/B)%)$%,C.%(&%-/%./%%B&*-.'.$&.*,>'..*$>A&*&+..'$*%/-,F&$('/)/+-%@*)(+%'*\
+npc12196_gossip29:131,221,251 #;%%--(%.((-(%)>(/=*&)(@-%-&-:,?&<-%='+)$%*<%)*%$'$&;+,G&*+''-%,>+)'B:-&;%'@%;%&-)F\
+npc12196_gossip3:0 $%(=%>%%(\
+npc12196_gossip30:105,174,264 %;)%/*'D=*(&%;.:%%*.=,A?&+:*$*.+$-&+%$*,>+$./..+&&**.&.&-*&)%,I+)%'*:A')&/)%.\
+npc12196_gossip31:77,211 !%=%$C*F**$-.%<,?:(&+G%<&)'-B<IF'$.$&*<:$%,.E$;-&/$$*%?)%;/&%*%&++%%:*\
+npc12196_gossip32:66,162,220,261 !)$*$&?&;:))&+&-,A%:-'E&(*$(*&&*@:=//&,-/=''-(A%)(,G&)$)-A%%,G<+'-&&?/E&(;%&=&)$$A&(/\
+npc12196_gossip33:95,185 #:%(><%'%*.(&F'$&//&*,D$%-*%B(*F(&;+$%+@*,@&%**A');@%$*&(%(-$$+(&A&%'*'-*+&&&+.&-\
+npc12196_gossip34:45,154,225 #&;)'%.'-%,H&&+$)-:)%)?&.A&A($=%$=-,B%>%;&&:C<%:%,G&+'&''<%/:$'.*.(*&\
+npc12196_gossip35:84,180,230 #-&&*-%;?:-$%:.*$%:,?&:<?-%<(%*>%&%&*-.&+(,><>%+*'-'%(,A+#(-.+)%%@.%:.'*/&$/=&)%)%.($/'-\
+npc12196_gossip36:43,137,229,300 #=%%$$(/**,F&)E%%.)&C%%*/+*%%F,K+*';$(*<@E<&B:,@&%)')'D%;:*$'<'),>(*&D%&?*:-)$/+<(':''/\
+npc12196_gossip37:67,140,234 $:$(--:&&(*)&''%+,D.>$$;'/+&.+*E&,<.<&&%.*%*;%+&)@/$$:$%-,A)-%/$&++%;/./')$%)$%*;/'+=%*\
+npc12196_gossip38:90,218,252 #)A-%)%&<B*&&<>'*,H*.)$%:-+=%B%/.%;?'E''%*?&,B(=%*'*%,@>-&;&%'+%&*-*=\
+npc12196_gossip39:95,203 %($.($%*'D':=(+$&'%+&C&,@:&-%+%.)&>%-%(%(%<@'&'%.%*$/,;:&/<%&;E<&&*&;&.-\
+npc12196_gossip4:51,107,167 $%&'%/%@&((((,E)%''&-*C))$)%,C&=&(*&)A&''-*,?('&*%F(*-\
+npc12196_gossip40:100,161,218,295 $'$*(:$(%*?(%&F+%')%)(((+%,F(%:)/%+&>(-%%+%,;)&-$*%.%+&&-'%.,@&/+;)+$%:B':%:+$,<&(<&.-&-&&-)\
+npc12196_gossip41:194 #&-/-)&.+&;>&*&&//(/&:)/-'+'%$;..&-#%'<%'($$*/$$.:,//%%*%'&&+*D;+:(&(&=&(%)%:-&\
+npc12196_gossip42:121,212 #)*+)*&$+)%+'E(*(&<(&%.+:+;-,B'$'.&&*/%%A($%-<)A$&=-,.&.*<B&'<('*&:;=%:F-@';\
+npc12196_gossip43:144,184,324 %(%*%+C&)$;$')*(*&A(F&--$&&/$&+$%/%*%,D+B%%*-*,A%.+%(/&(-/-(&&.>L%$;&+I('+:,H&(+%*&@-\
+npc12196_gossip5:61,97 #).%*.$.%&'(+*&),B(*&+%&$(&,G+%%'+-'='%%*'&%%)%\
+npc12196_gossip6:61,141,172 #&''*.&E(.++$,E'%('&%((<()&&+A%+&(.,D-)*;&(',*)%&)'D<%\
+npc12196_gossip7:56,129,162 !%&()-%B'--*$,D'$((&%('<()&&+<&*%'.,@-'*A&)&,)<&&*(>E&\
+npc12196_gossip8:0 %<-&%+*%-*$%=(\
+npc12196_gossip9:0 #&=%&*+B$&+%\
+npc12197_gossip1:50 #>'%(=$&&&(%+,A%'(''&.\
+npc12198_gossip1:0 '%'*@%%&$%(.)#&(%&)+\
+npc12238_gossip1:0 %%(-\
+npc12245_gossip1:0 #':''(%%(%A%)\
+npc12246_gossip1:0 %$%%+;'/?&&(%+&<('&/&$&*)%&\
+npc12340_gossip1:43,105 #$&'%&;&$&*%%'%&,?&$%($&)*+%**&/%%(%%),?(&B%&%('%\
+npc12384_gossip1:40,63,76,99,107 !*&*@$$$(,J%-$*,D,G$&+%,J(',&=''\
+npc12384_gossip2:19,35,55 #(,L%%%%(,;$)',G$&''+A%&&'+%\
+npc12577_gossip1:0 #'&&&&\
+npc12578_gossip1:0 $'%%%%\
+npc12596_gossip1:0 %*&'(&\
+npc12616_gossip1:0 %%%%&$\
+npc12617_gossip1:0 #)'')&\
+npc12636_gossip1:0 $'%%&'\
+npc12636_gossip2:0 $&)$)($)-%$%(-.\
+npc12656_gossip1:53,104,159 %$$*'%%($'$&(%&.*%,H'%)-%&(*($'&'/,B%'%$)$%%$%.(':*&&,F)*&\
+npc12658_gossip1:31,82 #%&(+$-&',>(&<()%+(%)%($%,D)&.%&\
+npc12696_gossip1:27,67 #%&'%(%$*,A%')/&$)('((,=%)'(-&%\
+npc12696_gossip2:101,169 #()/$++%&%;*='(%-.$&:/%;,F'%%'-$$(*%%)$&:<%&'&.,>'-$%.'%>%--:%%?\
+npc12696_gossip3:82,152 #(:%)%%.$$-&()$'?&(&'((*,C<**($&%++&%=/&*')%,;')%%*%>$&*&&%%\
+npc12696_gossip5:21,43,80 $')),B/%&&,A''*($')('',CB'>\
+npc12716_gossip1:63,71,112 '&():*&/.%%.%%.,B&,:/'%%(&&'%':,?%*('-&\
+npc12724_gossip1:24 #)+'&,C&/%\
+npc12736_gossip1:30 %'+)'-,B''+&%(;%&(/&'%\
+npc12737_gossip1:86,120 $$%'$''%-%+%<$+'$;;&%%;'%&$),:>&&;$((,=$&(<(%\
+npc12757_gossip1:51,91 #/&:*%%()%%/%,E#&$(&(%-&''$&',@'()':.%&(*$%\
+npc12776_gossip1:28 $($&&+',F().&''%%'\
+npc12776_gossip2:0 %;&'-((&%%\
+npc12776_gossip3:31,62 #.&$$'-,H*(%'#(.,B'%A#'*&$%>$%*;&%&'*%:*\
+npc12807_gossip1:37 $)&(':(,M)+<&*-&&+\
+npc12863_gossip1:18 $/,D%'>\
+npc12866_gossip1:17,52,107,137,183,206 %$%&&,>$%*%+$)($%,F&(%(+=;$H%(,;&&%<$&%'$',;'($%&+<%%+$$'#%,A&(('$$$,@$&'\
+npc12919_gossip1:40,99,127 %$&'(%(''+%&(,A$(%'%/$+%);$%*%+,F-%')$&*$,<\
+npc12919_gossip2:45 $)'%*&)+<,K$((&&+)\
+npc12920_gossip1:27 !D,K%%)+;(+:&*\
+npc12920_gossip2:35,101 %&''%&%-),G$%&(&/&$('$%$'%'&$$':/,G-$'')%:$()?&$&(&%&$\
+npc12920_gossip4:60 $('-%&%$&%)&&)?+,J+$&$'+&?&$((%$$)$%(=>\
+npc12939_gossip1:34,100 %&%'%'&*+,D%%&+&-%$)(%%%(&(%$$&./,C-$&&)%>%'*?%$'(&%'$\
+npc12939_gossip2:21 #<,F%%+/B(++$.\
+npc12944_gossip1:39 %&//&')+&,>)\
+npc12944_gossip2:120,206 #&..:%-.%&&;('-$&);'((%/&*$:/&&,E&:D%'.&%-&/&/.&.*%%*,=-(:\
+npc12944_gossip3:19,33,47,58,63,110,157,177 $%<,?,J$)',;%,?%,)A$&<%&&$*(&',?*%&&+%'%.$%+%,GB,?'<)$&\
+npc12944_gossip4:77,162 %%.(&;;%%-%('&)$%*&)$.,B(%.%-%.*$*/&%%&$(&'%&&%)&%),G&$%&%</&&(&-%%%.(&\
+npc12961_gossip1:76 %'*.;('')'*)%)''-$&+&,?/&(%'(.'\
+npc12961_gossip2:0 $'((';-;%><&-(*''&\
+npc12996_gossip1:14,32,66 #&,D'&(%,@)*(%)&;&%,.)($):$&)(\
+npc12996_gossip10:57 #&(&-%'$*&/*%+)%$,D&$&%&:(%*-$%'&\
+npc12996_gossip10_f:65 #&*&.%(%/':.$+.%%,C#%'&%/)%+:$$'&\
+npc12996_gossip11:57,96,128 %')%((%;;-&$'($&',;())%)%/-&%,=($&$$'&'%)',B/'>&)\
+npc12996_gossip11_f:62,105,141 %'+%))%<</%$')$(',<&(+%*$/?&&,=(%&$%&&)&:&,?)'+%)\
+npc12996_gossip12:37,69 #'(&$.&&$:,C(C*(',?)(&(+%**>(('+'/'$%((\
+npc12996_gossip12_f:33,69 #'&&$:$&%+,A&E*+%,D))&()&**+/&)*'+*$%''\
+npc12996_gossip13:69 '*'&&%'&)$%-'%$$&$A($$(&,A*:&*%('&&)%$\
+npc12996_gossip13_f:75 #;'%'$(&-$$.)&$$'%B)#$(%,D):(+%(%&%*$#\
+npc12996_gossip14:28,69 -'(&.,@*''')$&$-&.,A('%$$'$<)$$*'\
+npc12996_gossip14_f:34,80 ':+%;,D)')&+&%&-(/,C'($$%($@($$)%\
+npc12996_gossip15:40,116 *'+(&#)%)'(,?%)$))*)$&$'&'<'#''*;+,H%)(%&*%'*-&$&(%;\
+npc12996_gossip15_f:43,107 ).*(&$*%+)(,<%($'())#&$&&&=%$&'+-),>%((&%(&&*-($%(%D\
+npc12996_gossip16:60,115,140 '&$-))%$$/=)$%)&,I&)''+/()*$)%*',A'('%$*,C%$D&&(&$&$<\
+npc12996_gossip16_f:65,122,145 $&%.+)'$$/A*$%*',G%-()*>')*%)%+',>&(&$$',C$$=&&(&$(%>\
+npc12996_gossip17:20,80,124,138,181 '%>,;($&&$'$%(&'#&)&%'((&-$$),?$()=&(*+*(&,.'(,?*&''&)%&')$%.,>*&'(&<\
+npc12996_gossip17_f:21,83,118,129,182 %#C,=)$'%$($%(&'#'((%%)'&*$$',D$'':%%('(&%,:'&,:>'()&+%&'+$$/,C/&'('A\
+npc12996_gossip18:79,143 #;%%:%#@%%&(/*)%#%&+-'',?%(-$&($%*$$($$<.'&'%+,?(($%%)&$$'&..%%)&\
+npc12996_gossip18_f:71,130 !-%$/$$A%$&'((($#$')+*&,B%'/$&'$%)#$'%#=)&%&%+,='-%%&<($%'':.$&/(\
+npc12996_gossip19:34,54,94 #-)'%+-&,@''&-%,:('':'$*('$*,;=+.(*$'$(\
+npc12996_gossip19_f:39,63,111 $=*'&+.&,@'(%<$,>)*';'&**&$-,ACG;()$'%)\
+npc12996_gossip1_f:13,34,67 #&,B+)'$,A(*(%(&.&$,<'($'/$&*&\
+npc12996_gossip2:59,138,148 </%A%C+(%($,=')%$'&)&*$$'%$;*&*')($&)$&%$*,>,@+'&$*>(($*'%%)$&-\
+npc12996_gossip20:34,59,96 &%&+)&&%;,<&''&$$),C'%(:)&$(&-&,--**$$('B&*&')$%%*:@-\
+npc12996_gossip20_f:38,63,114 %$&=*%&$;,B%%&&$$(,G(&*@)&%)&<(,?(/)$#'&E%*/'(%$$(-E+\
+npc12996_gossip21:9,37,73,122 &,:')/&$+,?%($)''%&**(,<#''&'%%@%'-''$)#(,+*(&$%+*:$%<)$$)\
+npc12996_gossip21_f:12,45,92,149 &,@(+>%$/,>&($-*:&'+)(,C#&&&(%%@%&-&%$'$',L'(%$%)+-$$==$%)\
+npc12996_gossip22:10,39,88,103,129 %,?&&$*%%&/,>$%&'.&#(($/&($()',/)$,A'%'$&&*%%&,/-%%&.(&%+;%%+\
+npc12996_gossip22_f:8,40,92,109,133 &,:&&%*%%'-,E$%%(-%$'(#=&*$))',:'$,H&$&$'%(%%&,/(%%%:(%$);$%*\
+npc12996_gossip23:49,78,156 .&()'DC,B(')*%&,E%%(-%''$&($*/&&'$:%()&$&=,?<*.&%%'(($\
+npc12996_gossip23_f:47,75,154 %;&)&H=,A(&()$%,H%%(<$&'%&)$*/&&(%>$''&$&/,=<>A&&&(=)$\
+npc12996_gossip24:14,35,91 #.,<)&&&'%,>$')-$)-+&+;$&%$(,='&&&&%()$&-(;\
+npc12996_gossip24_f:14,43,106 #.,=:)'((%,?%*-.$*-/&*;%&%&(,=*(((&%+-%&:):\
+npc12996_gossip25:42,61,126 &'&)%**&*&$,G%'%$,G)'>)*());%(+&&,H:&'%'(''#%:=%%&(%%%\
+npc12996_gossip25_f:46,66,130 &''+&/((+&%,F%'%$,G*'?))+)(<$)+)&,><&&&&&&&$$+;%%%(&%%\
+npc12996_gossip26:40,48,70,119 +'''%&%'';(,=,=&'+%,D$)/'+$)/&'&&(,@&($(..$'+*$$(\
+npc12996_gossip26_f:32,39,57,102 #*%&$&$&&+&,@,;&&*%,?$(-&+$(/'&&&&,>&'$&*+$$)($%'\
+npc12996_gossip27:26 $)&'&$%%,D;%&($($B&&)(&+D'$&)$%/)$%)\
+npc12996_gossip27_f:33 $<&(($&#,F:$&*%(%B%&()%-B(%%+$&<*$%)\
+npc12996_gossip28:12,41,78 #(,>(&$%&'$(*,?/.**$%.),/&*%&$)+&\
+npc12996_gossip28_f:12,44,89 #',>''$$((%(-,A;:..#%:*,='(&%$(:&\
+npc12996_gossip29:14,54,63,125 %,E'('&'&&'.$)&,@,?&%&%&&+A&%&'%%$.*(,D*)&&?*+$'.*$$)\
+npc12996_gossip29_f:14,44,51,104 $,F%'%%&&'&($&%,=,/.&&$&&)/%$%'%$%*(&,A')&%<(>$$+)#%(\
+npc12996_gossip2_f:63,136,149 %>%A%H*'%'%,I&($%&&($)$%&$#?)%)$('$%&$&$$(,F,E%&'%*B))&*<&&)$%*\
+npc12996_gossip3:43,101 '*+)&$*%#=&,@&)''&'-$;'&&$/$%($%,>*:$(&&&?&'%$'+$&'($$)=%'&&%'\
+npc12996_gossip30:72,131 $''''-'%+$($-:.&*$*%,F(%'&*$'%%-.%&)%&*)'&,:*'(%$)%%+$%('$%(++($'&%%\
+npc12996_gossip30_f:68,124 #%&&'.%$+%'$*?+'*$*%,C'$&%+#'%$*?%%*%%(*'&,-.&%%#'$%*#%(&$%'@%&$&&%&\
+npc12996_gossip31:0 <&&)&:\
+npc12996_gossip31_f:0 #*&)'=\
+npc12996_gossip32:21,64 $($'*,?(((&%)&/$&)%+,;)($()&$\
+npc12996_gossip32_f:22,65 #)$&),C)'(%$(&;$&(%+,=((&*.&$\
+npc12996_gossip33:41,79 #'&&''+&$'$'*$,A(($)%)&$%(%%,F))$('$+).&&*(\
+npc12996_gossip33_f:51,100 !'('''/%&($*.',E<'%*%*'$%+%%,L()$*($*(/&'.-\
+npc12996_gossip34:55 &'-(')%@)%+*$%,@=%&'&)%>)<(%*)-(%%*'\
+npc12996_gossip34_f:58 '(+(%(&@'%/.&$,A/$&&$(%:(:'%*/*'$%(&\
+npc12996_gossip35:36,71 %)%($)%#<+$,<(+%&%&&$'*(,<'((&$'+($%(+$%('\
+npc12996_gossip35_f:42,83 #)$($)%#A/&,@):%'%''$%*),A'&)&#'+*$$*-$%*(\
+npc12996_gossip36:86 '%(+(-$<'('$&%*.<&$';/,@(*/&$)%:&(\
+npc12996_gossip36_f:101 %%--)+#>&(&%&%::E)%*=:,A)):&%('<&(\
+npc12996_gossip37:14,63,99 #',C%;*%)'&$%))/&&,=&?+$()($,>()$'%%*$&*):$&%B%&%;$&%\
+npc12996_gossip37_f:17,72,106 #&,I/;(%)(&$%-+-'&,=%;=$'.(%,+')$'%%'$%*&.$%%;&%$+$&%\
+npc12996_gossip38:53 )&&+%>>%'%=,>)(+$%)'\
+npc12996_gossip38_f:51 #''*#=)+&&A,B').$&.)\
+npc12996_gossip39:50 #*(%+&)&)/(),G(*)&%%($$'%/$&&$$'(#'$\
+npc12996_gossip39_f:56 !+)&-%)(.<)*,F'*+&%%*$$''($&'%$('$*%\
+npc12996_gossip3_f:45,104 ):)''#($$@%,@&*&&''*%='&%#;$%*$%,?)=$''&&@''%$(/$'()$$(=&)&.&)\
+npc12996_gossip4:82 .(:)'+%($>'/<%&&&-%$,D&&&+'$(..:&*(%(\
+npc12996_gossip40:75 #--%?(%(<'(&%+$/%-&&,=%((%+%$%/(*)$&''\
+npc12996_gossip40_f:68 #+.%?'&(+&'%%*%.%+%&,;%&'%(%$%/&);$'&&\
+npc12996_gossip41:0 '.%)<&&+\
+npc12996_gossip41_f:0 '?%)@'<-\
+npc12996_gossip42:0 >>++''%+\
+npc12996_gossip42_f:0 #(*-)((-\
+npc12996_gossip43:0 $'-*'(&+\
+npc12996_gossip43_f:0 $);+';-/\
+npc12996_gossip44:59,120 $&:'&&%&$($*$-)$*%-,@('/%&&$)&&*'-/'',F+)%B&%*=%&*(\
+npc12996_gossip44_f:61,122 #&=%'&%%$)%*%+*$*%-,@)':%%&$'&$.':;'&,D')'C'%)@%%/)\
+npc12996_gossip45:56 #&-%%&$&/$')(%;$-,A(%$'&(&)%&D.\
+npc12996_gossip45_f:69 #%;&%+%&?%(.*%=%-,A'%%(&/&/&'F.\
+npc12996_gossip46:23 #:)',B(;'%*%*(*@'$$('\
+npc12996_gossip46_f:24 #=*&,A(:(%)%)'(F&$%('\
+npc12996_gossip47:73 '&/-?$%(&*.(#'-%&(&',@%))'-'$+=.%&&&\
+npc12996_gossip47_f:70 &%;.>$$(&)-(#(-&&'%&,=&))&*&$+@+%&'&\
+npc12996_gossip48:84 $(+.+@'$%'$.&-%'%'%%(&.'&,?%'%.$))$%(&\
+npc12996_gossip48_f:87 #))..<'$$)%?&-&&%&'&)'+(%,>$($@%(*$$(%\
+npc12996_gossip49:38 #::&%'&'(%,@(')%$%&%B+%%*&\
+npc12996_gossip49_f:36 #;/%%&%('%,?'&)%$$(%?*$%)&\
+npc12996_gossip4_f:84 #+?((-%($?&/A&'%&+%%,C%%%*'$)/->'*)%'\
+npc12996_gossip5:50,129 &$)$'%%.'A'$('',<+*$'%$($&+'=$&%?&%%/%&&,H/&%'(&:'(&$'$:)(\
+npc12996_gossip50:22,49,77,123 .&*,C&(*?),+-$&$%&'-,=)'%+(&%)&.%%'%,A+&()\
+npc12996_gossip50_f:27,52,83,128 (-/,G%'+.),;.%%%$'(.,@'&$*(%$)':$$(&,C:&)(\
+npc12996_gossip51:37 #''&%%)%:%%$',>'&()&$&<:<'$$-;'$%$%)(&%&%\
+npc12996_gossip51_f:44 #=(&&&)&.%$$(,?&%)*$$'+/C'$$/>'$%$$)&%%%%\
+npc12996_gossip52:77 #(($''$*%-.&$**&B)*%/,?/&'$%(:+-$*$)*&%&\
+npc12996_gossip52_f:77 #'(%'&#*$*/&$+*'F*(%.,@:$($%(<--&*$++%&&\
+npc12996_gossip53:6,39,76 &,+()+$$&%$.&,<.='&'(&,D*)/%%$'':)$%*'\
+npc12996_gossip53_f:11,47,82 %,A))+$%'$$/&,@.:&'&(&,C)'.&%$'&+'$%(&\
+npc12996_gossip54:26,56 #'-+$&&,>/$''&;%,;(('<&%)(&$*\
+npc12996_gossip54_f:26,62 $&++%%&,?:%'(&?%,A()'=(%*.&%-\
+npc12996_gossip55:27,68 #*(&$((,B)(&*'&%(%*%&#,@*)/>//%(*$$(%&+)%&)+\
+npc12996_gossip55_f:29,73 #)($&(),G)'&)'&%)&)%%%,G')+A-(%')#%(%&*-&%)*\
+npc12996_gossip56:22,75 '%+-',/(.&.&$%+*$$;(#$(,=(/''%$'$+)+)($&$(()\
+npc12996_gossip56_f:15,60 $#((%,/'+%+&$$('$$.'#$',>'-%&$$%#('*(%$%$&($\
+npc12996_gossip57:69 **%)+;%%'&;$)(%($;,A)(+$(.=B'&%)/$%(\
+npc12996_gossip57_f:74 '?$+.?$&(&*$()%(&/,C')*$&==D)&$*.$$)\
+npc12996_gossip58:27,76 #&/)&+&,:'/(&$&'?<%*,<'''&$)&;&*%)$%\
+npc12996_gossip58_f:28,71 #%/)&+',='('%$&'>:$),=()'&$'&D&+%;$&\
+npc12996_gossip59:29,70 %$/**(,?&+*);&''&',@&%&$$*($$')$&-\
+npc12996_gossip59_f:32,82 %$;+.),?&--*F''('',>(%)#&+*$&*.$)/\
+npc12996_gossip5_f:54,123 %&*%)$&/%A'$((&,?((%(%%*$'-'/$%%<%%%-$&%,??%%(((:'(%%&%:*(\
+npc12996_gossip6:8,43,99,128,157 #,<G&$'$)(,@*$*$.-%($/&'%%&'$,B%%%)%-''&,;*&(*#'*,A%')&%B))-%=\
+npc12996_gossip60:71 #*:''%'*'%%&':&(+&$%(.,>('$(&%$%/.(&.\
+npc12996_gossip60_f:91 !-<&'&(+''%%'?&(@+-%--,A(&$)'$$%.<'%.\
+npc12996_gossip61:26,61 !;'-&,A'&%)?(%,C'&)&*%&+'$':/$&+)$%*\
+npc12996_gossip61_f:27,69 #;&-&,C-&&(>+%,K+&(%+%&-&$(:@$'-+$%)\
+npc12996_gossip62:47 #-;&$''$$%-'$$(,A&*$&&&%%%'*\
+npc12996_gossip62_f:58 #+>'%)(%$$:)#%),K$*%&'(%$&'/\
+npc12996_gossip63:23,42,109 !'&&*+,<'%%'*,<'')%$%(+%&'+$%/))$%*'$$),:</?)()&+(&\
+npc12996_gossip63_f:26,45,126 !%%'**,E'%''(,;''-*$%**&&(/$%/)-#%*/$%(,@;-?'&&&+)%\
+npc12996_gossip64:41,75 #.?%'%&)),D%$'&=&'(',?().&%?);$&+($%(\
+npc12996_gossip64_f:39,72 #/=$'%%'(,E%$&&<%&(&,D()-'%<()$%+)#%(\
+npc12996_gossip6_f:11,53,121,154,180 #,BL%$'%)(,I*%($?*%)$B'&%&''$,J%%$)%-(&',C>%('$'',+*'($$G()B%?\
+npc12996_gossip7:61 '($%'&'%&(%..?-,F(&''(%(&)(%*)\
+npc12996_gossip7_f:55 %&$$'''%%)$+*A+,C'&(&'%(%('%*(\
+npc12996_gossip8:34,112 #))$(%&&$'-&,:<('%*%@&@($%>'*(&,D&''+)-/*\
+npc12996_gossip8_f:39,105 #;*$(&&%$'+%,=<%&%+%;%:&$%:()(%,C&&&*(-@=\
+npc12996_gossip9:64,102 &-/<$&).$(,f)%*)+&'$)'&,<%'.($)%)&;>#&''*('\
+npc12996_gossip9_f:65,108 ):/>$(..%',X=$))/&&%)&%,=%&/'$)$(&.=$$&&'&%\
+npc12997_gossip1:0 #)%*'$-&&\
+npc13000_gossip1:0 #';@(&%'($?(./'&&'*\
+npc13000_gossip1_f:0 #%><&&%''%+'+)%%%')\
+npc13000_gossip2:0 $)'&*#+(%/-+(\
+npc13000_gossip2_f:0 $)*&+&/(%)=.)\
+npc13000_gossip3:42 %%.#':%%*-,E&(*%.:&$+%'&'\
+npc13000_gossip3_f:45 %%/#'.%%*.,K('=&:;&$**''&\
+npc13000_gossip4:12 #,D%')*?%$&$((&(\
+npc13000_gossip4_f:11 #,A%()+>%%(&+'')\
+npc13000_gossip5:0 $)=&$)?&/*\
+npc13000_gossip5_f:0 !(>%)<B&+'\
+npc13000_gossip6:12 #,C%'))(\
+npc13000_gossip6_f:13 $,F&))+(\
+npc13000_gossip7:0 %%$(%&+F'-()&(('\
+npc13000_gossip7_f:0 $%%*%&;H(+*+'+*)\
+npc13018_gossip1:0 %':(/':&)%*\
+npc13020_gossip1:27 &%/'*,D%*%$\
+npc13084_gossip1:25 $.),J%&(&'%-/&%(\
+npc13085_gossip1:36,94 #&$'*%#(+-,D($&'$'$$*&$F('%%*&,A%-(&(&%:)'&'*\
+npc13176_gossip1:0 '*)&-%?'$&&):&+%&\
+npc13220_gossip1:32 %$*)$(=,@&&&*&'-\
+npc13257_gossip1:0 )(+'(A*='\
+npc13278_gossip1:38 %%$G($%,K&$'%.$'*:&A&+%%)$)%&-&\
+npc13278_gossip2:31 #@%$'%&,G'(&%'.+'@%')&-%\
+npc13278_gossip3:37,158,177,222 #A&$)%&*,G%.*($$($$+>&.$%)%G$'-%($*'=&%*%-%%,H&'&,E%.$>'$*(),I'%$$)%%)&'=+&@%/&\
+npc13278_gossip4:34 #(+%)&'.,C(%$*%%'/)$'-\
+npc13278_gossip5:20 #+),D()$-**H$'?&*+)\
+npc13283_gossip1:29 #%&%$&$%'$'',@)$$&%\
+npc13283_gossip2:29 $#%%$%#&($&,G&$$&$((#&'\
+npc13322_gossip1:0 !%&'-';*\
+npc13322_gossip2:27 $)'')-$,=(?')\
+npc13417_gossip1:28 !%-&+%&,C''%&%\
+npc13417_gossip2:0 #)'/A/\
+npc13418_gossip1:40 !('&*&$*)&+,E*(B(*')(%)$&($\
+npc13418_gossip2:56 '%%&&>&()%%%+'$*,F\
+npc13418_gossip3:45 !(%&+$%*'('$+$&,D):>)%&))\
+npc13418_gossip4:0 !''%'.-'+@&&$&')\
+npc13418_gossip5:28 $&%:+%),;('-(&)):\
+npc13418_gossip6:28 #)':'(,@)%&(\
+npc13418_gossip7:0 #(&$(%%'+(/>.\
+npc13418_gossip8:0 %-+$'$\
+npc13420_gossip1:39 #((&*%%-)&.,<*(.)/(+)%*%&)%\
+npc13420_gossip2:57 #'%&(?')*%%&-'%(,D\
+npc13420_gossip3:43 #)&&+$%+'(&$*$&,=):/'&&))\
+npc13420_gossip4:0 #(($':*'+=(&$&'*\
+npc13420_gossip5:28 #&&/*%*,=*&&'&)';\
+npc13420_gossip6:26 #(%+'*,A*(&(\
+npc13420_gossip7:0 $*'&(%&)();/-\
+npc13420_gossip8:0 #+=&(%\
+npc13429_gossip1:46 #)-&-&%-)'-,B/*B-;'+*%.&&+&\
+npc13429_gossip2:65 $%%&&D((;%'(.'%*,E\
+npc13429_gossip3:43 !'&&($%.('%%*$&,@(:=)&'+.\
+npc13429_gossip4:0 !()%'/='*>(&%&(*\
+npc13429_gossip5:29 #&%/*%*,@)%/*&*'/\
+npc13429_gossip6:36 #-&=*+,E+&&(\
+npc13429_gossip7:0 #/'%+%&))(?=:\
+npc13429_gossip8:0 &.=&'$\
+npc13430_gossip1:45 #(*&-&&+*'-,B-)?))(*(&*%'*&\
+npc13430_gossip2:58 $&%&'A((*%&&-&(*,?\
+npc13430_gossip3:43 #'%&*%$*'(&%*$%,A(:.)%&)(\
+npc13430_gossip4:0 #'&%'<:(-/&&%&')\
+npc13430_gossip5:32 $'&:*'-,>*&)(&*);\
+npc13430_gossip6:28 #('-)*,@*&&(\
+npc13430_gossip7:0 $(&%)$%)():/-\
+npc13430_gossip8:0 &//&:%\
+npc13431_gossip1:42 !')%*&$++&-,D*(>).'*)%:%&*&\
+npc13431_gossip2:63 %%%%&?'';&&%*&%(,Q\
+npc13431_gossip3:42 !'%%)$%-&'%%*$%,D(//'%%()\
+npc13431_gossip4:0 !%&%&./'*=&%#&%'\
+npc13431_gossip5:26 !&$+(%),B(%%-&''.\
+npc13431_gossip6:27 !''-'*,A+*&(\
+npc13431_gossip7:0 !.'%($&(*(;?.\
+npc13431_gossip8:0 $-=%+%\
+npc13432_gossip1:40 #')&)&%+)&-,@+':))(+)%*%&)$\
+npc13432_gossip2:57 %&%&'@''*%&&-(%),A\
+npc13432_gossip3:42 #(&&*$%)'(%%*$&,>)//)$'))\
+npc13432_gossip4:0 #'&%(//')+&%%%')\
+npc13432_gossip5:29 #&&/*&*,>*&'(')(:\
+npc13432_gossip6:30 #('.(.,A-&&*\
+npc13432_gossip7:0 #('&(%&())<.+\
+npc13432_gossip8:0 %/.%.&\
+npc13433_gossip1:44 !()&+%%++'.,C+*<*-(*/&:%'.&\
+npc13433_gossip2:67 %&%'(B))/&''/'%+,C\
+npc13433_gossip3:58 !)&&-%%;).'%=%(,A+CB:%'.+\
+npc13433_gossip4:0 !('%':<'+<'&%'(*\
+npc13433_gossip5:36 #'%:.&.,E(&':'**?\
+npc13433_gossip6:28 !)&+(+,B)%&(\
+npc13433_gossip7:0 !.('+&&)/*?<=\
+npc13433_gossip8:0 &:>%(&\
+npc13434_gossip1:36 !''%*%%*)&-,>*'-()'-*%-&&*%\
+npc13434_gossip2:52 %'&'&A&'(%%&+&$(,?\
+npc13434_gossip3:43 #(&%*$%)((%%)$&,A'.-'$%('\
+npc13434_gossip4:0 #'&%&:(&)+&%$&&*\
+npc13434_gossip5:29 #&%/)$+,A'%&&&''.\
+npc13434_gossip6:24 #(&*'),>'&('\
+npc13434_gossip7:0 &)(%*$'*));/-\
+npc13434_gossip8:0 &--%.$\
+npc13435_gossip1:49 #'+&*&$+:)/,E+)>*/*..&;%'.'\
+npc13435_gossip2:57 '&$''>'':&%&/&%(,=\
+npc13435_gossip3:43 !'&%)$$*''&$/$&,B'/.'%&)/\
+npc13435_gossip4:0 %&&#'/.')+&&$'')\
+npc13435_gossip5:22 #&$+($(,:<%&+')(:\
+npc13435_gossip6:23 $)&*&),;*%&&\
+npc13435_gossip7:0 !)'&*$&(*';=-\
+npc13435_gossip8:0 '-<&+%\
+npc13436_gossip1:45 !()&+%%)*&-,J-)<);'+*$-%&)&\
+npc13436_gossip2:64 &'%&'>')+&'':(%+,E\
+npc13436_gossip3:46 #('%*%$*()&%+$&,A);?)&&*)\
+npc13436_gossip4:0 #((%)<;'+.&&%&(+\
+npc13436_gossip5:33 #(&<*'.,>(&&''((;\
+npc13436_gossip6:37 #)';).,I:')*\
+npc13436_gossip7:0 #((&)&&)-)=:/\
+npc13436_gossip8:0 %..&.&\
+npc13437_gossip1:38,86 )$&((%&+-,F&)%&$%&'$'%A&&&,B:$&+$'+'&\
+npc13439_gossip1:13,61,112,169,223,248,265 $%&*,+$%($**(&%*.(%'(,<$&$''=>'%)+%,E(''%)%%(%%'+%)&-?,;E&(%+(%?*$(%,=%(%*%',D$&$&&%,;\
+npc13442_gossip1:27 #'(('+,C$%('&\
+npc13443_gossip1:0 $&%'('&;*(%B%(*&\
+npc13443_gossip2:0 #);.)<&-)(-;&%(+$%>:/(\
+npc13443_gossip3:46 %%%((<'-+,L@*-J'&\
+npc13444_gossip1:64 %:;'(%(&:*&&'%&*,E((.\
+npc13444_gossip2:0 #;&'&%&\
+npc13444_gossip3:51 '$&$(&)&%.('$(&%(%,@$&#(%(((&&$&/$%)$$%$)%\
+npc13444_gossip4:42,96 '%-))%=+(,?'*&='.$');.,A\
+npc13445_gossip1:60 %/-&'$)'/:&&&%&),B''-\
+npc13445_gossip2:0 %;&(&%%\
+npc13445_gossip3:52 %%%%(&)$%.('$(&%(&,E$&#($(''%%$&/'$*$%$%*%\
+npc13445_gossip4:37,92 &%:-)%>&(,)&)'>&:$'+:.,B\
+npc13447_gossip1:42,101 %C''$&-&&$$,C&($*%%-%+''$'&))*($,?)'%@&&.+\
+npc13476_gossip1:0 %%:('?\
+npc13616_gossip1:18 #:,C%'(%(%\
+npc13616_gossip4:19 %;,C$&)&$/(\
+npc13616_gossip5:18 #/,C$%'*&*$+&$/(\
+npc13617_gossip1:0 #&/+%;';%%?%%\
+npc13697_gossip1:32,85,108,126,207 &)A*,F&-+%<'$+&$&'&$*,@&<&+,<&&)%,@+A&(@&%;;)-'')++,=@)*\
+npc13698_gossip1:23,80 #&/(&,A%%($&*'%&-$$(%(-%$:,?&('%%-)''(%%((A&$*(&%\
+npc13699_gossip1:65,140,184 $'*&$&''&$;*%&&(#-&),HD%%(-(%-$*$&-%'(*%$+&(,<%'%:+&%((%.,B%&$-'%&=#''%+%%+%%%\
+npc13716_gossip1:0 %$B%')%$D*)+&%'\
+npc13717_gossip1:36,61,88,138 %$&%'$&$'&$($&),>%*'<&$,:'')&-%&,=+(&&:*.&$-,J%-&%)$&H&)&*&&)*'?&(&+)'\
+npc13776_gossip1:16 %&$),<;$'&%&'%'\
+npc13777_gossip1:n28,69 &->,F>>(.:,?*''&%/((''+:\
+npc13840_gossip1:36,109 %%$%*%;%&:,>%$+%D%$(@%)%&-%'*'%*,>*%:')$'-\
+npc13841_gossip1:15,71,151 #-,@%$/C-%)%/&$:,@&&(;$='$D+%/%$'&*-&,EB'(')'D%&'%.$\
+npc1423_gossip1:29 &-%&%%-*,:&&&%$'&$&\
+npc1423_gossip10:17,82 $$,K<%$&#+$&*%#$+((.%%$$+)$,>(%%%'\
+npc1423_gossip10_f:18,92 $$,M<&#%$=$&-%$%*((<&&$%+)%,>)&$&'\
+npc1423_gossip11:29 #*$%$&'%#%&&,?%&($(%($)'%'/&)$%\
+npc1423_gossip11_f:29 !+$%$&&%$%%&,?%&(%(%($*'%(*%($%\
+npc1423_gossip12:53 #&$%+%(%$$(*+%.%'%$',=%%%%&%#\
+npc1423_gossip12_f:60 #&%%*&)%#%()-%?&'$$',B&%%$&$$\
+npc1423_gossip13:23 #%'$(&*,>)++%)%>$$&&\
+npc1423_gossip13_f:26 #&($)'),A)+.$(%-$%'&\
+npc1423_gossip14:28 #&%%''$$**,;%('&%%%&%#'&\
+npc1423_gossip14_f:31 #%%&'($$*),A%''&%&$'%$&&\
+npc1423_gossip15:38 #;(-$&%'%'$$,A%%&'$#%)$%\
+npc1423_gossip15_f:58 %J(/$'%(&(%%,O%&(($$&*%&\
+npc1423_gossip16:37 $&%($%#(%+$%'%$,A&'$$$+(&&%#$&\
+npc1423_gossip16_f:43 #&&(%%$(%-%&&%$,I&&$$$+)%'$$$&\
+npc1423_gossip17:28,70 #)'-($,F&%%%$&$&$-$(&&$%)),:%))$$)'\
+npc1423_gossip17_f:33,87 #*)-)$,K'&&%&&$'%;&)&'%&*),@%*+$$*(\
+npc1423_gossip18:28,63 $'&%'&($$),=%&$#)&&'($($%&,>$$&+$%%$'$%+$$('&\
+npc1423_gossip18_f:43,86 <('%(&)%$*,H$&%$)&'*)$)$&',E#%':$&$&'%&'$$*(&\
+npc1423_gossip19:42 $($-%&$$*&%.%&,A&$))&$\
+npc1423_gossip19_f:58 =)%.&'#%+'%-&',K'$)+&&\
+npc1423_gossip1_f:34 %+&''%/*,?'''&$)&&(\
+npc1423_gossip2:41 $%*-.$*(&),B$%'$&$/&'%%%%\
+npc1423_gossip20:39 $()&&#'%*$$-*,<%%'%(%#%'%'+\
+npc1423_gossip20_f:44 $':%&$&%*%#:),@%%&$)$$$'$%*\
+npc1423_gossip21:28 %$%&%''($,D&$'$%#'&$$$%\
+npc1423_gossip21_f:35 %%&'&(&(%,L'#'$&$(&$$$&\
+npc1423_gossip22:37 #'$+)%($$$)%*,>'($$&$&$$$%)$$(\
+npc1423_gossip22_f:41 #*&-*&&%$%(&*,>*($&&%'%$#'+$%*\
+npc1423_gossip23:16,22 #%%#%$$$,;,/$''$(&$$+)&%%$&$%%\
+npc1423_gossip23_f:23,32 #%&%'$%$,E,>$()#-'#&+*)%%&&$%%\
+npc1423_gossip24:0 $/%$*\
+npc1423_gossip24_f:0 $;%%)\
+npc1423_gossip25:11,45 $#,@($*'('$%-*,:'($$'$-&'%$\
+npc1423_gossip25_f:15,59 %&,D;%.(('%$:+,=''$%'%/((%$\
+npc1423_gossip26:43 %&*$**$%/$$&%(,@%&%%&&$++$&($%'&$)%\
+npc1423_gossip26_f:46 $'($)+$%.$%&$),I%&%%%%%+*$%)$%'&$)%\
+npc1423_gossip27:44 %%))-#'%+)*$,C&%%-$&($&(%''$\
+npc1423_gossip27_f:43 $$)(-$'%)')$,J&$&-$%'$&(%&&$\
+npc1423_gossip28:30 %&%)%$)(%$,A%$'+'(%('&-'&%#&'$\
+npc1423_gossip28_f:39 $'&*%%**%%,K&$(+'(%(''+)&%#''&\
+npc1423_gossip29:38,67 #&&-'%(%$$((%(,<&%&$'$&%%$&$%&,/%%$&&)$$((\
+npc1423_gossip29_f:42,73 #&&:'%(%$$)(%*,>%%&$'%%&$$&&$&,>$%$(&($$)(\
+npc1423_gossip2_f:45 #$)+-$*)&),M$%($&$:&+%%'$\
+npc1423_gossip3:37 %%%++$)%%.',>$%(&$+*)$$%$'#\
+npc1423_gossip30:25 #%$'#&)+$,<($$$(\
+npc1423_gossip30_f:33 #'%($&--%,B)$%%(\
+npc1423_gossip31:37 $#&%#')(&%-#-%,<&+$%&$\
+npc1423_gossip31_f:46 $%&%$&))''.#.$,G%-$%&$\
+npc1423_gossip32:10,33 #,A$''%*),;'&$$*%-%$&&&%&\
+npc1423_gossip32_f:14,40 #,G$(&&-(,A(%%#+%.%$&&%%'\
+npc1423_gossip33:44 #&%%(#)$-%%)&(%$),=&$&&%$$%&\
+npc1423_gossip33_f:58 $&'%)$*&?%&+&(%&),D($&%&$$&&\
+npc1423_gossip34:27 $-%*%%%%,@$%*'$)$'$$)(/$&$$($#%)$&$'\
+npc1423_gossip34_f:34 #.%-&%&%,J$%+($)$($$*)/$&%$'$$$*$&$(\
+npc1423_gossip35:45 #%&)&(-$'$%(**&,?()$%)(/&\
+npc1423_gossip35_f:50 $%&)'(-%&$%**)&,D++$%)(:&\
+npc1423_gossip36:39 %+%%$)$&'&%%$$(,@$%&$&)$$'$$<$&(%$%*(\
+npc1423_gossip36_f:47 #.&%$*%&)%&%$%),K$%'$&)#%&%$:$&($$$))\
+npc1423_gossip37:11,53 %$,>>-%&&)*''&),-%&%$'$%%%$%%\
+npc1423_gossip37_f:14,66 %$,C?=%&'*+)''),>%&%$'%'&&%$&\
+npc1423_gossip38:27,64 &>%#',E:.$%'$'%%&%$),.%$+&%#$'$$)'%\
+npc1423_gossip38_f:26,81 &<%#',D<>$&(%)(&)'$*,F$&-(&$$($$-*&\
+npc1423_gossip39:33 #&(&%$(%$($+%,<&$%%'$.$&#'$$&%&$(\
+npc1423_gossip39_f:37 #(('%%*%$(%*%,>'%%%($*%'#)$$'%'%)\
+npc1423_gossip3_f:42 $%&*-$*%%.',F%%(&$+*)$$%$'$\
+npc1423_gossip4:48 #%*)$$/%$''(%$&'&',>)$$&-*$%&$\
+npc1423_gossip40:48 #%(+$'$+&-$%(/$,A$%$*$$)).%\
+npc1423_gossip40_f:60 #'++$($-'-%$(;$,O%%$*$$)):%\
+npc1423_gossip41:28 %($%*.$,A&'$%'$$.\
+npc1423_gossip41_f:31 %*%$-.%,D'($&'%$:\
+npc1423_gossip42:48 #*&%%$&'=%$&$&*%&$,>'*)$$*(%$%&$&%\
+npc1423_gossip42_f:49 #*&%%$'&>%$&$&*%%%,@()($%*(%#&%$'$\
+npc1423_gossip43:37,72 #:'%&%&-&$(,@'#''*&'#)$%-,;%%'%%%%$#&'\
+npc1423_gossip43_f:43,82 &='&&&&/%%*,A'$''+%'$(%$.,@%&&&%%&$$%(\
+npc1423_gossip44:29 %%)&&&$'$%,A$$%$&$%?%&#&&%('%%.$&(\
+npc1423_gossip44_f:32 $&*'&&$&$%,G$%%$&$$?&%$&&&('%$-$&(\
+npc1423_gossip45:56 $$%#'-%%$$+'&<%)&(%%',;&%$$$))%$&#''\
+npc1423_gossip45_f:63 $%$$'*%&$$*(&C%)'(%$(,B&$$$$+(&%&#('\
+npc1423_gossip46:32 $%))$'&)$%*,<'+&%+%/$'($&'\
+npc1423_gossip46_f:35 #')(%''($&),@'*%&)%)$&($%'\
+npc1423_gossip47:56 #&-+*%%.%'%$$))-$,B'&&#%@%&$&&$%\
+npc1423_gossip47_f:55 !'-*)%&*%'$$$()-$,G&%%$&;%%$'%%$\
+npc1423_gossip48:33,83 %&%*&%'#('),?%'*%$(*$%'(%&%$).,?$%+$%$$%#&*$($\
+npc1423_gossip48_f:40,93 $'&)&&'#('),J%'+%$((%%)(%'%$(>,?$&-%%$%%$&+$($\
+npc1423_gossip49:44 $&'&$$/$#++#%%$'$,A*%#$)%%'%%\
+npc1423_gossip49_f:50 !&(&$%/$$*>$$&$'$,D*%$$*&%'%$\
+npc1423_gossip4_f:54 #%*)%%A%$&%'%$&(&',C)%%&-;&$($\
+npc1423_gossip5:28 %&&&$*&*(,:(')%**%$$&$&&\
+npc1423_gossip50:54 #(.%&($/*)%))$'(,>%$'($%'&*\
+npc1423_gossip50_f:65 $)/&&*$D+)&(*$'*,@%%()%$)&)\
+npc1423_gossip5_f:30 %'&%$*%)),?)')%*)%#%%%(%\
+npc1423_gossip6:0 $#&$''@$)#('=%$($$))&%%*)\
+npc1423_gossip6_f:0 $$&&''>%(#)(:%$)$$*(%%%-)\
+npc1423_gossip7:47 #(-')&)&)$$'#%)%,A$%*&$&$&&'#-&\
+npc1423_gossip7_f:53 #).()&*&'%%&$%+$,H%&-&$&$&'&$.&\
+npc1423_gossip8:37 $$&+&$&%(%'%&%,A%%+$$%&$%)(\
+npc1423_gossip8_f:40 %$%+%%%&(%'%%&,G&%-$%%&$%*)\
+npc1423_gossip9:30,56 $%((+&$&&(,;%)((%&%,A%)($#%*)\
+npc1423_gossip9_f:35,66 %$**-'%&%),?$*)+%'&,D'()%$$*)\
+npc14241_gossip1:24,89,139,175 $+-,G(%*(.)%()&(=&;%%,E&)':=?+),A%-)%*:$,G&)''>%++'\
+npc14305_gossip1:27 !''()%&$,D&%'(\
+npc14305_gossip2:0 #&$).$('%<'\
+npc14305_gossip3:29 ''((;,B&-*\
+npc14305_gossip4:0 #?-*%*@&(&((\
+npc14305_gossip5:0 %&/%)%'%-%%.&(&&(+\
+npc14305_gossip6:0 #)<%+.=%'\
+npc14305_gossip7:0 $+:-+\
+npc14305_gossip8:0 %%'*%+%A((';\
+npc1430_gossip2:0 #-%$*+>&%(&*&:\
+npc1430_gossip3:39 $)&>%:,L&&'&$<\
+npc1430_gossip4:62 !.:%G&%:%&I,=''>%''%''\
+npc1430_gossip5:0 &%'(''&\
+npc14321_gossip1:0 %)++?\
+npc14321_gossip2:29,42 %C(),A,F\
+npc14322_gossip1:25,45,71,126 #&(+<,<+()&,<*&%'%-,@((((%=&-))'-),=*&('&;(\
+npc14323_gossip1:21,45,76,89,121 %&(&(,@)&(),D&+<%*(,@),?:(*;(,>/\
+npc14323_gossip2:32,75,113 '&)&'-&&,B)()+'*+-,E=*;'+&,C*'&)\
+npc14324_gossip1:10,34,60 ),/&.%+',>'')'-,@'')>&%(''.\
+npc14325_gossip1:41 $.)A>+,=))+@/(-\
+npc14325_gossip2:24\
+npc14326_gossip1:36 %:'(<&%,E.\
+npc14326_gossip2:0 &&)&(B<&)))&'*(\
+npc1432_gossip1:20,50 #?,A%&%+&-*%,>$%#(&/$#&$$%$$'$(H(\
+npc14338_gossip1:27,64,95 %''*(',D))%(*%(%&$*,>>$*$),E%&)(%'$&):**&/*-(\
+npc14347_gossip1:0 #&$'-<$&%*%%*>\
+npc14347_gossip10:n82,121,167 #$&(%..%&/D%'$-&>@)%,;.(&)&(:$,F)&;$$'+&+(%',B&<%\
+npc14347_gossip11:65 #$%%.%C)%:$&.$-)&,B/%(\
+npc14347_gossip12:43,116,150 #%:<'*+%,I*%(&<B.)$@')%/,E:?),L%:.&'*$&/&'*%+/\
+npc14347_gossip2:n24,54,91 #/*%%,A&%-&.-,@%&%$($&+%/&%,A$'%\
+npc14347_gossip3:0 $$(B:%'A\
+npc14347_gossip4:0 q'+%$'&-<\
+npc14347_gossip5:24 $%'%)$%,D'%$*%'%&?$&$+%-$<&B($($.\
+npc14347_gossip6:82,121 $$$()<&&.&(&$)%$C&-$%.(&&,=$&/&'@%/,>%$%-$'-%)'%($&&-\
+npc14347_gossip7:39,89,148 #%)&.&%:%,I$'%)'($$:%.-$%($%,<''?%C%%'&'$'%.%&,?&(;'\
+npc14347_gossip8:144,176 #'.+(&*$>:)$)-$)%':.<%.$$--'.'%?$.%',J$&(%)%%+',D&(?$+'($%($&\
+npc14347_gossip9:35,69,121 !%;($/'%,E&$;(+',J$'*>;($$($/%,E'+.)$$\
+npc14348_gossip1:0 '&-&)(-<%&\
+npc14353_gossip1:22,35,66,107 %+)-,<),A'*)/'%,A(&'(='+'&&,?''(<*\
+npc14353_gossip2:0 &.A&'*''.&&B+(&\
+npc14354_gossip1:0 $='-;((D//(\
+npc14358_gossip1:0 %+)FH($/)%$*'&$(\
+npc14358_gossip2:20 !&%)$%,C&\
+npc14358_gossip3:45,118 #%<&+:(<,E%&(()<%%+(-/&::;&,<($<$$*%$:/(.%/&**&?%*%DD+<%$?&&(-%.$$*\
+npc14358_gossip4:53,105 #%+*%-$*%+**$)),>%.&)--'%?)$,F(C/&)$$-%$/&\
+npc14358_gossip5:103,204,274 #&..&.%:@-)(%*%A&')/%-.,A.%-A$%+:$)/B';*+F.',.%(%'/+(':$;$(+%&/%,D&('*)&\
+npc14358_gossip6:0 $%/A&&(-'$B%+%A'H*&-:/&H&&%-\
+npc14368_gossip1:93 %&&'B%%(''->)%B&)&#+*=%,>')(-$E&\
+npc14368_gossip2:31,74,114,151,175 %$%)%'$&+,E%&'&'$$**.$%,J)*%''#+<&&,A=&&%%&(-,C:%'',D$&(%%'-=&*&&&-$&\
+npc14369_gossip1:37,90,116 #&-)**#%'$,F&(*&)$*$%-%-%(%$,F%'&%*$*,@&/&&\
+npc14369_gossip1_f:46,103,129 #%=*+-$&($,K'(*&*%/$'.&+%(%%,C%'%'-$-,=(/&%\
+npc14369_gossip2:0 %%-%&(&.\
+npc14369_gossip2_f:0 &%/%((&.\
+npc14369_gossip3:31,56,85 !(%(-$($&,D$&$(+$&,B&+%&-%%,C%:+&&&&$'&+$$\
+npc14369_gossip3_f:35,64,94 #'%*:$*$',D%%%*.%%,E'+$&.%&,C&+-'&&&%&'-%%\
+npc14369_gossip4:24,53 !'&&:%$,=%:%%-%$$,@&.*(*\
+npc14369_gossip4_f:35,80 #*&&C&&,D%>&&>&%',M(</*-\
+npc14369_gossip5:26 #%>%',C%%*(':\
+npc14369_gossip5_f:27 #&?%),A&'/)%>\
+npc14369_gossip6:0 #(&)$&C/'\
+npc14369_gossip6_f:0 %*'(&&N.'\
+npc14369_gossip7:25 $'%(;,A&$&%%*$-\
+npc14369_gossip7_f:37 #('*A,O%&)&%;&:\
+npc14369_gossip8:22 %&-($,A+%$/%&*-\
+npc14369_gossip8_f:31 (';*&,E-&&;'(.:\
+npc14374_gossip1:19,35 %-',B&,H&'$&-%%?+&'%\
+npc14381_gossip1:56 #<)$-*($'%*:$%,I(&>-&**$#)\
+npc14382_gossip1:36,109 #;)&@%,E'?@$+%-&;&'-(=,B%)$&:-%;;*?\
+npc14383_gossip1:28,60 '&'@,E($%(.,Q&%*%@$-&&.%\
+npc14387_gossip1:39,95 !%*%+&)%-%(,B&)('=$&;$(*&*%,F$%+&-$\
+npc14392_gossip1:24,72 #*(&*,C&&%'$&):&%'.$.,>&&+%('%.\
+npc14392_gossip3:34 &(%'-;,G')$%.&\
+npc14392_gossip4:23,57 #*&=&&,*:/;&&(,<)+(&%'\
+npc14394_gossip1:0 %$('&-(\
+npc14395_gossip1:57,113,140,153,170,183,212,304 %&;%%=&*$&**('&*,;'())'+$&*(;&&(%+&,*;&=%,?:$,/',I),@%()*'-,@;$&('$:+%)+%*?%&.'-$%:$&),>)&'%'&&$%;+&<\
+npc14436_gossip1:30,84 #''$'%$'%'),?$&)$&'A%&'-)%*,D'-@&$(%()&\
+npc14437_gossip1:28 !&%(&.%+,>'+=%$&-&&'&)$\
+npc14444_gossip1:22 #+((,B%&.\
+npc14444_gossip2:45 &$($(($$/&$(%''#,C\
+npc14444_gossip3:0 #(-+'>'-&&)\
+npc14444_gossip4:0 #($.-?&.#\
+npc14444_gossip5:0 '%(%;%&\
+npc14444_gossip6:0 %&$.*(%>$(;'\
+npc14444_gossip7:0 $'.<.\
+npc14444_gossip8:0 %&(+'):(%+.*$\
+npc14450_gossip1:41,109,175,235 #%&*&+>(),E(*$%*(*$&'&)%%=/&(*,A(*$&&$&$(&('&&&'%%&'$($,Q&)%$$''%@%-'($&*($',A&)%:/\
+npc14451_gossip1:47,142,224,289 #(&+'+C)),E+/%&-:.&&('-%&EA(+;,A*-%'(%'%(')'(&<)&(&)')&,H&)%$%*)%>&*)+%'-)%',>(<&/;\
+npc14463_gossip1:0 #;$A$)*'@\
+npc14469_gossip1:32 $<%&<,E)$&(&;%*&\
+npc14469_gossip2:56,65,80,110 !'%&'%)$(%-$*(%.*&%,?,@)+,;*$'&&%'%),@<&'*.&&*.\
+npc14469_gossip3:52,71,136,230 #(%%;/+;;%(,@%%**%,;:%&..+'.&'?.',@(*;%:.)''''*/&(&<'(;*,F'&:*&);'>\
+npc14469_gossip4:32,91,113,179,241 $&'=;,C%((%)%&:'%&.>%$(,D.(+,?&.'./)(*-)/;,F%%'(=&$%=&&*<%'*,?%'&%>D<\
+npc14494_gossip1:0 !)%@&&.($\
+npc14494_gossip2:n16,49 %(,D'$%&%'/%%&,D$+&$(%%('$%')%\
+npc14494_gossip3:11,27,51,92,142 $%,>'%$',?%%$;),?$.:$'%($&-,D%&'%I&%-%&&-,A&\
+npc14494_gossip4:35,90 <$'&.,N$/%#:>(-$$('(%&,>&).-<%%%*$%;%%+*%$(>)>$&(%\
+npc14494_gossip5:44,93 $%'*%$&&$*F,C&$%%*&$$-:&($*,G&>$$*$':$*=)'-)&'*\
+npc14508_gossip1:12,65 ',A'%<%&%')&)*%%($&,D$'&'$%'.)&'&%#\
+npc14522_gossip1:37 #%*%;&+&,I''+%'>A%%')(+:''\
+npc14523_gossip1:14 $%,D$'-%E%$*&<%&&\
+npc14523_gossip2:7,27,45,85 !,:$+',F(*%,@(%''$%(-%>,A'&.'\
+npc14527_gossip1:38,71 $-&;?&',?($'-&.>,:-(('%\
+npc1458_gossip1:23 $$&+%%,D\
+npc1460_gossip1:67,112,150 $:%+*.%*$(($&-&)&',H>'&-%&.+&',>$:%#;%'<,A/'*(('(+(\
+npc1460_gossip2:79,144 $<%$$%/$(*(&/&$&-$%$'.%$)%,D(*%%+')<$&-(&&$%(&%,F'('%)%:(&%*%B%'%&&\
+npc14624_gossip1:53,82 #:%?/'@;,B&'#((%)$&,B-&'\
+npc14624_gossip3:34,64,169 $))&&''%%),A+*+((&,@%'%/$;&-%%)$%-?+';E$&+-&;,>\
+npc14625_gossip1:24,75 #-&.,C'=&>&&%:$%-,B)'+...&'+)/(*+(%%:H&%\
+npc14626_gossip1:152 ('-?$&(E%$'+%()%&%%-)&/-''*%@=<%E&''*,?&(/+%'''%'%&+.%.<.%:\
+npc14626_gossip2:28,73,112 ($()%%),D$''/--(-&,E*'(&$-$&*+&,>-'/?)''&)'%\
+npc14627_gossip1:66,72 $'+')+'%&--%&()(:&+,/,-'/$%)(-''&%(&$<&$))\
+npc14628_gossip1:0 #'+&*$;'-$(/&C&%<>**/<%\
+npc14634_gossip1:38,76,93,119,177 #=+@&*%$,:&)&#'+('.&*,:'&%+,;)$+&(&+,--):&%&'$;('/)',?(*)%:'\
+npc14637_gossip1:0 $C&'%((%$((\
+npc14637_gossip2:70 %))'@$%%&')%&$($($&$$)%#$'$,B:'&&$%$$:&&%&'%')\
+npc14637_gossip3:13,30 #-,;'&,G&%#(..$/-);&%)\
+npc1464_gossip1:27 $(&.$&%$,A(-%(%(&\
+npc1464_gossip10:0 !%+=&'+$%;?<%;$$\
+npc1464_gossip11:0 $:(%&*B((%/\
+npc1464_gossip12:0 #:)%&*$%)&$+>(%*'\
+npc1464_gossip13:0 #&/;%(&%(*%\
+npc1464_gossip14:0 #/(%%'$$)*&$%=$%(($$\
+npc1464_gossip15:0 %;%&)$/)\
+npc1464_gossip16:0 &+;*$%*/%;\
+npc1464_gossip17:0 $/*$&($$)*($$=$&''$%\
+npc1464_gossip18:0 #/%.$$)$%-+$B%%-%\
+npc1464_gossip19:0 %+&%($%*-%$%\
+npc1464_gossip2:37 #:%-&'$($(&,>%'&&'=&%%+%=%&(%\
+npc1464_gossip20:0 #&*%C%.$%;*$$:\
+npc1464_gossip21:0 #.+)++<$%'%*)%$\
+npc1464_gossip22:0 !&+*%&)$%*$$((%+)%\
+npc1464_gossip23:0 #&+%++*'+\
+npc1464_gossip24:0 #%+($H*$&-Q&%B%%\
+npc1464_gossip25:0 !&*&;'%@%$%-*$-;$%-\
+npc1464_gossip26:78,172,242 #;-.%$-$/?)'*&.(',GA-&)&%()%$.)<&*%>*%;/,B)?('&-A.&+B',A)-%(&-=&)%$-A%'.&%/+$&.&&<'&&/%%+\
+npc1464_gossip27:106,212 %&$-(/)$$)>%')$&.%$.@%%)%)+''+,B&$+%&*%:&*=%&'(*-$%)$%*<&%''/&/,?)()%%'&%:)'&=:*%\
+npc1464_gossip28:77,171,262 #@$'&*'>.#+&.=(%'%$,D+%(&$-<&--%$?%*+.&.$%-*,B(++*$.A%(&-:-(%''/-,L%$&&-(.+)%=))'*#'*\
+npc1464_gossip29:131,236,269 !.%%.-'&/(&-'%(E&::+%('@>&-&*/,@%=-$F(+)%$*F%*+%%'%%A+,H$*-'(-&,B)'(B-+%=%'A%.$%)?=\
+npc1464_gossip3:0 $%&.%;%$'\
+npc1464_gossip30:101,168,247 #;(&-+%G;)''#:+.%$((=,L<&)/+%*.+$*%+$%+,A)$+.#;)'')+:&+&*)%'&,F+($').@&)%-($-\
+npc1464_gossip31:67,166 #&;%$?)@()%*+%:,=.'&*@%/%'%(;-A>%$)$%&/-$%,.B%<+&/%$)%=(%;-&%)%&*/$&.)\
+npc1464_gossip32:66,154,200,241 !)%)$&<%;;((&*%+,H%/('@&((%&+&')=.;--&,@%:'&.'=%'',B&($(-E$%,F:)&+%%</D');&&=&*$%='&;\
+npc1464_gossip33:84,167 #.$'>/%%$)-(%D&$&+-&),C%$-)%B()A(%<*%%*>),@&%+)C'*;B$%)'(%(+$%+(&A&%'+'.+:&'&+.&+\
+npc1464_gossip34:39,129,194 !%;('$+&*$,E&$*$&*+(%(<%-<&-'%<$%:+,C%<&;%&;?/%.%,H&+)()'?$:/$&***%'%\
+npc1464_gossip35:76,165,213 #*&$(+%.=..$%.-($%-,D%;/=-%:)%*>%&$'(+*&)(,?.>$+*(*&&),A*$&+-)&%%/+%:+&(.&%..%(%(%;'$.(.\
+npc1464_gossip36:41,127,209,270 #/&$$%(-**,F%)?$&-*%E%&'.+)%%C,I-((:$%*<;E+%@.,A%%'&)&=%:.*#'+%),A(*&=%&:*/+(%-++&'+''-\
+npc1464_gossip37:62,132,217 %/$')*(%%(+(&('%),I+<$%/&.*%-)*B&,D-(%&$.(%);%*&)@.$%/%%.,@(-%.$&-+%/-+/&(#&)$&*>.&+:%)\
+npc1464_gossip38:82,187,216 #'?*%($&:>)%&;A&*,H*-(%$/))<%A%+.%</&.%'%(;%,<':%)&)%,>-)':%&'*%&**)=\
+npc1464_gossip39:89,197 $'$.)$%*'A(/=()%&'%-&<&,?:'-$+%-((=%+%(''%==(&&%-%(%.,A-&.;$%/?;&%('/&++\
+npc1464_gossip4:43,91,140 #$&&&+%<%''(&,A($&&&.(=%)$)$,D%=%&)%'/%&%+*,?)'%)&C*+-\
+npc1464_gossip40:92,150,212,281 #'$-(:$'%)-)$&/*%'&&*'()+%,O'$.((%*&<'-$&*%,D/'-$*%+%*&&-&&.,H%.-:((#%/;'+&*)%,C&(=&++%*%&+)\
+npc1464_gossip41:188 !%+.*(%+*%:?'(%&.+(-'/(:.&-'$$;.('-$%(?%')$%++$%-;,A:$%+&(%%-)A;):(%)'<&*%'%.*&\
+npc1464_gossip42:112,188 #(**()'$+(%''C'*($C(&$+(-).-,C'$'-&%*+$%>'$&+)*.$&;*,.&-).?%'.)&)%..;%.B*-%/\
+npc1464_gossip43:150,183,322 $'%)$*G%(%B%')*))&C)F&.*$&&?$&+$%:%)%,C*.$%(*(,B%-*$'/%'--;&%&/=O%$=%-H')*=,G&(.&)'F/\
+npc1464_gossip5:67,106 #(-%*.%@%'()++%),F(*&+&&$*%,I&$&&-+'@;%%)(&%%)&\
+npc1464_gossip6:52,114,139 !%%'(*%@&**)$,I'$&'&$''.()&%*+$($'*,A*+%/%'&,))&&('@<%\
+npc1464_gossip7:50,112,139 !%%'(+%?'+**$,C&$''%$('/'(&&*-%)$&+,?*('/%(',*(%&*'>>%\
+npc1464_gossip8:0 #:+%%(*$+:$%+(\
+npc1464_gossip9:0 !&:&%**/$&*%\
+npc1466_gossip1:27,59,97 $')''%'&,>$(#('()%',D'&%&(&%'*$&',E&)&'%'@%\
+npc1470_gossip1:37 #')**.(')%,;))%-./\
+npc1470_gossip2:40,53,69 )$(+&'%(('+,@+,<:&,=*'(%'&&.\
+npc14720_gossip1:35,64,97,123 &&';'-,J%%&*&,P((*-%,N*&.%,G('+)<\
+npc14721_gossip1:0 #%(%>-&&\
+npc14721_gossip1_f:0 $%)$?+&&\
+npc14721_gossip2:20 $)-,B&&*%(\
+npc14721_gossip2_m:17 #(+,?'&*%)\
+npc14722_gossip1:47,87,151 #(;-%%?%&,L(((.$.&&+,B-$&+$$;($+%*%$:$@%,<&-%(%&.D%&%'$*$$\
+npc14723_gossip1:14,84,147,204 (%&,;$%''&%-%$+'B&%&*'//,B/)+)(&)):$.('%*%,=*(+'/*+')A-,<-'('&&C$&/*'\
+npc14724_gossip1:75,93,143,195,223 $'.%>*-&')++')*&*,H*%%)),+'());''&$(%:%,A)/.('*%:&)%*,>++'(),@/$)*/'/;%\
+npc14725_gossip1:38,84,142,184 !))-#*$&<&$,<%%-(%&*%<%:,D%%-)$%*&.&&(-$$**$,>$%&%-%>&'%&(*,/&)%&$-$(:/$)&\
+npc14726_gossip1:71,129,217 $$&*A$)+%/&&$('%&''+&,D*($(&%(-$/.)-%$(,>$&%*$-)*$&&%C#&+*+%%%%)%)/%(,<%%\
+npc14727_gossip1:24,107,150,211 %;(,E%%''&%/$%B&%(*'://&+%,G<%:)('A),.)'+&-**&(F.,F*/*&&'B&&\
+npc14728_gossip1:12,36,88,121,169 #(,=%&$($&)&#,<&+&+($&+%<$:&,B&''-$$**%,@$&&%:&?&'%')+,<'+'&%-%<-%)'\
+npc14728_gossip1_pf:14,40,93,129,175 #),A%'$)$&)%$,>&+%+(%%+%<%;$,C&((.$%++$,B$'%%/&@%'%'(*,<'-&(%/$..%)'\
+npc14729_gossip1:56,92,130,207 $(+%&#'+*&&$<)(-,?-?'$-.,<&/(/$%--%,:<&*;%*/%=%';&:+,E++(;>B.;(;:)/*'*/\
+npc14731_gossip1:25,53 %-*+,A:.-,C-\
+npc14733_gossip1:52 #'-&:;%%)&&.,F(*'%/$')'%A&-+&>*&(&)\
+npc14736_gossip1:31 #*$/>,C$%*<)$$.\
+npc14737_gossip1:0 %%)?;(*\
+npc14738_gossip1:0 %&)%%)++(-\
+npc14739_gossip1:0 $)%/%()\
+npc14740_gossip1:25,35,93,108 #+%('+,=&,>%&&'%)%&<&-)$%)*)(,<%%&$&,:$&$(&?'+$'$%''%-\
+npc14741_gossip1:39,55,137,240,275 $:'<&:',A)&,D*?''($A%&&%;&'&**D,@&)B%..$<=%%'@&+%%)++&)&,G&+$'*'%)$,G%&(&\
+npc14742_gossip1:70 %$&':%';<&&&%-)&.*,B&$&$&$&$**;%(#/.&+&*%*\
+npc14742_gossip2:38 ')'$'%+)'$&$,@'+..%\
+npc14743_gossip1:100 #&&$$=%%+')+-&C%'*%:'.>%),E&$&)%$+*-$'$-:-$%\
+npc14743_gossip2:0 %$(*&%&%+$>'%\
+npc14757_gossip1:26 !'$(%)',F-$)+;'%\
+npc14781_gossip1:85 '%%+)*%+%-*.)'%D%%'*+',A&-)%(-&\
+npc14822_gossip1:12,71,140,187,282,343 #(',/%$'+&'+&*&+%*(-&,F&'%@(+*%+(&//-*&$,;(+.-%&>*&',>'.&%.%*&)'+'&($$)>(*)<()%,G(;&/.&(/;-%,G()\
+npc14822_gossip2:42,96,156,218 '$(*+(('',N*/)$(-&-&&-',E:..A&*%+(*&*,=*%'&-$-':')+%&.(,A$&($;'&+\
+npc14823_gossip1:34,65,115 !+&)%)$%*(%,=;'(%%'%%$%&,/*$$*%%-'&-$'*$:,;%%+'-%)&/&*&'(':\
+npc14823_gossip2:n23,51,71,97,132,164,184,208 #.)'$&,>$'%$%;,F$))$&&,<&'$*&,J<?<$*,/&&&&($'$+%+,:/%&&*,*'((%*%,>%'**)+$'\
+npc14823_gossip3:41,79,139 $.&-%*%$+)&,@>)(&%($&$&&,>.#&*%%.('/$(-$=,A''+':%(&-'*%')&/\
+npc14827_gossip1:37 &<)%A,F+\
+npc14827_gossip2:44 '$*+%&C*(,B).).:'\
+npc14827_gossip3:0 %&/%<H'()(<\
+npc14827_gossip4:43 %**(C**',?-$?\
+npc14827_gossip5:0 )&+&/B*$)&*(:\
+npc14827_gossip6:42,61 )'.&/.(#*,A(),D\
+npc14827_gossip7:70 &:-D&((''/&'+)'$,A-)\
+npc14828_gossip1:16,40 #);,+''*(',A))\
+npc14829_gossip1:15,81,96,117,170 #,J-&(:/&-*%*%(+$.,D)&),/'&-$&&,:?+'/$/(:&,F'((&+*%(B\
+npc14832_gossip1:28 %.$%.),?&'$(+%&'%.$&(%(('%$-(\
+npc14833_gossip1:15,46,92 #,I$'-+&'(,B'*$+/%-$$*-,B+\
+npc14841_gossip1:18 !=%,>$&$\
+npc14842_gossip1:75 #**&$(($);<&&&./&=,B\
+npc14842_gossip10:64 #%:*&'(/&+?+*%,F+(\
+npc14842_gossip11:49 #&&;+?$'%/%,D(&-%*)<&)\
+npc14842_gossip2:65 #/&:%-')+:%<*',B\
+npc14842_gossip3:26,54 !%:)%,G(%'&+%(,@*-*\
+npc14842_gossip4:56 !%:)')&''$())$-$(,A&'%)%\
+npc14842_gossip5:0 #*(&*&&:+%+%$:?'$*&\
+npc14842_gossip6:28 #&:&(&&,A'(%:$'+)('\
+npc14842_gossip7:32 #&<-%)&,B**\
+npc14842_gossip8:15,48 &+,?&:)%('',C''%%$(.(%%&\
+npc14842_gossip9:78 #%;+%()/%%/-%@(=%*,>*(\
+npc14843_gossip1:69 %*(&%('%(<;%%&/+%;,>\
+npc14843_gossip10:54 #&&/*&=%&$:'-,C&%+&+')&\
+npc14843_gossip11:72 #%:*&''.$%-*$@(<&*,>()\
+npc14843_gossip2:56 #+%*%-&()-&:*',B\
+npc14843_gossip3:26,55 %&<*%,?(&)'-&',@)/*\
+npc14843_gossip4:55 #&:)''$*&$)))%*%),>'*&)%\
+npc14843_gossip5:0 #(*%(&%:+%/$%/='%(&\
+npc14843_gossip6:28 #&/*&'&,@')&<%(.))<\
+npc14843_gossip7:31 #&:+%*%,C))\
+npc14843_gossip8:13,48 %(,>%;+%+)',B')%&%(;+(&&\
+npc14843_gossip9:49 #&&;+B$&%:$,C'%-&.(;%*\
+npc14844_gossip1:40 #*-)(%.+,F(&)''%\
+npc14844_gossip2:0 #('*/-\
+npc14844_gossip3:0 #'%=(#*'\
+npc14844_gossip4:18 #+(&,=(%)%%$%.**\
+npc14845_gossip1:0 !(&.-;<.<C<$'=\
+npc14845_gossip2:33 #((;'(),C&%&-\
+npc14845_gossip3:30 #<.*&&,?&%&$&'\
+npc14845_gossip4:18 &.(,;')((+'\
+npc14846_gossip1:55 #&&(*'$')%)(>;&,=('''&\
+npc14846_gossip2:36 !(%($($'+&&+,=''&.%&'&&()(\
+npc14846_gossip3:22,46 %;*,?'%/(&,?('&$'%#-$(&'(?(\
+npc14846_gossip6:23 %<),B(%;)'\
+npc14846_gossip7:46 %.*(%('.%/,E&(':>%\
+npc14847_gossip1:22,59 %+$%(),:$%-)('&$(%&,D$%*%$'#&($)$%$%(+)$%=&#&%++$\
+npc14847_gossip2:72 #%&)-)'$)%%''+/&-%)'($&*,/$&($(&&(%$#%'$%)$&$#$(+(&*%$-<%'$%($%.\
+npc14847_gossip3:64 $#&*$)$&%+)%%%-&#)/)$$(,A-$*)$.$-\
+npc14847_gossip4:71 $%&*%+$'%*+%&%.&#*/)#&-,>()'<(&-(&&+))%.\
+npc14847_gossip5:64 #$&)%*$'$/)$%%.%$+/($$,A&(&;*&'&&)'&(\
+npc14849_gossip1:38 $)&*)'%:*,?((;%)%)$&\
+npc14849_gossip1_f:38 #)')(($.-,A&')%'%&#&\
+npc14849_gossip2:0 %%:)%$+>&&$\
+npc14849_gossip2_f:0 $&;<%'/;*'&\
+npc14849_gossip3:19,52,123 %.*,>%:-%($&(,?(%'&%*&*?(%%&<+&*&)%,=('&'\
+npc14849_gossip3_f:15,43,107 #+(,<$/)$'$&(,<($'%%)(*:'$&$/*%*%($,@'(%&\
+npc14849_gossip4:0 $+)%*P*\
+npc14849_gossip4_f:0 #((%(A'\
+npc14849_gossip5:0 &;%\
+npc14849_gossip5_f:0 %+$\
+npc14849_gossip6:0 #.%)\
+npc14849_gossip6_f:0 $*&)\
+npc14849_gossip7:0 !*'-'*-&)\
+npc14849_gossip7_f:0 !(''&')%&\
+npc14849_gossip8:0 %>\
+npc14860_gossip1:0 #>*'%)'\
+npc14860_gossip2:0 %.%*-&\
+npc14871_gossip1:29,80,116 &%))'(*,?&*+(.(&&&/$&&&($,/('+&-'%''$),.$&%%'\
+npc14875_gossip1:44 %$&%'&($;$%&'%$),@&/%+&).*.%&)(($\
+npc14902_gossip1:47 %$%.$?($?'$,D&+$&.%\
+npc14903_gossip1:55 )&(:':*)/&(,F'/$(AB&\
+npc14904_gossip1:22 '%%%/,@.&%)&$+%\
+npc14905_gossip1:31 #:$')&-$,@&-.%&/%.\
+npc14910_gossip1:17,35,69,102,163 !<,?%),G$((%/%,R*%%%-%/,E&&&-'&/'=@)*,E%%B&&+\
+npc14921_gossip1:18,46,90,124 %-,C$%@*$,E%&$%((%'(+(&(%%,?*$&&&&%%-#(,@$&'&$&*(;&*$'-'\
+npc14942_gossip1:0 &$%*E&%&$%&F(%&-%*\
+npc14942_gossip3:17,46 ;+,.%%%#&.$+,B(%%&%%\
+npc1496_gossip1:27,81,125 #&&%-'$(,A(;'&%''%+$:$%(%,D%%)%$'%;+)'&,E&%&(*'$).E&&%(%->''$%(\
+npc1496_gossip10:48 !('/(($($%'$$-%$,E%&$&&$%%&\
+npc1496_gossip11:13,57,96,144,212 !,H=%)&)'($#'.,B+&$&-&%$(%(,E/&+%*&?*:,=(('.)$%($%=$&%&(&%$&.,G''&&%)&$%(\
+npc1496_gossip12:40,65,149 #((&-))($&,G$&'&((,E*<'$&-)%;&(%--&&*/%&),E&&>&&(&:-&%*$&+%\
+npc1496_gossip13:79 #*$'+/&)$-'/$%-&+$%:%$,J%)))&$)\
+npc1496_gossip14:39,112,145 #+=+-*(&$,/&&&$&)%''-)#%(%$%A&%)$.$$(%,;(%-(#%'$$,I&'-)&$$%.?(&$+%\
+npc1496_gossip15:14,31,44 !)%,>**&,;(,B&%'(*+(*$-&*$%+'$.(&\
+npc1496_gossip16:64,104 #=(**))+%$(%/(('%,B'($&-)+&&&,D&&%'($))((\
+npc1496_gossip17:69,86 %-$-:>>>B&'$,>(&&),/%')'%+:<B.&)&%.&\
+npc1496_gossip18:41,113 #*(&%'%+(*%*,@%&*--%*/$%(%$=$(*'$%,H+$%*('%''($\
+npc1496_gossip19:55,72,97,179 $%('*<$'%&%)(')%%,E;',:.,U&%%&/&$&(%%*%:*%G%(&-,L*%$&:/('+\
+npc1496_gossip2:16,43,83 #+%(,/(%%%%%+%,B'($$($$/&/$$*$,<%&(&-'$&/%%'$%C(&''$..&*.\
+npc1496_gossip20:23,66,73,82,117 $''%%$,H$''(%'%&)$'%(%'&,?,;,>&&(+$#($$-$,C%%%%&%(.%$*%&$'#%\
+npc1496_gossip21:42,88,122 !:)%)+$%:,G'&$&&(*'$)*$*),B*;&&&'&&,B*)':*);#&()$%<%&<%\
+npc1496_gossip22:0 #)$%*\
+npc1496_gossip23:52,119 #(&'#((%;(%%&%&.%,C$%($&+%.%%:&/&&'&)&',F&()%$&.<&'.\
+npc1496_gossip24:33,92,125,165 #-$(--&,C(*'%(&%A(.$%,V%-$;&'$',C((<%)*'&,G%''$:.<(-\
+npc1496_gossip25:0 !)+--.%-'+$&/&$$=((\
+npc1496_gossip26:0 #<%+-&$*&$($$/:\
+npc1496_gossip27:0 #)-%'\
+npc1496_gossip28:0 =(\
+npc1496_gossip29:75 !''$)*(..$$)$$*%/'%$%/%%,F%'%(%&&$&#\
+npc1496_gossip3:33,44,78,113 $)%$'/*'(%,:,B-.-%:',?:+.&'%,E*%<&&<'%')\
+npc1496_gossip30:36 $$&:&$*$%-&,?'($'B$(+**+-$)\
+npc1496_gossip31:35 !')-+&/,D&')&/%%*'$&.'+%%.=\
+npc1496_gossip32:25 #+*$',F%'&(.%%$$*$%.&=$&;%%\
+npc1496_gossip33:53 #(+%-'-)+('*%,D%.%%%:'$\
+npc1496_gossip34:32 &':)%;,>((&$$)$%/&$\
+npc1496_gossip35:37,65,108 #*;$''$%'($,C'&%&%%.%,?&:%-%+%:%%*%,/(&*$&?)':@$**(%%&:B'+(*\
+npc1496_gossip36:21,61,111 #-/$,=($&:*%*%&,J%'(&/)($%($%*$,L(&%$).//'+B&&\
+npc1496_gossip37:0 #'')-./%$)$$/&?$%/*%\
+npc1496_gossip38:59,127 #(**;*%<&'')$%,J%''&$%'$%*%/%%(%=%(&.,H&&'>'&:=&);\
+npc1496_gossip39:0 #-)+%$%*.%&'$-&+$%.%%\
+npc1496_gossip4:19,84 #&&+$,?<&$&$*<-$'&$$:$>%,B(%/&\
+npc1496_gossip40:0 #(<%)(<&'*).*'%*&/\
+npc1496_gossip41:17 #(&,E(%(%&+&'*%.%$/#%/%%\
+npc1496_gossip42:21,67 !'&&-,?(%*:%%:'('$%,D*%$*)$($$\
+npc1496_gossip43:40,107 %$'%&($++#&,M&%&%%$&($'*$$?%'$%($&*%,M.('/+'&:D''%/?(+\
+npc1496_gossip44:38,78 #(-%*'%*.$$,>%&(%%#)'$($%.$,C'%(.%$;$'((#&\
+npc1496_gossip5:24,111 !'#'$&'%(,>/&('&)/%)'#&-*$%+&+#%:%$,Q%&%&*(*&+(&\
+npc1496_gossip6:28,64 &+&')+,@(/$$)'$$/&,?+.&(%)$>%&&((\
+npc1496_gossip7:83 #-*%+*+)+$$('/$$-'+$$:%%,E%')$'&)&*\
+npc1496_gossip8:26 #**(&(,@'%&.&$':$%*&:$%:&$\
+npc1496_gossip9:25,70 !*'&'*%,?))+&#%+$&/&%,E(*%.&B%*'\
+npc14981_gossip1:0 $$&+@&%%&-(/&)-\
+npc14981_gossip3:29 !.'-,M&()&('($(-&=\
+npc14982_gossip1:0 A%&-J'%%'-(:&)-\
+npc14982_gossip2:36 #;&'&.%.,?&&&%$%((#.\
+npc14983_gossip1:70 #%)&=&+%->'+%<$%,I%%%;*>%%>-\
+npc14984_gossip1:66 #&*(>(--/$&&/-',B'*;*%B&)'(*'\
+npc14990_gossip1:36 $'%');*,I+\
+npc14990_gossip1_f:39 %''')<=,B-\
+npc14990_gossip2:72,141 &'(%:%--%*(%'H,S))$%*%@%'.($()%@,H%+&&)&&.-A$(\
+npc14991_gossip1:20 #'%%%(,?:%$&';'$'%/&*\
+npc14991_gossip1_f:26 #*'&'*,AD'%()>*'+'-%.\
+npc15006_gossip1:0 %$&):&%&$&'/)#&(%&)-\
+npc15007_gossip1:0 '&&-E%&'$%'E+#&*%&(-\
+npc15007_gossip2:19,72,127 #&*&,A&&$)+$%+';%&%%%(,G?.$')%''$&&*$-,D'%(\
+npc15008_gossip1:0 $$%*/%&&#&&-(#%($&(+\
+npc15011_gossip1:23,95,177,212 #B,E&%%-$%/.)$-%*?'$/%,F'-$)$-&$%$%.+$%+&;$(*$&($$*%),:+(&$*$%('(,??$&*):%(/+/+%\
+npc15012_gossip1:18,72,163,198 $:,C%%%($%*-)#($(=%$'$,@&.%:%.%%&%%.)$%-'?%).%&($%+%(,*)''%*$&*)),;C&&)'=%(.(.*%\
+npc15021_gossip1:57 !&)')%/';'**%,O)'=/I*&((%.\
+npc15022_gossip1:39,94 #&*&-*%%)&,H>/?&'$)%'$)$',A/'*$'A&&(')'$&\
+npc15042_gossip1:35,76,102 (%&A$(&,E%&&$'/('/$'&,?*&&+'&,@$((%%'$<\
+npc15042_gossip2:10,54,113,168,213 #',<%$%&($+%(%*$(),C%'%&%-&$'%&*;&%*%$*$',='&%@<&&+*&,P&&-&'&=*$(,H%)&(.\
+npc15042_gossip3:44,80 $+&*')(/&$&,F()&&%$-+$%,C%(&$&&&(\
+npc15042_gossip5:23,64,99,202 &%($%,H'&.)'%(%%*),C&'&)&*%&$'&,@*/$(:'%:*$%;<&-%/('?(('*(,:')'&$%)&%*&+&.%+%+%*#%\
+npc15070_gossip1:49,100,176,238 $-'$&(%A$*''$,F&(&%+$+$/%')$):,:)*%$>'(&(%.&$$.-%'(+,IA$&)&)+%*)&'%)%&)$,?'&&*'%?%$'%\
+npc15076_gossip1:92,207 %=&=A*('.A&&**&-''+',/%+$&:?)$%%=/(&+)$E&''-(+%*'&)),;\
+npc15076_gossip2:0 $/%;>)'&./&%+)%+&'*&\
+npc15077_gossip1:74,135 #-%%+)*=(&'&)&--%&&/,@+:%:)%>'*%$'%)$,B)>$(*))%#<(.%')*&$+)&&-@-\
+npc15077_gossip2:75 #:%%*)-/*'(&-'-.'&&,C&%+.;'&'&%)A((+)%\
+npc15077_gossip3:89 %)+*(%-&-@'-$)%<(>'%(+,--*(.&&%('-\
+npc15078_gossip1:68 #;/&&%*()')-<&$&&%,D%%&&;$&&'+'')<&(\
+npc15079_gossip1:75,88 $**$%'.&*'-()$.:'**,E*,>(\
+npc15080_gossip1:0 #'F.'//&.)'))E'')E&';)\
+npc15080_gossip1_f:0 #%@-'//%*)&(&<%%'A$%/&\
+npc15102_gossip1:82,155,224 %=&%&.&(%%%&'*%$%;%%&'$'($.,E)(%+*%%()%'')#%+$&'*&'%&,G%@&//&'$'(:((.%%,E((+%\
+npc15103_gossip1:41 '&*%&%-'%.*,?((&'%%%&%((/&&\
+npc15103_gossip1_f:40 #&*$&'*'%-(,E&(%'$%%&#&'.&&\
+npc15103_gossip2:96,140 %@&;/%%'#))$&*)%;/&.>)&',=&;&($/&+&($,B''*$\
+npc15103_gossip2_f:83,133 %B%/'%$'$*&$$)(%/)'-<('(,/&<'*%=%)''%,G&%($\
+npc15105_gossip1:0 $H&$&(*.%-%:=\
+npc15105_gossip1_f:0 &B%%&&)&%...;\
+npc15105_gossip3:56,106 $?%&$('%%'$-)'%+,F%&$'(($/%$++$$)%,D%%%%*%'\
+npc15106_gossip1:0 $%&$&-:)$%(%%-\
+npc15106_gossip1_m:0 #&&%%A+)$&'%&-\
+npc15106_gossip2:10,68 #*,-&$#))&'**%+$%(%+($',E%%)%))$:\
+npc15106_gossip3:16,82 %-%*,+&((.&(%+@%+$$;&%,F&%)'/&((\
+npc15116_gossip1:18,110 #+',C$$'$)&.*)%@%&&$&''%*)%&(($*&(),C(''%%%'\
+npc15119_gossip1:15,62,125 #,K%%'%)$-%('**%,H&/%''($-+%&'(%*%(%'&%,>''(&$$'\
+npc15165_gossip1:18 #&&(&,=&%$%\
+npc15165_gossip2:0 !&&'(&$'+\
+npc15165_gossip3:11 %,A&$&\
+npc15169_gossip1:64,89,115,136,171,195 $+.*.+%&&'+%)'.%,E%)<,F+$'-,G%-)&,?&-&*&)'&,F%%*',H/$-&$&+\
+npc15170_gossip1:27 #>(+,B(/)''%$&-*\
+npc15170_gossip2:36,112 #&'&$';'$'$$*,/&%.+%>*.&%)$%((&/'%(%,E%-(*%$%>($*%*&%++&(&*\
+npc15170_gossip3:16,67,112,143,192,221 %&+,<)+&*'..%&('(&',<-&(*($'($*+$,D%'(&$&$*&%,B%&%(()%'%*&/($:,/B(*',>&(&%%*%%$'&%\
+npc15170_gossip4:46,70,111,140,186 )&&%%$-&&&$*$$)&'&,;'(%&&%'',/&*%+&$)&'$%%&&%,>$')*&+%),:*&'+')%%%#&%'%%(,A(&/&$%/%*(%%\
+npc15170_gossip5:14,37,65,96 $%%,B'&&%%*,?:&-%*,>.%&)$&%''%#,;)%$:.\
+npc15170_gossip6:36,58,112,137,190 #&/%&;'&&,B(&&'$',?%(%$*('%&%'&'))%)+',:$%+)&,E&)$'..'$'+&%&)+),:.'/*\
+npc15170_gossip7:26,42,63,122,165,195 #&$%/&&$,A&&,E%&')*%,:'-$%'+''%)%$E%&)*,:+=&$$*&>'$,='$-%'&%(',=&**\
+npc15171_gossip1:28,79 $*%&%/,E&>%&))$')'&/,E+<&$'C%))\
+npc15171_gossip2:29,45 '&<(),A'%),?&(+&(%&$%+>'&*&%*?$''&%$(\
+npc15171_gossip3:17,91,150 %*,C'%+&((%%<($%>&+&*($(,I.%+B*-+'/',F;A';/$%C+&&*(\
+npc15171_gossip4:15,147,221,257 %(*,/)*::+;=*%%:&)/+A;$(&+*)=(,N)A;&&)+/&.*--,I')<&*%&,G/'\
+npc15171_gossip5:64,126,213,282,308 $.?&&&(&:+%((:&,A+''+&/;&&)>-$&,A%()&(&%+*&&&&(%)>++*%.&*,C&%*-($&@;%)=*%&%,E%),V&%$&);&&&&.\
+npc15171_gossip6:17,46,122 #*'(,;+$*&.,EB'<&*&($.(*%-('%+),@)%'&&&&+(&'.%%\
+npc15171_gossip7:33,68,90,139 +'()>,B()=-%&,E%%(*,E&%*+)'%&.&((+,@())=&%%&&*-'))\
+npc15174_gossip1:22,77 #@,E%($%*(%*$$/.%&'*&,@&*&*$.$%)$&-%&;%&\
+npc15174_gossip10:0 #&;=%+'&*.&\
+npc15174_gossip11:0 $:*&&)$&.*)$%?%%**$$\
+npc15174_gossip12:0 $:&%*&.)\
+npc15174_gossip13:0 $-;)$$-/%:\
+npc15174_gossip14:0 #;+%&+$&+*'$%.$')(#%\
+npc15174_gossip15:0 $/%:#&($%-)&A$&+&\
+npc15174_gossip16:0 %:&%*$'+.'$$\
+npc15174_gossip17:0 #&*$>%.$$=*$%/\
+npc15174_gossip18:0 #:+(++-#%:&-*$%\
+npc15174_gossip19:0 #&++%%*$&*$%*)'-*%\
+npc15174_gossip2:25,68,123 #'$/'*&,;&()(%+.&/%,A'+%$'&%.*&(&.*-,?'$)%)%%-\
+npc15174_gossip20:0 $%+%+=-'/\
+npc15174_gossip21:0 #%)($/)$%*=%$($$\
+npc15174_gossip22:0 #&*%;($A%$%*)$*;$%.\
+npc15174_gossip23:50,99,154 %%&'%/%@%(('(,D(%&&&-'.&($)$,J&<%((%):'(&.*,@)&&*%@)-:\
+npc15174_gossip24:57,91 $)*&)+%-%%&)++%(,B'(&*$&$)%,G-$&%*+&;&$&+(&&$)%\
+npc15174_gossip25:54,123,154 $%&')+&?'**+$,E'$''&%((-((&&*-&(&).,C*)'>'(',+(%%*(@;&\
+npc15174_gossip26:51,117,152 #%%')+%?'***$,C'$''&%)'/()%&+-%)%&*,B-('?&(&,<)&%*(=?&\
+npc15174_gossip27:72,158,219 #;+-%$*%/-*&+&+'',I?)&(&$))%$+*:')&;)$/-,A(/)%&-A-%*:%,E(*%&&+*%*$$)D$&-&%.$$$(%&+'('?%&*\
+npc15174_gossip28:113,215 ''%-(.)$%)?&(*$'.&$.?%&+%++&(+,C%%)%&*%/$*+%&&(*-#%)$$+>%%'&.&/,D)($$%&&%;'&%>:+&\
+npc15174_gossip29:72,162,249 $@$)&+':*$*&.+'%'#%,D-$'&$--%.-%$C%*+-&-$%.+,>'++)%.=&(&+:-(%'&>+,F$%('/(/*)%=*)(-$'*\
+npc15174_gossip3:0 #&':%<%%(\
+npc15174_gossip30:121,207,235 %/%%-)'$-'(+&%)<';++&(&@.&-%*:,?%/-$/&+*$$*<%**%%($%<+,G&(+''*%,=+('@++%*%'<&.$&*)?\
+npc15174_gossip31:93,158,240 $;(%-*%@;)'&$/+/$%)+;,B<%*/*%*-+$*%*$%-,?)%+.(-*&(+*)&-&-*&*&,E+'%(*.@'+&.(%-\
+npc15174_gossip32:78,199 $&>%%A+D*)%--$:,C:''+D%=%*&*;:A?&$-$%)<:$%,@D$:*&.$$(%=(&<.&&*%&*.%%>+\
+npc15174_gossip33:62,147,199,238 #($'#&?&;:**&)%*,@$/('A%()$'(&&*=-;+.&,;/:(&/'<&(),B&'$)-C%',B;<(/&&@/E():%&='+$%.%&<\
+npc15174_gossip34:87,166 #/$(><&%%*+'&B'$%-.&),B%$**&B(*='%;+$$);),A&$-*C(+:@%$*&(%'-$$-'&@&%(-'.-*&''//&-\
+npc15174_gossip35:42,139,213 #&:&&%*'+%,J&%+#'-.(%)<'-:%/&%?$%=-,C&=&<*(<@:%;%,I&*)))(/$;/$&-++'+&\
+npc15174_gossip36:82,179,225 $-&%*-&:>/-$%;.($%/,>&:=A+%;)&+A&'$'*--&*(,;:.$.*&*&%),A*$'--$(%%=-&:-&+/%%/-&(')&-(%>(-\
+npc15174_gossip37:39,130,208,270 #:%$$%(.**,B&.@$'.)%A%&+/+*%&C,G*)'=%'*::F*%=.,<$%'&('@%;/($'*&*,>()&A%&<*/+(%-*.'(-&&/\
+npc15174_gossip38:65,138,221 #/%'*+(%&**(&(($*,K;?$%*':-%-*)F&,?*(&%%-(%):%+&(=.$%:$%-,A(-$-$&*+%/--.&(#&($')//&*:%(\
+npc15174_gossip39:80,194,222 #'>)$'%%/?)%&<>&*,I-.($%/-*<%?%+-%<;&.('%*:%,D)(&(&*%,?.*&/%%(*&&)+(:\
+npc15174_gossip4:36 (+%:&'$'$'&,;$&&%&<&%%*$<$&(%\
+npc15174_gossip40:100,196 '($-(%$*'C):@)*%&'%+&E',A:&*%)$+''=&+$(''%:+(&$&-$(%-,>/&.:$%/@:%%(&?&.*\
+npc15174_gossip41:95,150,206,270 $'$+(*#(%+-($(/-%')(+((.*%,J&%.))%+%.(+$%)%,C*'+$*%-%*%%-'%-,C&-*:((#%/-&*&+)$,C%(>&-*%+%&**\
+npc15174_gossip42:188 #&*/+'&-*&:-&)%&/-(.&/(:;'/+%%B.+&-#%(/$'*#%**$%+/,/.%%*%'%&*+=://(%'';&)%(%/*&\
+npc15174_gossip43:115,203 #*)+)'&$*(%)'A'*(%@(%%.+:+/+,C'$'.%%*-$%?($&-)+?$&=+,?%-)--%&/+&*$.-:%.A*;&-\
+npc15174_gossip44:138,167,286 %'%+%*A&($:$'-*)+&@)A&.-#%&-%%-$&.%)%,A)-$%((),?%*($'-%(+-*'$&.<E%#;%*B'&+/,F&&*%)&?.\
+npc15174_gossip45:34 $%%'-'(&%'%,@(&'%($.*&#'-\
+npc15174_gossip5:0 $;+&%)+%*/$%*'\
+npc15174_gossip6:0 $%;&&)+/$%*%\
+npc15174_gossip7:0 #%-.''.$%:/:%;$$\
+npc15174_gossip8:0 $=*&&+E**%/\
+npc15174_gossip9:0 $<*&%*#&+&$-@*%+&\
+npc15175_gossip1:0 %$*&*'.*.&F%)&(:\
+npc15176_gossip1:30,40,50,66 %$.+:,B&%),*,?&)&,@)&)*%>'$(*'\
+npc15177_gossip1:0 #(&&'&\
+npc15178_gossip1:0 !)(')'\
+npc15179_gossip1:43 %)A$%':'$,G&%(&-+&\
+npc15180_gossip1:25,71,125 %)./,>%):%%'&-&-&,H%)&%%%$+$-%&$-(,Q&:-'-%$/(%\
+npc15181_gossip1:16,34 #&(,A$'%&/,.'''%$\
+npc15182_gossip1:32,100,117,136 %$.&'&.%%,?'+;)$&=)$%)*+-($,F(-,>%*&(%,<'$&&)&$$(&$\
+npc15182_gossip3:27,47,80 !'*A,C)%,J%)'$&'%%'',F&&&'%('\
+npc15183_gossip1:27,66 #''((,K%-&+-)(/,>*/(%+.(.\
+npc15183_gossip2:29,59 #'(&$:(,B($.$%=,A'&:-$$>/(\
+npc15187_gossip1:22 $%&'$'%,@(.\
+npc15188_gossip1:23 $%%'%($,B(/\
+npc15190_gossip1:7,27 !,:(&*&,A$&&$*(&#*)$+'\
+npc15190_gossip2:10,22 #&&,/'(,.&/)\
+npc15191_gossip1:19,42,92 !?,@.%<,@')%&+*%<&'%',I%(((&(%\
+npc15192_gossip1:34 %%&)&)(&),D&*&-%+$;$%\
+npc15194_gossip1:26 %*'/,F$(&-&\
+npc15194_gossip2:26 #B),C'(%'%&\
+npc15195_gossip1:0 #*:H\
+npc15195_gossip2:21 #(),J%)\
+npc15195_gossip3:18 !*,H/\
+npc15197_gossip1:45,128,186,212,261 #.%$.J,M$&/$->%:($-%)$@%(.%,M$&$''%$*'++%%$+#$(($$,H%%.(',E'$%%&%)$*&C(,I%$+$@'&(&&)+B$&&%.%\
+npc15197_gossip2:28,107,170,198,241 #*$%..,@$%/$.:%:($-%(%E%'-%,F$&%&($%+(--%%%+$$(*$$,H&$-*(,G&%%$'%-%*%B',>%$+$>(%'$'(**#%&$-%\
+npc15197_gossip3:33,110,174,200,240 !-%$-C,?$%.$-.%/'#-%)%A$'-$,M$'%'-%$+(*-%&$+%$(($%,H%%*(',F($%%&%)$*%B&,;%$+$<'&'%&(**$%&$+%\
+npc15197_gossip4:31,105,167,191,237 #+%%-.,E$%.$+/%.(%+&)$?%)+%,E$&%''%%*(++%&$*$%(($$,J%%*(',F'$&$&%*$+%A',E%$-$<(%'%'(**$$&$-%\
+npc1519_gossip1:0 #.((#&\
+npc15270_gossip1:65 #(:'H)('@,V&.H($*&<:'\
+npc15278_gossip1:10,60,128,150,206 #,?$%%&$%$='&%&%%$&&%;,=&'$+$$*&)$%@$%%$(?$$(%,D%)$%%$,D&(::$%%-&&$;$%),C&**\
+npc15279_gossip1:0 %*-%#.%*$)&%'*.%*%+$&(=(%%*+%)$$+&%\
+npc15280_gossip1:0 $(;-C\
+npc15280_gossip2:55 &*%$*&'&'';%=,K&'$+%$(-\
+npc15281_gossip1:49,101 #&.*%$))%/%%,N%)&)&%'-&$$)&'(/,A$''%<%'&\
+npc15281_gossip2:61 $$&%'*%:+$$C%*&&&,D&&*)&(/%&*%%(%)((\
+npc15281_gossip3:29,57 #@$%&%&&,>=%)+$%,>&-$<%&&*$-&%)\
+npc15282_gossip1:62 !%<.&A&*.)*&*,A/&&*%(%(%&\
+npc15283_gossip1:79,157 !(%(%*&)-J(%'+%*&**;,<)($'&>&(&:(&($&'?%'&%,G&/%%-(*+&?&)+\
+npc15283_gossip2:25 #(*''),?&').<\
+npc15284_gossip1:0 #&*'%&/(+'\
+npc15284_gossip2:32 %$())&$*(,?'&+\
+npc15285_gossip1:0 $$)$'$+>\
+npc15285_gossip2:18 #:,C%%&*)$\
+npc15293_gossip1:0 #$-('$&%/$';$+\
+npc15295_gossip1:49,108,140,216,247 #&;'#-.$%D,E')%&(*?E%%++,@%%%A&%,H$%%%-'=&-&$''B%&')&%,O)--'',E%*-'>/(A-%;\
+npc15296_gossip1:37 #&(%$%-)$%,M'A&*$*%%+K-&B$%))\
+npc15297_gossip1:38,100,170 #-%*.)+&(,=($*%-%'$%#&;%&+)$)%&*(,-(%+$$A&*.')%')'+%&,I$&%.%($&%B%$$;'%\
+npc15301_gossip1:0 $#'('&-&$&*-%%*\
+npc15301_gossip2:28 &)+($$&$%&,:%(%)&\
+npc15303_gossip1:12,39,93,107,148 %,B)(+(&,B'(&&*&;%@=),@'',>&(#)''%'<%%'(,=*&(''&$'\
+npc15306_gossip1:38 #%'&))(&@,@+//&.$%B'(*))%&*$/%$&.*\
+npc15306_gossip2:49,69 %$&-$&-(%+-%%:,=''))%,/'%*$&&$&&\
+npc15306_gossip3:58,80 $$'-%)/)&-<&%.,A')(*&,;'&:$''$(&\
+npc15350_gossip1:24 #*%+&,E()***#%(((%*%)&((&.\
+npc15351_gossip1:44 !'+)%('.+/,B+%#)%)(&%B&'?(%&%&&(%\
+npc15353_gossip1:17,30 $):,/$%&&,:(\
+npc15354_gossip1:19,38 #*/,=%$%(&,B-\
+npc15378_gossip1:19,52 %-%%,@-'&,]&)-+\
+npc15379_gossip1:0 )&$&-*%)&*.B%':'%%=&'&<-'%%;&*%)<)'\
+npc15380_gossip1:41 &%&*&$-(/.,@'&+(%>$%''&:;/=(&.?B'/?.;\
+npc15395_gossip1:106 %-+&'-='('-*$G(*(&-.*%),K)&)'*&)&O\
+npc15397_gossip1:24,69 #-&+,E;&&(%%<%%+%,C:%%\
+npc15398_gossip1:22,51 $&(%),C%&'&'*((,>&'+$\
+npc15399_gossip1:28 #.%%;,E&%/*$-%*(?(.(\
+npc15400_gossip1:0 #&&&%'$;A$$&*&%&$'\
+npc15401_gossip1:73 #&(-&(+&&-=-%%).(,M(%%-%:;$%&>%;)$$)%$\
+npc15401_gossip2:39,56 #')'>&/,H%-,A&%)&&)$%+G$&($(%.*+(\
+npc15403_gossip1:31 !%*%$-($';,+%&''#*$-&*.**%.%M')&/-)%/\
+npc15404_gossip1:78 #+%&.:-&$-$$+B%(--&,C&*$%$+%'=$%*'-\
+npc15405_gossip1:74 %&/-+*'-<&.%+:%%.,<&$-<'-$'$<%;*$\
+npc15416_gossip1:72 $'&%*.$*'&->)/*&&(,E$''&%'#>&&%)&.('\
+npc15420_gossip1:27,49 #(%%**,F'(#)+,<((&$(-#%(&'\
+npc15420_gossip2:n34,60,96,163,211,261 #$)*%+'$)#%,@D/,@$&$'$-')%((),:+/(+')&'$*&>%&%)$*&,;(*#+%&'(('+&+-,.($$A&$)&&)*%&*,@)$)$*%%$:\
+npc15420_gossip3:47,75,93 &/%&%%')%&%(%.,E&&('('),?()&%,='$'+&(\
+npc15433_gossip1:24 #)#%+*,A&$)#&%/$(#\
+npc15443_gossip1:13,48 #/,:&-*$*%$&&$%,A%-))%&.+;#&;(*#'\
+npc15458_gossip1:22,67 #=-,?%%.B%/.$+,:$%&&-.%*$--%%;'.-&+&\
+npc15481_gossip1:0 #(;%E\
+npc15481_gossip2:n56 #&(%-@:%$:%$*,F;*$$\
+npc15481_gossip3:0 :(&&+%\
+npc15494_gossip1:0 %D%%-''&'$\
+npc15494_gossip2:22,42 #)%$$%*,>(&%%#&*,/&#*#&($$%:$$*;$%%%)%/(\
+npc15498_gossip1:71,103 $%)-$%''$+%$-$$+&%*&+)($,D$&(%&+$'#),B'$$))*$%*%-%&%*)$$.&\
+npc15499_gossip1:52,119 &&().('&&).%%(,D'&$)%;&?';''))-%%,@&-%)%<%&&+&'%B\
+npc15500_gossip1:45,120 $);*;()*,D&'.*%-.(-<A.'+,D$(&**%=)\
+npc15501_gossip1:0 $%&/%*'=%\
+npc15502_gossip1:18 $).,<'((-)%''\
+npc15502_gossip2:65 #&&+/&+/*='%+&&*,?$&<%%&%:&%&.\
+npc15502_gossip3:34 #')(%&%($%),A%%&%.%.$&\
+npc15503_gossip1:166,246 '$.):&$)$%./=)&'-?B%)$=/(:'D&GA',J'%'+%(&B:&G(&;:),?A+%A)**\
+npc15504_gossip1:42,123,193 #%=++;,M;%%.%'($+%B':.:&+%%(,<//*$-(((&=(-(&(&%,@'''%&'%*%<%')&(*'%\
+npc15513_gossip1:27 #%'(%/,E*%');'B\
+npc15513_gossip2:36 $'$+$&+)*,E%&%(\
+npc15513_gossip3:21 &/$),>%&%\
+npc15526_gossip1:34,91,117 $()+%'&),G%+)'&(&;'-&()*,B'%'$($,I$'':$&)/*\
+npc15539_gossip1:27,79,189 $@,O'';FB%&,H%&)&('<%&C('/.'-%*.:+B,M.(&()*'\
+npc15540_gossip1:66 #'%%)$%(:&%'*%A/%%($,B&($&&%%$&(\
+npc15549_gossip1:45 #*%%)%$*%*%$*.,@%'&<&&-\
+npc15556_gossip1:45 #.%%)%%(%*$$*-,@%''@&'/\
+npc15556_gossip2:0 !*/)=%$-;%\
+npc15557_gossip1:45 $+%%*%%*%(%%).,?&&'?''.\
+npc15557_gossip2:0 &+C&'.%..%&/\
+npc15557_gossip3:0 %)>'%**%.(\
+npc15557_gossip4:0 &+>%).$%+%>'.\
+npc15558_gossip1:52 #+$%-&$-&+$%-/,C%(&A&'.\
+npc15558_gossip2:0 %+?+'+$%*%='*\
+npc15559_gossip1:43 #+%%)%%(%)$%)-,@%'&<'&.\
+npc15560_gossip1:48 #+%%+&$)&*$$-.,B&'&?&'-\
+npc15561_gossip1:48 #+%%)&%*%*$$+/,C%''?&&-\
+npc15561_gossip2:0 '+A-+(:'@\
+npc15561_gossip3:0 '+;/&%K($.+'\
+npc15562_gossip1:50 #+%%)%%)%+$%+;,D%(&B&'/\
+npc15562_gossip2:0 '*=.&-$=*\
+npc15562_gossip3:0 &*>''-$&=)%$N\
+npc15562_gossip4:0 %)<+%+$%++:(%$-\
+npc15563_gossip1:51 #+%%+%%+%+%%+;,B&('A&(.\
+npc15564_gossip1:50 #+%%*&$)&-$%-/,C&)(B%'.\
+npc15564_gossip2:0 &)=&&+(%)+(\
+npc15564_gossip3:0 %+@-+)/&?\
+npc15564_gossip4:0 &+:*%=.'/\
+npc15564_gossip5:0 '+=&&+$%<$%:\
+npc15565_gossip1:51 #.%&*&$*&-$%+:,B&)'@%'.\
+npc15565_gossip2:0 &*<'&+*%.&\
+npc15565_gossip3:0 %);-%*%$+-:)%%.\
+npc15565_gossip4:0 %*B*&(F&/:\
+npc15565_gossip5:0 %&/%C=&\
+npc15566_gossip1:44 #*$%*%%)$.%$)-,@%&&>&'.\
+npc15566_gossip2:0 %*C.-(/&>\
+npc15566_gossip3:0 &+C''B>&/&\
+npc15566_gossip4:0 &%).*;$%/+%$.\
+npc15566_gossip5:0 '*=&&+%%E%%:\
+npc15567_gossip1:48 #+$%)&%)&*$%./,B%&&B&(:\
+npc15567_gossip2:0 &)?&&-#'<+$%R\
+npc15567_gossip3:0 %+<-'*$%+&J&+\
+npc15567_gossip4:0 &*<-*%&(%+&<\
+npc15567_gossip5:0 &*>&%)(>%(\
+npc15568_gossip1:49 #+%%*%%*&+$%-/,B%'(D&'/\
+npc15568_gossip2:0 '*>'&.$)\
+npc15568_gossip3:0 '%).):%$--%$.\
+npc15568_gossip4:0 ')=&&+$%<$%:\
+npc15568_gossip5:0 %+C/)%H&@\
+npc15569_gossip1:50 #+%&+&$+%+%$-.,A&''@''/\
+npc15569_gossip2:0 &*='&+$'=*$%M\
+npc15569_gossip3:0 &-;+%;F&/\
+npc15569_gossip4:0 #+E*')*&&/#B*'\
+npc15570_gossip1:50 #-$&(&%-%*$%-:,B%''A&&/\
+npc15570_gossip2:0 %$(-&=-&F&':*\
+npc15570_gossip3:55 '$)&%+;&*&/$(-',<*&\
+npc15572_gossip1:38,66 $&+)='+&&,<'+'?(,;&&*:\
+npc15572_gossip2:0 $*;'&.)&)=(\
+npc15572_gossip3:0 %*)@&&*A$%\
+npc15572_gossip4:0 %*E&:&B%%\
+npc15573_gossip1:43,75 $'-+@(*'%,@'.(A),;&(*/\
+npc15573_gossip2:0 %*H;&B&<\
+npc15573_gossip3:0 #(%%:-&.@&'(:*\
+npc15573_gossip4:0 #(<%;J*@)*&&<?)@\
+npc15574_gossip1:37,69 #%()=&(%%,E&)&F&,C%%(-\
+npc15574_gossip2:0 #)G%%);)&*$;%\
+npc15574_gossip3:0 #(?+%($$+$?$\
+npc15574_gossip4:78 #$&()%;%%-A%$$($&*%;$%)$%(,<(&$*B'&&%)%'+&%\
+npc15575_gossip1:41,70 #&)*B&-&&,?&+&A',=%%(-\
+npc15575_gossip2:0 %*)B&%+D%%\
+npc15575_gossip3:0 %*A&/&@%$\
+npc15575_gossip4:0 %*<&/%:*@&+\
+npc15576_gossip1:34,65 $&*)=&(%%,;&*&C(,?&$'+\
+npc15576_gossip2:0 $)<+%)%$.*//$%+\
+npc15576_gossip3:0 #(;(%'<&)-\
+npc15576_gossip4:0 #')(;+$<&<%<\
+npc15577_gossip1:40,76 $&+)>(+'%,@(.'B),A&&).\
+npc15577_gossip2:0 $-%A*='$&/?&&:&\
+npc15577_gossip3:0 $*@&+<$&-&F(/\
+npc15578_gossip1:40,72 $&+*=(+&&,?'-'@*,?&&*.\
+npc15578_gossip2:0 %*=;%H&=\
+npc15578_gossip3:0 %)B+'-%&-$&B&=\
+npc15578_gossip4:0 $'&%:.';C'((;+\
+npc15579_gossip1:41,73 $&+*@(*&&,?'-(?),?&&+/\
+npc15579_gossip2:0 %*@((:$)\
+npc15579_gossip3:0 %/C*&<?'/\
+npc15579_gossip4:0 %+@&:&<-A'-\
+npc15579_gossip5:0 $.%@(C(/'-;'\
+npc15580_gossip1:40,70 %&-+.&+&&,B'*(A',>&%'.\
+npc15580_gossip2:0 %+>&&-&;-&\
+npc15580_gossip3:0 &+?&&-$&\
+npc15580_gossip4:0 &+=&&*(&(-(\
+npc15580_gossip5:0 %.<*%>/'.\
+npc15581_gossip1:26,49 #%)(*%'$%,:&'%=&,;%$&)\
+npc15581_gossip2:0 $'A-)%?$$*$\
+npc15581_gossip3:0 #)A&(&*$>$$+<%*\
+npc15582_gossip1:40,73 $&.)<(+&&,@'.'?),?&'*:\
+npc15582_gossip2:0 $*/&&*%:/%\
+npc15582_gossip3:0 %)C''<)&)?*\
+npc15582_gossip4:0 %+*C&&+C%%\
+npc15582_gossip5:0 %*D'/%A%%\
+npc15582_gossip6:0 $)@'+%-$?%%/?&;\
+npc15582_gossip7:0 $)<&-%;+?&+\
+npc15583_gossip1:41,71 $%+)@&)&%,F'*%=(,B%%(.\
+npc15583_gossip2:0 $%&*$:)$F%'/)\
+npc15583_gossip3:0 $):.%J%:\
+npc15583_gossip4:0 $(=&)(/$$++%\
+npc15583_gossip5:0 $(<*%*$%)$$C&:\
+npc15583_gossip6:15 #+,A$&&-%/))%-%(-$\
+npc15584_gossip1:29,52 $%*)+%'&$,<')&-&,=%%&+\
+npc15584_gossip2:0 %);:&I%:\
+npc15584_gossip3:0 %*<'*%-$:$$/;'/\
+npc15584_gossip4:0 %(=)&*$%($%.%/\
+npc15585_gossip1:44,77 $'-)?'+'&,C(*(?*,A&'*/\
+npc15585_gossip2:0 &&G&&C&)\
+npc15586_gossip1:41,72 $&+-.'+&%,G&+'?(,@&&'.\
+npc15586_gossip2:0 '+A-&.$&+$%:%<\
+npc15586_gossip3:0 #*&&<-&/B%%(;*\
+npc15586_gossip4:0 !(;$-M*=()%&:A(=\
+npc15587_gossip1:40,70 $&+(=(-'&,>(+(=(,?&').\
+npc15587_gossip2:0 #);*I$&.D&\
+npc15587_gossip3:0 %*C(-&.$B$%:A&<\
+npc15587_gossip4:0 %%+%';&)&'K/&/&C%$)\
+npc15588_gossip1:40,72 %$*)=&)$&,I'+'@(,A%%';\
+npc15588_gossip2:0 %(/&&*%/.%\
+npc15588_gossip3:0 %*?%.%@%$\
+npc15588_gossip4:0 #(<'+%+%:%$/B'<\
+npc15588_gossip5:0 #+%B(='.&+*%\
+npc15592_gossip1:0 %%+$&($*$(?*%(%/%%)\
+npc15592_gossip10:19 $),I')&'\
+npc15592_gossip2:0 $*E&&*/&-%\
+npc15592_gossip3:0 &%**(?$&+>$&.\
+npc15592_gossip4:0 $)?%&)$%?$%/\
+npc15592_gossip5:0 %%G(-'((\
+npc15592_gossip6:11,28,49 %,?%%%,G+$&),A$()#(\
+npc15592_gossip7:66 #/FA$$C(&%:,C'%\
+npc15592_gossip8:0 $$%.&()K(C(%-)$$\
+npc15592_gossip9:0 %$&''A((&(\
+npc15593_gossip1:0 #%)$&)%)%&=+$'%-%$)\
+npc15593_gossip2:0 #)D+&%(+&$/$%.\
+npc15593_gossip3:0 !'+';*$*%>&:\
+npc15593_gossip4:0 #(;(''>&*-\
+npc15593_gossip5:0 #(>%(*$$)$=&*\
+npc15593_gossip7:14,40,59 #&&',;==,A:,F+$\
+npc15594_gossip1:0 #%.$(*%*%(>+&(&/%$*\
+npc15594_gossip2:0 #):&%/$'\
+npc15594_gossip3:0 $(;*('-&:\
+npc15594_gossip4:0 $)<+%%;'$-'%\
+npc15594_gossip5:0 $%-))B$%+/$%-\
+npc15594_gossip6:0 $+//&%=&<\
+npc15594_gossip7:0 $):%&(%*)=$'.\
+npc15595_gossip1:0 #%*#&)$'$&D*%*%:$$)\
+npc15595_gossip2:0 $'.+$)%/)\
+npc15596_gossip1:0 #&-$&(%($%?+%(%.$%(\
+npc15596_gossip2:0 $*$?(.&$$+)%$*$\
+npc15596_gossip3:17,58,88,129,156 !)(,C'$(;=*)&',<%%&&:?&,-)%&&;$&*%(&',?'&(%+,H)*';')$%'\
+npc15597_gossip1:0 #&+$')$($&?)%($;%%(\
+npc15597_gossip2:0 $)-%%)%-*%\
+npc15597_gossip3:0 %)'<&$*>$$\
+npc15597_gossip4:0 $(/%(&)$-$$-<':\
+npc15597_gossip5:0 #+$;);&+&*($\
+npc15598_gossip1:0 #&/$()&+&(=-%(&/%%+\
+npc15598_gossip2:0 $%*%?)D$))*\
+npc15598_gossip3:0 %)<&&+$':/%%H\
+npc15598_gossip4:0 %':%%*'%+&\
+npc15598_gossip5:0 %);&&*&'=>%\
+npc15598_gossip6:34,48,68 #)''*'-&,D:,<.%',B\
+npc15599_gossip1:0 #%+%'+&+&(D-%(%+$%*\
+npc15599_gossip2:0 $);%*)-$%++&\
+npc15599_gossip3:0 #'('&+((<'\
+npc15600_gossip1:0 $&+$&(%(%'=+$(%*%$)\
+npc15600_gossip2:0 $%)$/)@%(')\
+npc15600_gossip3:0 &)/-$*$@*\
+npc15600_gossip4:0 %(-+$)#&-%/&\
+npc15601_gossip1:0 $&/$(*%*%'?-%)&-%%+\
+npc15601_gossip2:0 $)<.%+%>*\
+npc15601_gossip3:0 %(/+%*#&*&=&\
+npc15601_gossip4:69 #&/%:)%&<)-$'+&.,H&\
+npc15602_gossip1:0 #%+$()%-'*I/&)'>%%*\
+npc15602_gossip2:0 $)C+)'.&:\
+npc15602_gossip3:0 $(:%&)$$D$%-\
+npc15602_gossip4:0 $*;%%*$)(=$'*\
+npc15603_gossip1:0 #%*$&*&)%'@.$)&.%%*\
+npc15603_gossip2:0 $);%&)/*'-%D&\
+npc15603_gossip3:0 #&*$?'F(*?+\
+npc15603_gossip4:0 $);&%)&&=B%\
+npc15603_gossip5:0 $):&&+#&.+&C&\
+npc15604_gossip1:0 #%.$'=%*&)>=&-&/%%*\
+npc15604_gossip2:0 #(-)B$$*>$\
+npc15604_gossip3:0 %()=%%*@$%\
+npc15604_gossip4:0 %*?B-%<%%/%\
+npc15604_gossip5:0 $(B&.%=$%\
+npc15604_gossip6:0 !'$&-*&-D&%'.)\
+npc15605_gossip1:0 #%+$'+%+%'B.&*&<%%*\
+npc15605_gossip2:0 $).+%)$%+%H'\
+npc15605_gossip3:0 %'/&%+&%=@%\
+npc15605_gossip4:0 $(.%%($%+*&=$\
+npc15606_gossip1:0 #&-$'+%-&'H-%*&:%%*\
+npc15606_gossip2:0 $'.*%)$$)%:$\
+npc15607_gossip1:0 $%-$')$(%&=+%)%:%%*\
+npc15607_gossip2:0 %.=&&*%*+.%'/\
+npc15609_gossip1:42,111 $($'(-$$./,H%-%.$'(%%&(H,d;**$(&\
+npc15610_gossip1:0 $(&%=')&%%$*(&-*&$).%%*(%*&*+$'$'%'$<%&%$%&)%$\
+npc15611_gossip1:40,89 #&%&*-$%./,C%+%.('(%$&'D,??)+$)%\
+npc15612_gossip1:27 #')+&(,D'+$)%%:&.&\
+npc15613_gossip1:0 '%-%$/=&%'+.-$&C\
+npc15664_gossip1:66,93 %(&/(&#))&;-+%+%$'),>*'$&').,.%')&$$.&%;%*.\
+npc15664_gossip2:0 !/')&&.\
+npc15694_gossip1:0 $+.\
+npc15694_gossip1_m:0 $+/\
+npc15694_gossip2:0 '(%;.('&=&$')$\
+npc15694_gossip2_m:0 &'%-:'&%<'%&($\
+npc15694_gossip3:0 (%&'%'&$';&$(()\
+npc15694_gossip3_m:0 ($%$%%&#&>'$(('\
+npc15694_gossip4:42 #'+%(+&&+/,B.&B++;&&\
+npc15694_gossip4_m:34 #&'$')%$&-,F+$C'')$$\
+npc15694_gossip5:37 #*'%.&%$'+,C%*).&('%+/&(-'-\
+npc15694_gossip5_m:31 !'&$*%%#%),G$''-%&&%*+(((&+\
+npc15694_gossip6:37 $('&$)#+'%,L&%&)\
+npc15694_gossip6_m:31 #&&%$(#*'$,H$&$)\
+npc15694_gossip7:39 $(*&@+%,G''A&'\
+npc15694_gossip7_m:34 $()%/'%,J&%:%'\
+npc15694_gossip8:35 #C-;,C.&\
+npc15694_gossip8_m:58 #)(:,~*@$\
+npc15700_gossip1:33,69,119 $>(<-,>$$-=-$$**,.&%*+(%+&((=&,C$%'?%)(\
+npc15701_gossip1:24,78,149 !F,E%&+.D;%%)*,D'$+(&)(&;='%&%*/-(,=&)('(\
+npc15708_gossip1:15,52,79,165,263 #(),<%&%%&%/$&:),>&%&$&$+'%,>%)*$$.((%.&/%+%&*)(%;$&-',@$%/(%@&%:'(%*%*&'.:%'-/%&&&&',:&%*%%'%$.(:\
+npc15719_gossip1:16 #;,?.%%\
+npc15719_gossip1_f:22 ->,>/%(\
+npc15719_gossip2:49 $%(<'%/*+%%'$%,@)*&'\
+npc15719_gossip2_f:65 )%)>)&=;.&&)%%,D--&)\
+npc15719_gossip3:28 #&*$*&+,@;;&\
+npc15719_gossip3_f:38 %'.'.(<,B?@)\
+npc15719_gossip4:0 $+%K%&(;&%-\
+npc15719_gossip4_f:0 '.'F'(+B'';\
+npc15719_gossip5:33 !'&%.&$$&+,B$((-%'%&*:&(;&+\
+npc15719_gossip5_f:40 !*)%/'%$(-,D&*(.'+&(/>()-(/\
+npc15719_gossip6:0 $#&%&'./%&&'\
+npc15719_gossip6_f:0 )&)(((::&'-'\
+npc15719_gossip7:23 '((%),A(%*)%&')(%\
+npc15719_gossip7_f:29 ')-'.,B&%)*%&'*(&\
+npc15719_gossip8:29 #'-&&%%),A&$%%&%'%\
+npc15719_gossip8_f:43 &)?)('(-,D'%'&)&+&\
+npc1571_gossip1:0 #&&%'%\
+npc15722_gossip1:15 !-,A#%(*&+$+'$:)\
+npc15722_gossip2:17 !/,C$&**$;*\
+npc15723_gossip1:10 '&,/)\
+npc15723_gossip1_m:11 '&,;+\
+npc15723_gossip2:26 %()&%*&&,:($+%($$(&(\
+npc15723_gossip2_m:28 $(+'%.'&,.)$;(*$&(')\
+npc15723_gossip3:7,30 #,/(($'&/,/&&&&%#&\
+npc15723_gossip3_m:15,45 #,K)*%(&:,>((&)$%&\
+npc1572_gossip1:17 #(&,C%((+.+#&)@%&&'($\
+npc15732_gossip1:51,73 $)&:&T-,D+%&%)',:&)'**&(*()*$'*$$'\
+npc1573_gossip1:73 !%/+'&(@%&)''<)%'#%',F%)\
+npc15760_gossip1:0 $$)*)%+\
+npc15760_gossip1_f:0 &$-+*&*\
+npc15760_gossip2:0 $-?&*%\
+npc15760_gossip2_f:0 $.>'*+\
+npc15760_gossip3:0 %%(&$*?\
+npc15760_gossip3_f:0 %&('$*/\
+npc15762_gossip1:52,99,175,210 !:):%$;-($)$,E$$&*%+;&%+/:,/%--%(C%%(//%($%($$'%*',=$'&&*'%+%%($&,;%$>$''<&=%&/&\
+npc15763_gossip1:70,138,228,273 #?++&$>=*%-$%;,E&%'*&.D&'<;A,A&/:&+C&&*:.&/$&*%$'%*(,A$'('*(&-&&+$',?&$>%)(D''?@&)=&\
+npc15764_gossip1:55,108,181,221 #;*-'#<+($*%,I%$')%+>%%-.=,?%)-$+@%%';)%&$%($$&%(',C$&''*'%*&%($&,C&$>%&';(.&&+&\
+npc15766_gossip1:77,142,241,295 !@(A'%A<+%.;,K&&)*&+>%&::@,D'//&.@%&+;:'/%&.$$(&+?,>$)((+)&.&(-%(,H&$?(**B)?&):*\
+npc15780_gossip1:0 %$--+&*\
+npc15780_gossip2:0 %:B(*'\
+npc15780_gossip3:0 '&()%->\
+npc15781_gossip1:0 :$)('%/\
+npc15781_gossip2:0 $+A&)$\
+npc15781_gossip3:0 $$&%$)+\
+npc15782_gossip1:0 '$***%/\
+npc15782_gossip2:0 $;E'+.\
+npc15782_gossip3:0 '%('%*/\
+npc15783_gossip1:0 $$++)%/\
+npc15783_gossip2:0 %;A'*%\
+npc15783_gossip3:0 $%'&%*:\
+npc15784_gossip1:0 '$)++&+\
+npc15784_gossip2:0 %/B)*+\
+npc15784_gossip3:0 %%'%%)-\
+npc15786_gossip1:0 &$)((%.\
+npc15786_gossip2:0 %+=&()\
+npc15786_gossip3:0 )+'&$(@\
+npc15788_gossip1:0 %$**)%;\
+npc15788_gossip2:0 &.E'*-\
+npc15788_gossip3:0 %%'&$*B\
+npc15789_gossip1:0 #$+))%+\
+npc15789_gossip2:0 $/@&*&\
+npc15789_gossip3:0 $%('%*/\
+npc15790_gossip1:0 D$/++'-\
+npc15790_gossip2:0 $:?(*-\
+npc15790_gossip3:0 '&)(&+<\
+npc15791_gossip1:0 '$+-.&>\
+npc15791_gossip2:0 &<K&+:\
+npc15791_gossip3:0 )&(=%-F\
+npc15793_gossip1:0 &$+*+%<\
+npc15793_gossip2:0 $/C(*&\
+npc15793_gossip3:0 '$(&%);\
+npc15794_gossip1:0 '$+++&.\
+npc15794_gossip2:0 $:B&)+\
+npc15794_gossip3:0 (%'&%):\
+npc15864_gossip1:39,104,152,184 #%'&)$%'%)%%.,A$/%(%.&$$+(%-'%'$($+'$,?'&'@$&%%.%((,F$%%.$%*$*$,B&%&=$#&(%+%$+%)\
+npc15871_gossip1:48 #+$%*&$*%-$%+:,A$'&B&'.\
+npc15871_gossip2:0 '/CI&-%H.\
+npc15871_gossip3:0 '*<''+*%/&\
+npc15871_gossip4:0 %*<+'+%%-&?(*\
+npc15895_gossip1:23,85 $A,D*-'<&*&.$%+:*%,B)'*(%'\
+npc15903_gossip1:52,119 !)(+.%%'&;&#=%,?%&()*'/*$.$-&$(&*+,D($%-\
+npc15905_gossip1_f:0 $'*\
+npc15905_gossip2:0 &(&:;)'(?(%'+%\
+npc15905_gossip2_f:0 %&$-.'%&<%$%'$\
+npc15905_gossip3:0 (%()(&'%(='$)*+\
+npc15905_gossip3_f:0 #$%%$&&$'<&$('&\
+npc15905_gossip4:42 %'*&)-%%(;,B-'I-.B''\
+npc15905_gossip4_f:32 #&&$(($%)/,>)%=((-$%\
+npc15905_gossip5:43 $)(%:(%%)/,F$(()&(&&.;(*;(;\
+npc15905_gossip5_f:30 #'&%-%$$&),A$''(%&&&).&'('*\
+npc15905_gossip6:0 #&*/&-&)\
+npc15905_gossip6_f:0 #%);&-(;\
+npc15905_gossip7:0 <'''C-&<%'\
+npc15905_gossip7_f:0 #'&'A%%)$$\
+npc15905_gossip8:0 $.;&*<').%\
+npc15905_gossip8_f:0 $'(%)*&&%$\
+npc15906_gossip1:0 %**\
+npc15906_gossip1_f:0 $':\
+npc15906_gossip2:0 $(%:-('&.%%'(%\
+npc15906_gossip2_f:0 &'$-:'&%>%%%)$\
+npc15906_gossip3:0 $#'&'&&%':&$)*(\
+npc15906_gossip3_f:0 $$%%%&&$&@$$(''\
+npc15906_gossip4:32 !'(&((&%':,:+%?)'+%$\
+npc15906_gossip4_f:30 %$'$'(%$'.,=)$@(()$$\
+npc15906_gossip5:32 #*'%/&$$&+,<$)()%'&&*-&)(&-\
+npc15906_gossip5_f:29 %&%%+%$#%*,?$('+%&%%)+&')&*\
+npc15906_gossip6:0 (%)$?)&&'\
+npc15906_gossip6_f:0 #&(%?''%%\
+npc15906_gossip7:0 $(:;(%+='&\
+npc15906_gossip7_f:0 #(/)&$(:&%\
+npc15906_gossip8:31 %(-&'&(,E&''$''\
+npc15906_gossip8_f:30 #(+'&&(,E%'&$*(\
+npc15907_gossip1:17 #-,C:&%\
+npc15907_gossip1_f:13 #*,=+$%\
+npc15907_gossip2:54 %&':'&/:+&%(%$,D+:&(\
+npc15907_gossip2_f:60 $$(='%/=+&$'%%,M(-%'\
+npc15907_gossip3:24 %%*$)%+,;:<%\
+npc15907_gossip3_f:26 !%+%(&+,@==%\
+npc15907_gossip4:0 $.%D&&(:&%+\
+npc15907_gossip4_f:0 $*%C%%(/&$+\
+npc15907_gossip5:37 #'(%/&%$&+,G$''+%'&%+<&')&*\
+npc15907_gossip5_f:33 !('$-&$$&),D$'':%(%&)<&(/&+\
+npc15907_gossip6:0 #**&$()@&)&\
+npc15907_gossip6_f:0 #))&#'(:$'&\
+npc15907_gossip7:41 $)*%/*%&,P/'\
+npc15907_gossip7_f:26 #''$+&$%,B-&\
+npc15907_gossip8:0 $)&%'.-@&')((\
+npc15907_gossip8_f:0 $%&$%-*;$%((&\
+npc15908_gossip1:17 #<,?=%%\
+npc15908_gossip1_f:18 $=,?:%&\
+npc15908_gossip2:53 &$';(%/:.'$(%$,@*.&'\
+npc15908_gossip2_f:62 )%)>'&:=.&%)%&,A+.%)\
+npc15908_gossip3:28 #%+&*'.,<;<&\
+npc15908_gossip3_f:32 $'-&-':,===&\
+npc15908_gossip4:0 $+&B%')?'%.\
+npc15908_gossip4_f:0 &.&D$&*.%&-\
+npc15908_gossip5:17,60 #)%,E&(:))&+)%,E\
+npc15908_gossip5_f:14,52 !'&,A')/((%))%,@\
+npc15908_gossip6:35 #('$/&%$(*,B$((+%'&%-*&(/(-\
+npc15908_gossip6_f:41 $)(%:(%$(-,E&+(-'(&'/)')*(/\
+npc15908_gossip7:0 $%$(%*&''('/)\
+npc15908_gossip7_f:0 #&$'&;&%&()-'\
+npc15908_gossip8:37 #)))''%),M&'<&$(%\
+npc15908_gossip8_f:39 %*))''&),M''=%%'$\
+npc15909_gossip1:50 @$)%='(&((,G$(&()$'&.<%:$$*\
+npc15917_gossip1:0 #&(-(;B&(&)$%(\
+npc15917_gossip1_f:0 #'(+(<A%(&($%*\
+npc15917_gossip2:26 %&&%*($$(,;)/&&\
+npc15917_gossip2_f:36 %%%%*+$%+,I(<&*\
+npc15917_gossip3:0 !&&(I&%;&B$%+\
+npc15917_gossip3_f:0 $&&';.%/%/$&*\
+npc15920_gossip1:46,91,116 $'$$)$&%'(%$)A,C&&%)-(&%%-$-,E$&%('$%(&%,/''<%*$$'$%\
+npc15921_gossip1:36,80,83,108,170,201,259,317 #)&$++%'%(,E#&)$&%%(&%%)*%&$,C,*;%$(%',=(-*(&<%(%&&.)'&&%,C%(&''&)&,D%%>;.'%($'*$%'%,F<%'&-+&)=(*;,=&(&'%\
+npc15924_gossip1:32 $E,R'%.A:%'%'$%*%&/\
+npc15939_gossip1:25,50 $('-&$,B&%%($(&&$,=(/%/*%\
+npc15942_gossip1:25 #$%'&$',H%'%)))%+&B.(%\
+npc15951_gossip1:29,60 #$&%:%+,C'$&%%$.*,E'#&%%&$%(\
+npc15951_gossip2:0 $#'%&&%-$%'%&<F(%&))%($-(\
+npc15969_gossip1:28,77,117,174 $#>+&(,=&$'-*&%$=%%*+%$,?$)$?%&B(%,:)&)&*)%(%*)&?&%%%&,.%\
+npc15970_gossip1:24,71 $.%$'(,@*+%'.%&-%')-&,/('%*&$=$'&%)'$:%-$%+\
+npc15991_gossip1:0 #*$%->\
+npc16002_gossip1:23,62 $%(&%(),=%&&%$(*%%'''+,?%)%+\
+npc16002_gossip2:31 #&(&(&'*,F')%&()\
+npc16002_gossip3:26 &&($%$'+,>-%&\
+npc16013_gossip1:54 #(&%(&'@%(%$-%)',B'%%(/$((*)%'*\
+npc16014_gossip1:13,47 !.,=&&)%%'=,F&+#-C/\
+npc16015_gossip1:10,59,95,127 ',<'%'**)D.',D>%-*%),F.%''-.,?*'%;(?:\
+npc16015_gossip2:37,44,74,107 #*)&&&%&':,A,<;'%'',H&$A*&&,F&*'()A&())/\
+npc16015_gossip3:16,53,70,103 #)%%,>+'(-.&&,F)#,H$&'(%*#'&%*%,;*<;/%?A\
+npc16015_gossip4:13,50,92 %,C;$*(),S/%*$-&%@,D+-C&**-&*';*+(\
+npc16015_gossip4_pf:9,39,74 $,<?$'((,E<%'%*&$*,B))=%&))%)&-&'&\
+npc16016_gossip1:61 I+&:''>$&)&*,=*/$)%*?&'&&\
+npc16016_gossip2:37 %;**$(-,C&$*$'.$')&%'%%%%'\
+npc16016_gossip3:45,100 %$''&')A),L&&%'C'$(*%())%(,A%'('%&*&)%'%$%\
+npc16031_gossip1:31,78 #'%)%:''(,;'($'%$'%&*&+*$',D)*)'(\
+npc16032_gossip1:13 $),>('(&*\
+npc16033_gossip1:18,58,89,145,160 $''',@%$&%'%+$('(%%&&,>&.&*&)%(,=.%&$&'%&(($'*.>%$,>$)',=%)'=*$('$'%*($$&%#&(-&+'/*&\
+npc16033_gossip2:12,31,74,100,155,196 %,C&*'$(%,**'-$*$%&)($&*,@%%%&&$&&'%(,-%'&(+$-&&'$&+&(&$'+',*($)'%%&'%%+%&'+,/(%*-%):%'&'$\
+npc16033_gossip3:28,78,158,186,252,289 #(*-*,D('(+%+:&%()$%),>%%)&$+-$%);'-@%%/$(/,F+(%$&&.,=%('&'***&)'%'*&$'$.+,A'*'%))%#*'#&,=&*\
+npc16033_gossip4:26,113,184,256,275,290 %%=),D+&&&//&%'*%.>(&*$<-&-,?('($&'.&%;*:%&+')%%'$,AA*&*$/'%$$(%%%):/%$&*,;*&%%(,='$,C%&%'&$-\
+npc16033_gossip5:n31,109,174,229 #('$&>%,E&(&-%)%>&/'A('-'&&'#*,:$&*<)'*&&'*'$(:&$.&%,-.%$#(%&*(&''<%'.&,;%'#%)'=&%%'%$&$/%'%($%\
+npc16033_gossip6:24,52,119,187 %;$&%%,?=&)'%$,@.%(+%$%($'++)&';$&&&$*$,.$'&$&*')?%%)$;'$(%.*%,;%+&#&%$+>*$&$)'((&;++%&%;%*+*&$&-\
+npc16033_gossip7:n22,147,192,266 !=),B+--'%*'%/$$A&$&:';+$-=)(&%;/+%-,;&%'%$'+%'&%+$('&%,;$&(*'A%%%<)%*&%('$))$%,E%($&<'\
+npc16070_gossip1:14,49,91,135 !<,;(&&&.%$:,D%'@%&'&*$$),C$&+'<(*%&($+,:'%((&$&%&#-)$\
+npc16075_gossip1:9,29,71,145 %,=&)',D&%%(%%$$'.$&$+&,B&))&'%''(-+('-.%&(&&'&',<*\
+npc16076_gossip1:13,46,90,137 #+,<)%&'.%%/,?&(A%'+&*%%*,=$&+&A'*%%)$+,>'%')$$&%%$+.%\
+npc16091_gossip1:0 !=&D&%(@\
+npc16112_gossip1:39,42,120,187,215,246 $A%&F&+,/,&&$&*$&(($$(()$%('%%'$(&+-&+),B.$+<*%B'%;&+,J'%%*+&%,C$&&.($&,I$&$$+*%$&$+))'$+)\
+npc16112_gossip2:60,120 !%()$.(&(?$&-*,N**%).%-'+$&$*&$*$$,D)('$'%*%-%''$)@/(;%&%$%&)$$(%)%-+*'%)(&\
+npc16112_gossip3:24,43,134 %%)$/,A&(&,E$&%$/)($%&(&;$&()(+$%/%$*+&-,G$($=:=$-%-<%-.((#(-$$\
+npc16112_gossip4:20,28 %&$$-$$,=,<%&&)$&(-$$).+#&)*&&'%''>.&+(\
+npc16113_gossip1:45 #&(-%.%&&-(&',@(''&*&\
+npc16114_gossip1:n65,105,126,223,233,253 #'*)'&.B%&:))%%%,E$%'('%(/%%-,E%A$&,/%&+%$&'(&)%<$.%(.%%(%&$*&'(&('&-%,A&%,:)(&,D-\
+npc16115_gossip1:24,107,132 %(&=,@'$$-$$/$&%-%%;%%(&)=&)%&&'(,A)&(%&),@<$&&&+&-%%'*$$B?=%&%&:%\
+npc16115_gossip2:0 %(%&<$&-%(&;'(.'$)'.='/&)+*:\
+npc16116_gossip1:49 #%$'%:($.=/$$,@:$'*%'%\
+npc16116_gossip10:20,91 #&$'&&%,=-%*)*';%).:*%$+-,C&$'%*$($%%)%+\
+npc16116_gossip11:37,101,128 $'$&$<$'&'%$(,>%'()&=&%%%*($(&(&)'%',?$%'$*%$%&$,A&$&$&$&%()$'$%&\
+npc16116_gossip12:0 $'$'()&%&$C'$&$$(.$-*\
+npc16116_gossip2:36,80 #&A$&&&$&$$),=$&?$'$.-.#%,@%($.$(\
+npc16116_gossip3:19,118,167,208 %+$&,A$%(*#$';&%/%$$?:)/<<>$(*,?$&$$(%)$$'$;&)%%)(,>$$&&$((.:)($,>$&(%'%)%%/+&$)'*$.\
+npc16116_gossip4:36 !-$:'$%$%'*$,>\
+npc16116_gossip5:50,78 #$%#($;&$%$&'%%(&$/$,@'%%-%%'$$,A&:%+%%)'#%<%$))$\
+npc16116_gossip6:21,43,77 #$-%#*,>%.$%,F)+%)&*&$&%,=(&%)&%'&\
+npc16116_gossip7:90 $'$'$>$)(-$+%)%($/&('($<%%-%,B$%&%%))%<%''%\
+npc16116_gossip8:74,105 #()&#*%+<($$('))')%&&-%,C&/#%&-%,G$-*$$&\
+npc16116_gossip9:n19,118 '*,G'%;%'+$%('&(%%'%*):-$;%)$?%+$$,?$%&&\
+npc16128_gossip1:0 #:$%'$%)\
+npc16131_gossip1:30 ;%:%,G&-$(';&&$$&\
+npc16131_gossip2:48,98,118 &+&$)/$$$+$%*,J&'%):'++$($$-,F+$&&,A/&'$\
+npc16131_gossip3:16,86,145,191 $$%,E&&(&*.<+$/$&(&,`$'$(;&*+-&&&$-'*,C(*&)'$)'*'&&$%&$,;$'#+<.$;&.$'%&&)\
+npc16131_gossip4:17,56,107 #'.,>%%'(#%+%(&'#&$$,B$''$%&$#)'<&%:'$%(,<='$'$$<'=\
+npc16131_gossip5:19,89 #;,D&/$'&;&*)'&+:%&%-$%(,>%&**=*+'%)/?%#''%*$&$($*;&**'$+'&+'-/)&$\
+npc16131_gossip6:31,77,109 $'%+$$(:,@-%&/&%%/%.),A%'?*&&'$,>&-$%&$$%>;)\
+npc16132_gossip1:38 #&*'%;=%&,@$)&''$&?&(-$+/$#-\
+npc16132_gossip2:78,151,209 #%=-$%((&($'&<'&+%+'&%%,I*E&*/$$?$&.%''($,K($)$))%%.>&<'&,D$'$*%%($-*\
+npc16132_gossip3:25,104,163 !())%&&$,?#%))A'''$%(-$>&#'<$%$%-,@%%))%:%-(+=$&),E$&$)->'&$'&$'$@%#&$%/.%\
+npc16133_gossip1:28 .&$$%&:,>%$$%.(%&%'$$'$$\
+npc16133_gossip2:n24,44,120,127,167 $%&>,B<',B'(('%%'/%*/+$%$&.($*$($&(,=%,/&%'$)&:($($%%,A')('<&$%()&;\
+npc16134_gossip1:35,59 &'(,d.:(,@%%/%%+\
+npc16134_gossip2:30,75,97,170 #$$*=.,A-'($.$'*(%+,E**',D)(;)@&)+(')<$'-,D%('.&')-&-$&\
+npc16134_gossip3:0 %$'$(B+))<$%;&$(&)%')$+'&-&(@%&.\
+npc16135_gossip1:15,54 !*,C).%%$%'$;&,E%+%(':%'+\
+npc16135_gossip2:n33,50,83 !%%&('%)>,?*,F%%'&&&.$%),A%%(/-%-'\
+npc16135_gossip3:80 #$%&%%+%'$%);'.;'+/$%+(#,E$%$'$$D&*%+($(;&*&&#).+%*\
+npc16135_gossip4:13,59,115 #%(,>+&++&')&(&%-,?&%'(#&%D%'@-$,E($%=$%*)&/%=+\
+npc16135_gossip5:13 #-,;('%%'&'\
+npc16144_gossip1:35 '/(=+(',.%:&'%$&Q)'$$.\
+npc16144_gossip2:10,33,52,79,117,157 #(,;$(&%%+,?%$$'$$,B%%%&$&&(%%,A))#'*&($$)%((%$,):.$&%'-%(',@%.(\
+npc16147_gossip1:20 !@%,@%(%$%($)\
+npc16147_gossip1_pf:22 !?%,D%'%$%'$+\
+npc16147_gossip2:23,96 $'''&',A'('%(-''*'?+'%$&/)%$,D($%*%$&'/'$\
+npc16153_gossip1:21,78,107 #=,E$%%-%*'-$$'%:%%*)$$,B'&'(&+&&%,<%&%*\
+npc16159_gossip1:28 %..$%,G$&''-(*%\
+npc16160_gossip1:22 !&()',D&%&(\
+npc16160_gossip2:0 !'')>'$'-\
+npc16160_gossip3:9 $,=&$%\
+npc16161_gossip1:22 #%'(',F'%$&\
+npc16161_gossip2:0 #%%'?'%$)\
+npc16161_gossip3:27 M,B&%&\
+npc16169_gossip1:51 '$-%%&&>&.$&$$%,G'$-&&&&#&+\
+npc16183_gossip1:11 #(%,/%;)\
+npc16185_gossip1:16 #/,@#&&)&*$*%$-*\
+npc16185_gossip2:15 #/,>$&)&%:*\
+npc16187_gossip1:65 $*A*(($N)&-,D''$(&\
+npc16189_gossip1:40 #'*+&'*'$/,A&&$'$%\
+npc16191_gossip1:11 #),<&&%%%*$&\
+npc16192_gossip1:0 #(&%;;<$#&+&%#&%%\
+npc16196_gossip1:0 %**&*$'%B(&(%)+(*(\
+npc16197_gossip1:39 %<%%&&%$+,L&<'$\
+npc16197_gossip2:59,75,131,155 (-$(%&&&&%&%):&)%',G%&&%&,;-&&'&*%($&;.%&),C+%B,<)+*%\
+npc16197_gossip3:41,69 '-;&+&&-,C'$$&A,E%(%(*<%.+'*\
+npc16197_gossip3_pf:31,51 (/)%)$$',?&$%%(,C$(%%'*%)-%&\
+npc16197_gossip4:42 #=(()$'%.$&',='%+)'<=$'.%\
+npc16198_gossip1:0 !%/%+&&*&/'(&+*+'?$$&&$\
+npc16199_gossip1:46 #;$/($(($$@,@-%&)%/%%@)%-%%.-$%:%)\
+npc16201_gossip1:0 $.+.&'.)%$?&;&&&;%%\
+npc16202_gossip1:47 #'+$'$$;+&$&$'(,C&/(&('&%%=$$\
+npc16203_gossip1:38,76 $/&))&'$%*,C'=&='&,H'((%)($&\
+npc16204_gossip1:44 #/(')&&%-))%$,=%)(%-\
+npc16205_gossip1:40,64 %(%/%&(&(%'(,?'&)&(,D%'&('&-%)-&&$+\
+npc16206_gossip1:24 #$*')'%$,=&%(+%)$%%%*%..\
+npc16208_gossip1:40 #$/)$)$$%:%($$,>%%%(+$'$$%%#%\
+npc16209_gossip1:0 !%*()$$(%&)&+\
+npc16210_gossip1:51 #%&/%%/%+''#%&%%',D$'&%'(%*%;&+%)*'&$\
+npc16212_gossip1:54 &)*&)$%+<&*&-,C+&=%(&$'\
+npc16213_gossip1:66 %&)>&+=%)%>($&&(&,>'*&%)<\
+npc16213_gossip2:55,70 '$.(%$''$(*.%$.&,F(&,@%+$&&%&'&<-\
+npc16217_gossip1:16,33,73,82,95,111,125,139 &('(,/''(,?$&()'$(%%&-%%&,?',.&(,>''&,@$&&$&,/($,@((\
+npc16219_gossip1:82,105 %$'+-)%%-%*/)$;'&#(,`%&)($,D%%&&'&(\
+npc16219_gossip2:47 $=%('%&%%%%(&$&%,D&%%%&$&$&&%%$%\
+npc16219_gossip3:70 $&'&&&:+&%')%'(%').%%,J%&&%$'A&&%'%++'%%;$'+'\
+npc16220_gossip1:0 $'-)'<\
+npc16220_gossip2:43,107 #('%.)($/-,D$&'$$%*$+)'%('&'&)<&,F$%%($/&$/\
+npc16220_gossip3:23 #'%.*,>))$&<%&+\
+npc16220_gossip3_pf:24 #'%.*,A('%%:%&;\
+npc16220_gossip4:42 $''%$/*$*<,C&(&$(&%%%'%-)%)%%\
+npc16220_gossip5:16,31,96,134 $%&$(,;'$),=&&%&.('%%<%&'$:)($:,?$%&%&'&$(&$%%#&,G'(\
+npc16220_gossip5_pf:16,29,99,137 $%&%',<&$',;&'%%-('$&:&&($:)(%;,G$&'&%'&$('$%%$&,C)/\
+npc16221_gossip1:0 ''')%%(\
+npc16221_gossip1_f:0 #'(-%&(\
+npc16222_gossip1:0 #(&&*;&&(%\
+npc16222_gossip1_f:0 #(%')/%&(%\
+npc16224_gossip1:31,79 ))*<,G$'(?&((&.*,F<$)/<(-\
+npc16224_gossip2:34,54,99 $'$.&'&-,E/,J(%-%&*);+),@<&'')$'\
+npc16227_gossip1:0 %'&&'&\
+npc16231_gossip1:27,58,147,184 #-$B,A%<%%.&'*%,)$%%:&$'%/%$@$%(+<%%*'%&%$('$-$$&$,*$%%(#:*%&+%',;%'(&$$'%$&)%%*(%+?<+\
+npc16231_gossip2:58 $%'+.&(*%')'+('&',?.G&$(+**\
+npc16231_gossip3:32,125 #%$'($')($(,?%%+&(&%%-/$&/(-&*(-&-$-&%&'%,C&%&C\
+npc16237_gossip1:24 %%&%,P'-(((\
+npc16237_gossip2:46 !'&%&:$(*%-&%+,?')&'&&&*$&&-\
+npc16237_gossip3:0 %%%'<%&*\
+npc16239_gossip1:41,64 !$-&%%'&&-)+,A(&&/',>%)%)$%-%\
+npc16240_gossip1:33,69 &'/)&*,G&%*&+&&($,H'%'&':/*B'\
+npc16251_gossip1:42 #&*>%%**-,B-$&('&-'\
+npc16251_gossip2:22 #'%&'),@%(%&('A&'\
+npc16251_gossip2_pf:32 !)%'&@,G%&$%'(E('\
+npc16251_gossip3:33,131 #('%=.,D.)&$+$':>%%:+$%+D()'-)&&,@(\
+npc16251_gossip3_pf:30,124 '''%:*,B**%%+#&->$%/+$%+A'(%+)(&,E`\
+npc16252_gossip1:20,46,65 #=,E&($<$&,?&''&,B).'%%$$($$/\
+npc16253_gossip1:27,60 #%%$'%&,N$%#&;.),E&)%;$\
+npc16256_gossip1:0 %=(.*C\
+npc16256_gossip10:0 #&.>''-$%;/:&;$$\
+npc16256_gossip11:0 $<+$&*A)+%.\
+npc16256_gossip12:0 #=*%%+$&*'%-?+&)&\
+npc16256_gossip13:0 #&<C&.)&.:&\
+npc16256_gossip14:0 $;;%&*$'-*/$%/$$(($$\
+npc16256_gossip15:0 %A&'.&/+\
+npc16256_gossip16:0 %/E-$%.;%>\
+npc16256_gossip17:0 #;>&&+$&+-(%%@%()(%$\
+npc16256_gossip18:0 #<%;%%*$%/*%C%%+&\
+npc16256_gossip19:0 %/''@$(.<(%$\
+npc16256_gossip2:49 $:&:')%*&*),E&''((B'%'/&@%*)'\
+npc16256_gossip20:0 !&/%K&<$&@.$%:\
+npc16256_gossip21:0 (:=*+--$%='.+$&\
+npc16256_gossip22:0 #':?&'/%&:%%/:(/:%\
+npc16256_gossip23:0 #&/&+=='=\
+npc16256_gossip24:0 !&+)$A+$'+F$&)$$\
+npc16256_gossip25:0 #&+&>)&A&$&/*&+<%&.\
+npc16256_gossip26:85,176,239 $<-.%$-$/?*(-'-+(,LA*%*&$**%%.*<'*&<)%<.,/):)%&:?.&+=%,A(>%''-;%*$%+C%'+&%.+$%)&&+''&;%$+\
+npc16256_gossip27:133,260 '/%:-/+$%*A&)>%'<%%.C%'+&*/((-,=%%<&&+&;&+:%('*.?#&-$&-<&''':&>,C+)/&&)(%H/'%D>.%\
+npc16256_gossip28:84,184,275 $A%)%+*@.$.';/(%)$$,D.%(&%-/%..%%B%*+:'.$&:*,B'-**$:>&(&+/-'%)'/.,M%%'':);++%?**'+$'+\
+npc16256_gossip29:134,240,276 !:%%--(%.)&+(&)>(>-.%)(C;'.&-<,;'?/&A)--$$+A&*+$&)$%=-,H')-+)/&,?-+'B;:%@%'=%?&&-*G\
+npc16256_gossip3:0 %%*=&?%%)\
+npc16256_gossip30:115,190,299 #;+%/.&D>*('$=;<%%-*D,C=&+<-%+*.%/&.%&/,>*%:::?.').-.'.&::'-',J-+&(.?A(+&?+&-\
+npc16256_gossip31:85,209 !&?%%E+A)+%./%=,H<''+F%;%(&+>:D?&$-$%):/%%,BD%<<&/%$)%>)%<-&&*&%+*$&:*\
+npc16256_gossip32:75,169,228,276 !*%)$(>&>:*('+&-,L%.*&A&'+$(*'&+</@?/&,..=()/(>&(',I&+$*.C%%,N/+&.%&>/F(+?&'C+-$%='(<\
+npc16256_gossip33:114,218 #;%)AC''%-.+'L'%';>(-,C%%-:&F.-F*&>>$%-A*,='%++G'+<C%$+')%)/$$.)(G&%(-(/-/%(&+;&.\
+npc16256_gossip34:54,164,249 !&?((%+&.',W%&+$'/:(%+=&:?&;(%C$&</,A%A%C+(@B=%<%,L'.*&)'E$<;$(/-.')&\
+npc16256_gossip35:93,199,253 #+&%+/%:?:=$%<./%&=,A&<=@.%=*&-?%'%(*//%-(,A:?%-.&-&&*,B-$'.-)(&%::%>-%*=&$:<&)%*$.'%/'+\
+npc16256_gossip36:48,156,244,315 #<&%$&*:++,I&.K$&/-&B%&+;=+%&H,J-+'/%');AI;'B/,/%%*&*'B%::*$';&+,?(.(A%&;-::)%/-/((/((;\
+npc16256_gossip37:87,181,281 %A%)/:<&'+-*())&/,K>A%%;';?&<..J&,A.*&'%:+%*=%+(+A;$%;$%/,B*.$:%%..%::/A(*$&)$%*?;'-;%(\
+npc16256_gossip38:97,231,267 #)@<%(%&=B+&'<D'-,I-/(%%;<-F&>%+:%;:&@'(&*B&,E(<'*'+&,AA+'C&&*.'&-++A\
+npc16256_gossip39:102,214 %(%:)%%-(?(<?*+%&(&:'=%,C;&.%+%.)&>%-&''(%;@('&%/%+$/,=@&:=%&<B<&'+';&:.\
+npc16256_gossip4:62,123,192 #$&)'<&F&)*)(,J*&((&:+C(*$+$,D'A&(+%*C')&:-,B-''*&C)--\
+npc16256_gossip40:113,184,246,316 #($:*<$)%*<)&(A.%()'-(/(.&,H'%<*/'+&@(=%&*%,D-'-%*&-&-&&.&%-,E%/.;(*#%/>'-%-)%,;'(?%--$-%&-)\
+npc16256_gossip41:216 !'.:-(&./%:=&.&&/-(=&<);/'/.%%<-)(.$&)=&(-$$-/%%/;,@=&%-&*%&.+B:*=+&*&?&-'+&<:'\
+npc16256_gossip42:137,218 #+..):'$/*'-'F'-('B)($/+=-</,;&$'.&%*.%%A($%-/)/$&;),+':-<A&*>.)*%/L?&;J:A';\
+npc16256_gossip43:159,188,345 %(%/&-E%)%A$'+-**'@)B&-.$(&?$&/%%;%*%,C*/%%(*(,/%.:&*<&(;/-(&&;<T&$>'/I((-<,G&'/'+'E/\
+npc16256_gossip5:70,109 $.:&:.%/$'()*+&),D)+&.&&$(&,I+$&(-/&>.%&>*')%+%\
+npc16256_gossip6:65,143,178 !&&)+.&G(;-+$,F'$)('&('>()'&*:&)%)/,C.)(B%)',-)&&+'A;%\
+npc16256_gossip7:62,146,188 #&&)*-%@(.-+$,J'$(''%((/*+('-?&+%)/,J;-*A&)',;-&';(@A&\
+npc16256_gossip8:0 $<+&&--%+=$&=(\
+npc16256_gossip9:0 !'?%&.+@%&-$\
+npc16261_gossip1:0 #')'*\
+npc16263_gossip1:0 #((%\
+npc16263_gossip2:24 #&.-,C)+&.(+%:\
+npc16264_gossip1:19 #:%(,<&&')&(+&%'('-%')\
+npc16264_gossip2:51,90 #'$-'/&'')%($/%%,?%'+(%$+.'$),;'%\
+npc16266_gossip1:19,43 $%=,=%+%&(&$,?:+%&&/\
+npc16267_gossip1:0 %B&%*%&&&$\
+npc16267_gossip2:25,50 $*%%#&-,?*(&%$'-,:&$<$%)%$$;%$)/%%%'*$=(\
+npc16268_gossip1:n31,70 %-)#&(%(,B$'(%&$':(&%+,>;-%)%&=%/\
+npc16269_gossip1:67 #(/($@&.%A%&D,A&&\
+npc16269_gossip2:0 %(?&'(%&\
+npc16270_gossip1:25 #%'(%.,B*%'('(?\
+npc16271_gossip1:0 !((%@$'%)'%%'\
+npc16271_gossip2:0 $%C$''.%&\
+npc16272_gossip1:42 %'%.*+)%*'),;%%$'%-+$\
+npc16272_gossip2:0 %%&)%%/\
+npc16275_gossip1:0 $&'+A\
+npc16275_gossip2:52 %($$*%(%('<'>,D&'%-'$(=\
+npc16276_gossip1:0 #%)'&%/&-%\
+npc16276_gossip2:25 $#&%(%$)',='%*\
+npc16277_gossip1:0 !;%$-C&&+&'%(\
+npc16277_gossip2:44 #)+$<%%.$%/,@&':$&&$&'\
+npc16277_gossip3:0 ))'(-&%\
+npc16279_gossip1:0 $%+&'&.<\
+npc16279_gossip2:19 #;,D%&(+-$\
+npc16280_gossip1:0 #$&%?$&'%%$'$\
+npc16280_gossip2:0 #''&C&$***$%&%$+@\
+npc16283_gossip1:102,122 &(:'***$;%&$)$%*(&$$%%$(;%')%)+$%',A.'&&,?&'&&%+/<&-*%\
+npc16284_gossip1:38 %&&%'$(%&('$%%+,;/%%$$\
+npc16284_gossip1_m:47 %&''&%/&''*$&%:,<<'&$'\
+npc16284_gossip2:39,62 %&&%&%&%%''$%&),A='$$&,>#&*%$(($(-$'%&%'\
+npc16284_gossip2_m:41,63 #%&%&$-%&'($%%-,@;&$$&,?#&-%$))%(.$&%&$&\
+npc16287_gossip1:18,70 #/,C%%//$$A%(($%%+,?$&'(&&&'+&$$(%%-\
+npc16287_gossip2:28 $&'($'.,A$(%'&&$-)$&**&<%&$)+$$\
+npc16288_gossip1:17,69 #'),A%$(%#-%*%$(.%('+%%,?%%.%-%&)%)'*%%(.&@%*'%.;(&'\
+npc16288_gossip2:23,45 $%$(&%'&,>(((%%,A'&(&'%(-$%(>%'/<%\
+npc16288_gossip2_pf:26,48 $%$(&&(',A')(%%,A''<&&%*-$&(<$(:?%\
+npc16289_gossip1:85 #%%$%)&+&%(&+'?%&%':%'&+'*,H%(%/&&).$&'%%&($\
+npc16289_gossip2:66 $.$&'%&($(%&B-%''&*&,B:%'%%$*A')%#&%'$\
+npc16289_gossip3:67 !=)=%+$&&()$%*%%&'$$$,F%)%*$&%(%$%+$%$*$/;($$\
+npc16291_gossip1:19,70 #%%&+,?$'%:;$%+)$$)'&',@%&'%+.&+%%;$'%\
+npc16291_gossip2:55,90 !*-$%-'%'$+>%+%%,?&'';(&&',C&%%**%-$&%(%\
+npc16293_gossip1:16 #%&%,C%%%)$(&&*%$/#%(%%+&(\
+npc16293_gossip2:39,103 !(%&(&$*#%+<,>#*$$%&?$%($%+&&$*($'%%%,E&&%@\
+npc16295_gossip1:0 %'%&''%)&$\
+npc1632_gossip1:47,90 #'%*'%%?+(%%&,D&**%)(&'$'$'%(,?$&%&#'&)\
+npc1632_gossip2:26,53,104 #@),F%'(*(&(,<'(%()%+-$'()+$,C*$?**;):*\
+npc16362_gossip1:51,100,142 #);*%(&/%-*%%,A%+:((/*%&'%)),/&'%%.#'($+.&*,/-%)\
+npc16365_gossip1:43,75,108,168,199 #&$)$&'$')/%$($%,@$&%$)&'+%.',+<$%*#':,@')&'%%)$&-*'+(+'*&,=&$&%($(=,?)$&(#&=%$'%%'\
+npc16365_gossip2:46,77,111,177,210 #'%($&'%'):%$($$,D%&%$*&'+%*&,-;$%+$'.,A'+''&%)%&.<(-(*')&,='%%&)$(<,B)$'($&@%%(&$'\
+npc16366_gossip1:18 #&&*',;'%#&\
+npc16366_gossip2:0 !&%('&$')\
+npc16366_gossip3:9 $,>&%%\
+npc16367_gossip1:19 #&')',=(&%'\
+npc16367_gossip2:0 !'&'.&$%*\
+npc16367_gossip3:9 #,>$$%\
+npc16376_gossip1:31,47,55,65 %(--(*&,<&$'$%,<,>,A:'$&(%&$'&'%$($%'\
+npc16384_gossip1:19,59 !%)%,E%%(<%*(&%(,D%:%%*((;&>%:%$\
+npc16384_gossip1_f:16,53 #%*%,=%%)*&+'%&*,C%;%&**(<&<&=&%\
+npc16384_gossip2:15,38,81 !%((,<%*-',B$'#''%#($('%(%&%,F$&'%*%.''$%\
+npc16384_gossip2_f:16,41,88 #$)(,<&--',B%+#((&#(%((&(&&&,C$&(&+&+('$&\
+npc16388_gossip1:40 %%)&()+/$%,E&%((($)\
+npc16388_gossip2:37,68,109 $&&)?&/,D%&%+&&$*%#%,?%)&#&('<),K(&\
+npc16388_gossip3:24,44 %$&'%-$,@(&&)%%,:$%%&'%&\
+npc16395_gossip1:18,58 !&*%,B%$)+%.*&'*,A%:&%+))+&-$;$%\
+npc16395_gossip1_f:15,52 $%)%,<%$))%+'%&*,D%.%%+('.$(%.$$\
+npc16395_gossip2:17,40,87 !%)(,>%+-),?%)$''%#)%)(')''&,@#')&-%))($'\
+npc16395_gossip2_f:15,42,88 #%(',=%-+',H$($&'%#(%((%)%'%,G#&&'+%-(&$%\
+npc16397_gossip1:52 $($-%%);&/)),H%((/*%$A)\
+npc16399_gossip1:28 !C)-,?:&)$&%+&%-%&)%\
+npc16399_gossip1_f:28 #?*;,=<'-%&$:&':''-%\
+npc16416_gossip1:27 #''$''),E'&;#&'&\
+npc16417_gossip1:17,27 %&($'&,-.,+&'$'+\
+npc16418_gossip1:0 #')&%+.\
+npc16426_gossip1:28 &#'&)&',G$&&$'%;&#+&\
+npc16433_gossip1:17,56 !&/%,<%%);&.)&'),;&:&&-)(-&/&=%$\
+npc16433_gossip1_f:19,54 #%*%,C$%(+&*($&(,C%-&$*((-%)$.%$\
+npc16433_gossip2:17,43,88 #&*(,=%-+(,D$*$%'%#(%*(%)%'%,C$&(&)%-(($'\
+npc16433_gossip2_f:19,45,90 #%)(,C$++',H$($&&%$'%((%(&&%,F$%'%+$()&$%\
+npc16434_gossip1:14,53 !$)$,=%$(-&+(%&),F$.%$*('*%/&;&$\
+npc16434_gossip1_f:15,46 $%(%,<%%'(%)(%%),>&/$%)(')%($.%$\
+npc16434_gossip2:11,32,71 #%'(,(%*+',@#'$%&%#($')&)%&&,=$&(&)%&*'$&\
+npc16434_gossip2_f:15,36,76 %$(',<$)*',@$(#''%#'%((%(%&$,@#&&&)%-(%$%\
+npc16435_gossip1:28,75 A'+%,?%&*?&/.&'*,@%/&&/*(*&-%<%$\
+npc16435_gossip1_f:21,61 #&*%,G%%(/%*'%&),F'/%%*)(*&)%;$%\
+npc16435_gossip2:23,52,106 &'*),C&.-+,E$)$*(&$)%*)%*&'%,J$'*(+&=+($'\
+npc16435_gossip2_f:15,38,78 #%(',;%++&,D$(#&'%$'$'(%'%&$,C#&'%*%/')%&\
+npc16436_gossip1:23,62 $&:',B&%**&/)&&*,=%/&%+)(-%-%;$%\
+npc16436_gossip1_f:16,58 !'*%,>%%*;&-(&&*,@';&&**(;&;&=&%\
+npc16436_gossip2:22,51,101 #%*),E&-+),J$*$'''#)%*(&)%(%,F$(*&*&*('$&\
+npc16436_gossip2_f:18,43,87 !'**,=%-*(,B$)#)'%$(%(($(%'%,B$%'&*&-&'$&\
+npc16439_gossip1:35 (%=&:%,E*)\
+npc16439_gossip10:n23,54,91,104,119,146,197,225 %$<),?..-(%#,B$.=&#.,K%%,?%%'%,=%')%'%)$%&,;&$;%)%%(*%(:%%$,B%'$%@),='&*\
+npc16439_gossip11:n29,36,88,118,133 %(/.)%,>,:%($$?-%%*)./(,:))'-&,G%&%)%,.-%&'&)&('$&'B%&+&E/&#'-$%\
+npc16439_gossip12:50,91,148,170,179,198,222,243,272 #$&&$%%&(($$-$$-*(,C&&/%'$**$$*',A&-&:%-%?>.,B&(&&,G&)%,',R<*%,B*$',I%(($(%,N$/&/\
+npc16439_gossip13:69,122 #%)&($&F$*$(&-+%&(',H'))&&&*B&&?,B)(&(\
+npc16439_gossip14:30,48,103,152 #%)$+&$-,B%%,L('-$*%%%+&-%$(&%,J%'&%%/$&+%<$%-,@&&)$*&$.%-$)(-%&)$+%*%)\
+npc16439_gossip15:26,82,103,130,198,232 B&$,F'&$+$%(A$&%&'%$-,I$/&,E%'$(''&&,B'$&&*%)'%(;)$'*+%+)$&,@)'&@''',?'&)%+\
+npc16439_gossip16:42,61,84,114,172 $&)%$(&%(#&)$+,D&)(%,?%%%(*,D'%*&<$'%,>'''=#&D&+'%&(,F%%;%%$'%'&=@*:':-\
+npc16439_gossip2:26 #&:&',F')%&*$''-%$(*A-'&/\
+npc16439_gossip3:58,148 '.%+?#+$%+'$%*,J#'$:(%A-%%-&&')%+(@..,E%%'%'%\
+npc16439_gossip4:80,117,162 #%'++@'A?%+<&)%,K%&>$/&%*,A%.&:/%&')&&,A%%''&%($%(:@&%*%D&'$\
+npc16439_gossip5:32,95,218,237,267 #%:%%/$%,E':&'&/*$(>*&)$%),@'()%;-%'&)/(>%:<;'*$&)(();%&$''&,B$%&,J%()%<*,>%.$'\
+npc16439_gossip6:39,80,120 #%'&$(&(<',G%)/($'&<,J%*&%.&%*$%'%,D%'%-%&(%#*$&>'(*@%(\
+npc16439_gossip7:n28,121 %)-/,E*%(B'%*%%.:(+(&//&:$%+,D%(&+%'<&$-%&\
+npc16439_gossip8:n55,70,101,115,155 $'/:)%%<-+-,B-#&,=#&%:).,D#'$,@&((+'+*$*$%,>&%;%&&$/%*\
+npc16439_gossip9:30,135,183 #(''?,F%%-)$=+.;+*&='=%*+&&'%%)%'&,A&/)%&$-%)$'$%(,F\
+npc16442_gossip1:45,80,130 #&&(%&)#&$=&%,K+(;&(;,?$($(%+<'-&.%,E'#&#\
+npc16442_gossip2:25,59 %$%$'&-,A%+%*%+$($&,A%%.&'$(.*$.*$&$'\
+npc16443_gossip1:62 #$&&%:%&%*&'%('.$),P*+'%+$:';\
+npc16444_gossip1:27 %$'&(%(%/,-+#&\
+npc16458_gossip1:36 #')*-$(.,C):-%@&.-&*'\
+npc16458_gossip10:0 #%+-'&+$%:B<%:$%\
+npc16458_gossip11:0 #/)%%*B))$.\
+npc16458_gossip12:0 !;(%&($$*%$+@'%)%\
+npc16458_gossip13:0 #%/D%*'$);%\
+npc16458_gossip14:0 #/.&%+$%**($%B$%)*$$\
+npc16458_gossip15:0 %:&&*&.'\
+npc16458_gossip16:0 #*:)#%*-$.\
+npc16458_gossip17:0 #/+%&)$$**)$%B$'((#$\
+npc16458_gossip18:0 !/%+$$'$%*($D$$*$\
+npc16458_gossip19:0 $+&&*$&*:'$%\
+npc16458_gossip2:40 #:%=&&%'$(%,B%''%(<'$&-%>%()&\
+npc16458_gossip20:0 #%*%<%+$%;)#%+\
+npc16458_gossip21:0 !.+(+)-$%;%+*$%\
+npc16458_gossip22:0 #$+*%&($%*$$)<&+-$\
+npc16458_gossip23:0 #%+%*>-&-\
+npc16458_gossip24:0 #$+($?*$&*E%%($$\
+npc16458_gossip25:0 #%*%;(%C%%$-(%)=$%-\
+npc16458_gossip26:71,158,218 #;+.%$+%/.(&-%+(&,FD*&)%$(*$%-)<&)&+($.-,E'<(%%+A*%*/$,E(*%&'+*%*$$*E%%+&%+%#%(%&;'%&)$$*\
+npc16458_gossip27:101,200 %&%*).($$)>%')%&.%$+@%&($(+&&*,A%%+%&)&:%)/$'')*.$$)$$+:%&'&'%+,B(($%&)&%;'&%?/*%\
+npc16458_gossip28:75,161,242 #@$'&+)=-#+&/-($($$,D+%&&$++%++%$C%**-%.$%--,>&*+)%:@&'%*-.'$'&-*,D%$&&.'-*+$@)*&)#&)\
+npc16458_gossip29:131,223,253 #:&%/+'%.('-(%(?&:++&*'?=&.&+/,B%:+$@'-($%)B%)+%$)$$>+,E%:*&'/&,-*'&@-+%+%&B%.%%*)D\
+npc16458_gossip3:0 $%(.%/%$'\
+npc16458_gossip30:84,140,226 #/($**%?<)'%$/*.$%'(;,>@%(.)%(.)%($+$$),+)%+.*>*&&**-&+&-+%(&,E-(%'+<>'*%.)%+\
+npc16458_gossip31:66,184 #$;%%=*B)($+*%/,>.'%*A%:%($)>/CD%$?$%(:-$%,@@$:+&-$$($=($;/'%)%&*/$$:)\
+npc16458_gossip32:57,135,184,221 #($'#&?$::')%)%),?$-(%A%(($&*&%)>-/-+%,-/.'&-'@%'',A%($'+A$%,D/*&*%%@.A&(/&%=(+$%@&&;\
+npc16458_gossip33:88,177 #.%'@:&%$*+)&D&$%-.&*,C$#++%C(*B)$;=$$+>(,B&$))A'(/A%$*&($'+$$*'%C&$'-'-):%&&+-%)\
+npc16458_gossip34:37,125,184 #%/&&$*&*&,E%%)$&+*'%(=%+/&.'$;$$:.,C%:$/$'.@.$.$,G%)(&%&.$+.$&**.&(%\
+npc16458_gossip35:70,157,200 #*%%(*$-?-*$%-+($$-,@%.<?*$.($)>%&#&(+/%+',>-=$**&*&%(,?*$&*+('%%/-$/.%(.%%-:%'%)$-'$+'*\
+npc16458_gossip36:38,115,187,246 #:%$$$&+*),E$)<%$+)$D$%'+-(%$>,H**':$&*//A*$<+,A$$(%('@$//)$&*%),>')%B%&<)/*)$-+;&'.%&:\
+npc16458_gossip37:65,141,231 $.$(*+:&%)*(%+'%*,D/;$%:&/-%-)+H$,D.)&%%.)%*;$-%)@/$$=$&-,B(-$:$%-+%/:-:'*$$)$&)?:'-:%)\
+npc16458_gossip38:77,190,219 #'>*$(%%/A($&/=%*,F+-+$$/;*F%B$-+$.<&;&&$(/%,;)/%)&(%,=>+&:%&')&%*++;\
+npc16458_gossip39:97,196 $'%-($%*'G'/>)*%%'%*&B%,F/&+%*%-'':&*%'&($:<'%%%-%)$-,A.&-:$%/E/&%'&.&-+\
+npc16458_gossip4:42,87,140 !$%&$*%=&((&&,C($&&&*'?%($'%,A&;%')#'/&&';+,?+'%*%B)*/\
+npc16458_gossip40:106,176,231,304 #'%-):$(%*=($'@-%(('*(;).&,G'%.(*&*%D(>%&+$,J*&+$(&-%+%&.&%-,@%-+?(($%.B%-%+*$,B&'<%+*$-%%*(\
+npc16458_gossip41:199 #%*.*)%-+%;@&)%&--(=&:(:-%+.$$=-+'-$&'A%&)$%*/$$+:,D:%%+&&%%**:/</)%(%>%'%)&./%\
+npc16458_gossip42:116,192 !'**))&$-)%(&E'*(%E(&%+':)--,D&$&+%%(+$%?'$$+)(>%%:),=%-'.-%&.*')%-<;$-C*?&:\
+npc16458_gossip43:126,157,272 $'$(%)A%'$/$'()()%B(A%**$&&.$%*$%.%(%,C).$%')),?%-)$'.%'--/'%%/=G$$:%+G&&+.,'$#%#%#.&\
+npc16458_gossip5:56,91 #'+&*-$-$&')+*%),?()&+&&#(%,G:$%&+*'@<$%=(&&#)$\
+npc16458_gossip6:49,114,140 !%$'(+%?'*+*$,B&$'&&%'';&(&%*=%($'*,@*'&<%&&,*(%%)'B<%\
+npc16458_gossip7:51,121,151 !%%'(+%@'-**$,B'$'''%''=&*%&)<&*$'+,A+)'>&'',))%%)'?B&\
+npc16458_gossip8:0 !;/%%)($*<$%+'\
+npc16458_gossip9:0 #$/&$))-$%($\
+npc16462_gossip1:0 $=%**)'%+*%:&%'%+%&':?%(%\
+npc16463_gossip1:32,123,154 #%(.$($=,>*.$.%%=$%/+)%%'$@&*)%('),C&()&$%.%,D%&&&%\
+npc16463_gossip2:27 #')$'&%(,C%-$&'%(;&+&$%'$-&$&&)\
+npc16463_gossip3:39,80 %'&%-(<%($,A&'(*%&%/$'),D(%()#'&&&%%;+&\
+npc16463_gossip4:44,81,96 #$(-&$%)&&%&'',I'%&)%%+(%&,G)%%',/''%'%%'%%$\
+npc16464_gossip1:0 #&))+$'%(%'+<\
+npc16464_gossip2:59 %$';&)&.%'&(+':,E'&%-%'$-'\
+npc16464_gossip2_pf:55 %$'.&)&*$($(-(;,@'&%*%'$-(\
+npc16464_gossip3:n58,96 #'*)-$'%)&).<,K@*/,S%/*/%\
+npc16476_gossip1:0 #'()<&&/'(\
+npc16477_gossip1:0 %%%'%'&+%-\
+npc16477_gossip2:37,67 #('*%<%*,F$'%&*%'&$,E(%%&\
+npc16480_gossip1:52 #'(:&(;(&:&,J%*$(-)%>&)&%.''(&'\
+npc16499_gossip1:19 %($*,@('&)%-\
+npc16500_gossip1:52,73 #%;$%*&+()$*)'%,C%&%%(%,A%((\
+npc16500_gossip2:33 #&%>&'',I$%%(&<&)(&$*\
+npc16501_gossip1:0 #&'&$%.<&%+*\
+npc16501_gossip1_pf:0 #&(%$%*>&$*)\
+npc16502_gossip1:32 $%%))').&,;&'**/\
+npc16502_gossip1_pf:39 $%%)*)-:(,A%'+-/\
+npc16502_gossip2:51,72 #*&.('+(:$'&%',@+/%%,=$(+\
+npc16503_gossip1:0 &$')=&%%&\
+npc16514_gossip1:0 $*&(:)%'&%\
+npc16514_gossip2:26 %((*(+,<&(&%%$\
+npc16519_gossip1:0 #('=''*/='=%'/\
+npc16519_gossip1_m:0 #&'(%'*-:&<$&-\
+npc16519_gossip2:30 $*.)'*',;&*:@/+;::&\
+npc16519_gossip2_m:22 #%''%&%,B%&*>()+*(%\
+npc16519_gossip3:54 '&-))')()(/(%,D')-'$&(*\
+npc16519_gossip3_m:36 %$*&&&&&'%'%%,B&).%%)''\
+npc16519_gossip4:36,53 #);''&'+,C)&),=(*&&-<&C$*(./&-\
+npc16519_gossip4_m:30,43 #':&&$%&,D'$',;&'&%)*&=$&&.+%)\
+npc16519_gossip5:0 %$)@$*$&$*(/&.\
+npc16519_gossip5_m:0 $$'D&*%%%)'/&+\
+npc16519_gossip6:41,75,110 %>&.&&&+*,?')-(B,A(-'*)(',C()&*$\
+npc16519_gossip6_m:32,61,88 $-%-$%%*(,?&)*(/,@()%(%'&,C'&%*%\
+npc16519_gossip7:63 %$''(**%$-)'+-,X$&%)H&%($'$*\
+npc16519_gossip7_m:49 $#&&(*%%$+)'**,I$%$)?%%'$&%*\
+npc16519_gossip8:n16,79 #%)%,?)+)&/&-(D)%%),F&'(%\
+npc16519_gossip8_m:n16,62 #%)%,?(*&%)'*&=&$$(,?%%%$\
+npc16519_gossip9:n17,81 #%)%,A+-(&:'+'E(&$),D'&'%\
+npc16519_gossip9_m:n17,71 !&+%,?)+'&*&+(='%$),D&&&$\
+npc1651_gossip2:64 #(*+<'&&'&')%(&&*#&*$,<'$($&&*&\
+npc1651_gossip3:0 #&&'%)'+$:/$&'(&'%\
+npc1651_gossip4:0 '%)*:/\
+npc16528_gossip1:68 %%').(&B$'(()/&),G';&-)B%()+$-$%(&\
+npc1652_gossip10:21,61 !+%&%)%,:))*&$$*$%/%$,A((&/&>%('\
+npc1652_gossip11:55 #)*/-)$($%)#%.%$,E'&%&'$%%'\
+npc1652_gossip12:11,52,86,131,187 %,A<%(&'''$$'*,A*%$%+&$%'$(,C.%*%*$?)),D&'%-(#%&$$<$&$%'%$$%-,B('&'%):%%*\
+npc1652_gossip13:38,59,142 #)''-+))$',?$&'&)),/)>'$&/)%(&&%.-(&(;&&),G&&>&&'%/*&%)$&-%\
+npc1652_gossip14:83 #*$&-:&)$.(/#%-&*$&/&$,Q$())&$)\
+npc1652_gossip15:60,161,202 #<?::<*&&,J&)&$(-%*(/*$&*(%&F(%+&?&&*%,B(&/)$&($%,Q&%-)&%$&.B('%.&\
+npc1652_gossip16:17,35,47 #+&,A)*',>*,<&%'))*)+$-&*$%-($(&&\
+npc1652_gossip17:63,104 #<'**)*+$$(%:'((%,A')%&.**&&%,D&%$('$))((\
+npc1652_gossip18:72,93 %+%*:A?;A&($,D)&&(,C&')&'(/+B-&'&%-&\
+npc1652_gossip19:43,109 #*)'%($+(*$*,B%&)*-&).$%'%$;$')'$%,E*$%)((&''($\
+npc1652_gossip2:24,72,109 #&%%*%#',B(:'&$%&%)$.$%($,C$$'%$&$.)'%&,D&%&(*&$)-C'&$(%-?''$&'\
+npc1652_gossip20:52,65,87,162 %$'(*;$($%&('''%&,B+(,-;,K&%%&.%%%)$%*%;*%E%(&-,C)$$&-.)(-\
+npc1652_gossip21:22,63,72,84,118 #''$%#,H$''(%%%&*$($(&&&,=,=,F&%'*%#($%-$,B$&&&'%(/%$(%&#'$$\
+npc1652_gossip22:38,81,111 #:)&)*$%:,?&&$%%')&%))%-),?*:&&%'%&,=')%.((*$%'($$;%%:$\
+npc1652_gossip23:51,117 #&'%$''$>'%$&$%-%,F$&)$%*$.$%/':%&'%)&&,J'(*%$&::&(/\
+npc1652_gossip24:32,86,121,158 !+$(.+&,C)*'%*%%>'+$%,R&-%;'&%&,D(';%)*&&,C''($.-''*\
+npc1652_gossip25:0 !(*.*+%.&-$%<&$%;((\
+npc1652_gossip26:0 #=%+-&&*'%'$%-:\
+npc1652_gossip27:0 A(.%&\
+npc1652_gossip28:0 -+\
+npc1652_gossip29:79 #()%)-*::$$+$$+&/&%$%/%%,?$'&(%'&%&#\
+npc1652_gossip3:15,41,93 #*$(,/(&$&$&-%,@')%$(%$<'/$%*$,I&'(&-($&.&$(#%>'&''&.=&*:\
+npc1652_gossip30:40 $$%:%%*%%-',E()%'A%')(**-%*\
+npc1652_gossip31:30 !%(-(&.,B%%(%/$$)'$$.&-$$+;\
+npc1652_gossip32:25 #**%&,G$(%);%%$$+$%.&A#&<&$\
+npc1652_gossip33:52 #'+%-'.)*('+%,B%-&%&;&%\
+npc1652_gossip34:30 %'/)%/,>((&%#*$%;&%\
+npc1652_gossip35:33,59,107 #*:%''$$(&%,;(%%&%%.&,<&/%-%*%>%%*%,@'%'$%*'%-<%')&$$&.>&*((\
+npc1652_gossip36:19,52,96 #*.$,='%&.(%)$&,B%%)%.('$%'$$*$,G'&%$(//.'*B%&\
+npc1652_gossip37:0 #%&)+//$$($%-&?$%/($\
+npc1652_gossip38:52,120 !(*(<*%;'&&($&,@&&(&$%($%*$/%%(%:%'%-,L&&&*'%/.&):\
+npc1652_gossip39:0 #))-%$&*/$''%-%>$%;%%\
+npc1652_gossip4:34,45,77,112 #)%$'.*')%,<,D&/+%/&,A/+/&(%,F'&<&$?(%'*\
+npc1652_gossip40:0 #*<%+)?'(-+/+'&*%:\
+npc1652_gossip41:18 $(&,E*%)%&-&()%/%$+$%:%%\
+npc1652_gossip42:21,66 #&&&-,@(%*:%$)''($%,G*%$-(%)%$\
+npc1652_gossip43:39,109 %%(%''#-+$%,H&%&%&%'($()%%B%'%&(%%+%,J)(&-)&%:-&'$/.'+\
+npc1652_gossip44:43,87 #(-$*($*.%$,H&&(%%#)($($%:$,G'%(/&$;%('+$&\
+npc1652_gossip45:0 %(%&*\
+npc1652_gossip5:19,86 #('+%,;?&$'$+--$'%$%:$>%,E'%;&\
+npc1652_gossip6:19,97 !'$&$&&%',+@$%&'(-%)%$%-)$$+%*$%.&$,G&&$'*(*$+'&\
+npc1652_gossip7:29,64 &*&))-,@).$$)&$$-&,?A/')%)$:%&&(&\
+npc1652_gossip8:84 $-)%)**)+$$('.$$.%+$&/&$,J&(*%&&+'+\
+npc1652_gossip9:27 $+*&&),@'%&/&#)/$%-&*$&:%%\
+npc16535_gossip1:22 $($%*$%(,:$'*&%(%&<%'\
+npc16542_gossip1:0 %$(&>$(%%*\
+npc16543_gossip1:33,76 '=(&$&(%,@(&%:+$@)&,A&*%'(%*#&\
+npc16543_gossip2:13 $),=$&%)%$)$\
+npc16546_gossip1:0 #)/;\
+npc16553_gossip1:0 #@/%'.\
+npc16554_gossip1:0 ?&%)/&$+B+*\
+npc16568_gossip1:22 #+%$/$,<%&%%&.%\
+npc16574_gossip1:15,52 %(',<'+%.&%%+$#),?%.$.'&'%*%'\
+npc16576_gossip1:30,50 $=)>,?&:(,?.+%''\
+npc16583_gossip1:0 #&&(&-)%*(%&&\
+npc16584_gossip1:20 %''),@(&&&%%($%*%&'\
+npc16587_gossip1:0 #(&&&'\
+npc16588_gossip1:0 #(&-(.)&+)&)'\
+npc16602_gossip1:21,53 '%(&,F*(/:,E+.%(\
+npc16603_gossip1:16 #+,B$%)B&)()';\
+npc16610_gossip1:0 $+'#\
+npc16615_gossip1:36 %-$%*;+,C&'%'\
+npc16615_gossip2:12 #,D&'($$*/)+%\
+npc16616_gossip1:38 $:%%+:/,B()%(\
+npc16616_gossip2:16 !,N(()%%):)+'\
+npc16618_gossip1:0 %&E&+$;%&+\
+npc16621_gossip1:0 !$%)&$;(($'%%'\
+npc16633_gossip1:0 &)/%%:'%&&;\
+npc16634_gossip1:0 #(<*%.\
+npc16639_gossip1:0 $%&$*%:$&(%\
+npc16640_gossip1:34,67 #-&;:,G%&(''(''&,D$%'%'&/%&)=&$&&*%)\
+npc16642_gossip1:14 #-,>&-*%\
+npc16644_gossip1:22 $$%*%%,E\
+npc16646_gossip1:0 &$''&.&+\
+npc16646_gossip2:22,48 '%<,B$-&&(&$,AI.$&'<\
+npc16647_gossip1:26 #')&(),C&&*/:\
+npc16647_gossip2:0 %$()&-';\
+npc16648_gossip1:0 %$'(&+&/\
+npc16648_gossip2:21,44 '%<,?$*$&'&#,B?)%%&.\
+npc16649_gossip1:0 %<%':%'&%%\
+npc16649_gossip2:26,52 #+%$$&+,C*&%%$&-,?&$=$%)%$$:$$**$%$&)%.(\
+npc16651_gossip1:66 #(-)%:&/'=$'E,D((\
+npc16651_gossip2:0 $':'&($(\
+npc16652_gossip1:54 $&+($/%*%:%%D,=&&\
+npc16652_gossip2:0 $':'%)%&\
+npc16653_gossip1:49 %&+'%/%+&:$&-,>&%\
+npc16653_gossip2:0 %(/&'*$&\
+npc16654_gossip1:0 &%%'-%+%)C&.&<&*\
+npc16654_gossip2:66 %%$;%&%$#+(&'+$)%.$'$&),A$&(%$&%\
+npc16655_gossip1:0 #>%%%(&)$&&$&'\
+npc16655_gossip2:34 %+%&.$&<,>(+<)((\
+npc16658_gossip1:0 !%((%%@&+%\
+npc16658_gossip2:31 $$'')%$*(,C('*\
+npc16659_gossip1:0 $&+*$&>%.&\
+npc16659_gossip2:41 %$(')%%+?,G''.\
+npc16660_gossip1:0 $%;($&=%;%\
+npc16660_gossip2:42 $$*)+&%+>,D''/\
+npc16662_gossip1:48 '($:+/-&-':,)&%&*%./$\
+npc16662_gossip2:0 '%'*)&;\
+npc16663_gossip1:26 %$&.'%,D\
+npc16665_gossip1:18 #=,A$%(*'+%)%$/)\
+npc16665_gossip2:15 #:,>$&*'$/)\
+npc16667_gossip1:21 $(%%-,@&'%&%(**\
+npc16669_gossip1:15 !'),@$%&%'%--((%%(\
+npc16672_gossip1:24 $%'(%.,?)%&'-'<\
+npc16672_gossip2:32 $'$*%&+)*,=&&$'\
+npc16672_gossip3:21 &-%),>&%&\
+npc16673_gossip1:25 !%')&/,@*$')(&<\
+npc16673_gossip2:34 $'%+%'-*),=&&$'\
+npc16673_gossip3:18 &)$*,<&%&\
+npc16674_gossip1:25 *%&(%-,>*%&('';\
+npc16674_gossip2:32 $'$+%&*)),?%&$'\
+npc16674_gossip3:19 &+$),=&$%\
+npc16675_gossip1:0 $**&;%(%*&%%(\
+npc16675_gossip2:0 )'C%((.%&\
+npc16676_gossip1:0 #+%$.C&%&%(%*\
+npc16676_gossip2:58 #//$>%%.$&;,O&(.%&&%''\
+npc16676_gossip3:0 '%'(&%&\
+npc16679_gossip1:0 #&)+B\
+npc16679_gossip2:61 '-%#=&)&'(;&?,F')%+'$(;\
+npc16680_gossip1:0 $'*-B\
+npc16680_gossip2:60 ')%$)&(&&')&<,]''%>'%(<\
+npc16681_gossip1:0 !&)+J\
+npc16681_gossip2:46 %)%$(%'&&'*&:,E&&%*&$'(\
+npc16684_gossip1:0 %%*&&$+;\
+npc16684_gossip2:16 #:,?%%'*/%\
+npc16685_gossip1:0 $$*&'%+:\
+npc16685_gossip2:17 #:,A$%'*)%\
+npc16686_gossip1:0 $%+&($-.\
+npc16686_gossip2:17 #/,A$&&+*$\
+npc16688_gossip1:15 #.,@$*-*%()<''%&'.<\
+npc16692_gossip1:23 %$&-%&,A\
+npc16694_gossip1:55 #'?:+*%'&.%*,C&(&$/$-%*%%.\
+npc16695_gossip1:0 %%%*=%&&$%';(%%:%+\
+npc16695_gossip2:0 $$&)'(%:-%/=\
+npc16696_gossip1:0 $%%+>&%%'+('&(/\
+npc16696_gossip2:22 $A,C/-%%(%-'+\
+npc16703_gossip1:0 #&$&'%(%\
+npc16710_gossip1:36 #&:*&.&,G'('&&()\
+npc16710_gossip2:39 #&/*%%//,C$&)&'&+$\
+npc16712_gossip1:0 #''&+$&&)%%%&\
+npc16712_gossip2:0 %&;%'(+$'\
+npc16719_gossip1:0 #)%$+A%%%%'%'\
+npc16719_gossip2:29 $'&.%.,C%&&%&*\
+npc16719_gossip3:41 #(+$:%$*$$/,D%'*$&&$''\
+npc16719_gossip4:0 %$&)%&$\
+npc16721_gossip1:33 #()%'.%%,G'%&&(%MG&'%%%*&''&$%*\
+npc16721_gossip2:18 $<&,=&&%(&\
+npc16721_gossip2_pf:16 $.&,=%&$'&\
+npc16723_gossip1:25 %$&-'&,C\
+npc16725_gossip1:31 %$(/-),C\
+npc16726_gossip1:23 %$&-'%,?\
+npc16727_gossip1:37 #:%/%.%'%(,<(&+(.&\
+npc16729_gossip1:27 %%'+'%,F\
+npc16729_gossip2:50,108,157 !&&)$*$&A%&%)'%,D+%?$$*)%-=$(),F&(%-C&$&'&@&,+-&(&\
+npc16731_gossip1:44 #&+*+<'(&,I%&&)%:-%-$%\
+npc16731_gossip2:0 %''$&&-:)%%?'#'&%(%')&+\
+npc16731_gossip3:0 %%')/):\
+npc16733_gossip1:24 %<%%,E('&''\
+npc16733_gossip1_f:19 #<$&,=&&%&&\
+npc16734_gossip1:0 %$&(&/%\
+npc16736_gossip1:24 &%&*&$,C\
+npc16738_gossip1:17 %&$),?'&%(&*\
+npc16739_gossip1:0 !@-$&-\
+npc16742_gossip1:23 $$&+'%,B\
+npc16749_gossip1:55,74 #&=$&+%.*($*('$,D$&%%&%,A$&*\
+npc16749_gossip2:27 #&$>%%&,A$$$)&=%%(%$)\
+npc16752_gossip1:23 %$&.&%,@\
+npc16755_gossip1:0 %$'(>%-%)>%*%*%+\
+npc16755_gossip2:68 %%#<%&$$$-)%'*$*&+&(%(),@$&'*$%%\
+npc16756_gossip1:34 #%$'(&*<&,A$'().\
+npc16756_gossip1_pf:34 #%%()&*.&,C$&((.\
+npc16756_gossip2:47 #'$)'&;(;$&%%&,B).$%\
+npc16761_gossip1:0 %)$%(%>%@$%\
+npc16761_gossip2:0 #&'%$$(<&$*)\
+npc16761_gossip2_pf:0 #&&%%$)/&%))\
+npc16763_gossip1:28 '%'.'&,D\
+npc16764_gossip1:17 #/,A$%&)&*%*%$.)\
+npc16764_gossip2:15 #-,?$&)&$-*\
+npc16766_gossip1:0 $.'$\
+npc1676_gossip1:36 (&)&-'(&$,E;:\
+npc1676_gossip2:42,84,93 %(+'*)*'.&',:&''%B<',F,?;&&'(%(\
+npc1676_gossip3:34,57 $::%(''(,;&&%'%.,>%&%&'+>&\
+npc16771_gossip1:0 !%&)+/$$+%$\
+npc16771_gossip2:0 %$'(;&&&&\
+npc16773_gossip1:0 %$((+%B$'\
+npc16774_gossip1:67 #'*./'%(&')(%)'&*%%*%,=&%'%'%+'\
+npc16774_gossip2:0 $%'&%('*$:.%&'(%%%\
+npc16774_gossip3:0 %$')'-\
+npc16780_gossip1:64 $&(*:&&(&&(($('&)$&)%,C%$'$&&+'\
+npc16780_gossip2:0 $'&&%)'+%:/$&&(%&%\
+npc16780_gossip3:0 &%&((*\
+npc16781_gossip1:0 #$-(*%(%(%\
+npc16781_gossip1_f:0 $';*>)-+/'\
+npc16781_gossip2:0 %($=%*)>%\
+npc16781_gossip2_f:0 (.%<)=+?&\
+npc16781_gossip3:0 #$%)$$''\
+npc16781_gossip3_f:0 #&&.%%)(\
+npc16781_gossip4:0 (:*$*%(+\
+npc16781_gossip4_f:0 (%+%-(/-\
+npc16789_gossip1:49,94 !&'+#%)+='')$$,D&+''<%%*/*,@((&%<:&%.&%*&%<$\
+npc16790_gossip1:48 #(%)*%&B%%+%',@'&($*&$);&B&\
+npc16791_gossip1:72 #*-%-/<)'.)+&''#&(,B))'&%'&%'*('/&)&.%-&\
+npc16792_gossip1:52,73,106 &:*/(-;($%<,.&&)(,B$(&%$+(*&%,A.%/'%$()%)&\
+npc16793_gossip1:26,75 $'-&)&,@'($'/>%&+%*$,D&'*&(%+'(.'(&$-\
+npc16794_gossip1:0 #/%<%*/$%$+*&-#&'(%+%%@&->'*(\
+npc16796_gossip1:15,37 #(-,/&'&(&.,.%'%(&('):%%))$%&%)&+\
+npc16796_gossip2:14,36 #'-,/%&')'-,-$&%)&(')/&$))%%&%(%)\
+npc16797_gossip1:26 $$&&'&+,B&))%%%):\
+npc16798_gossip1:19 $%%'+,=+#&*\
+npc16799_gossip1:0 '%))$E');-)-'=%(\
+npc16802_gossip1:16,66,97,148 #&,G.&-&%%%($&@%%%(,?%&>%&+,B*&&)%+%%''%=&)&,>&%(%$)%(.$&'<%&:\
+npc16806_gossip1:25,66,85 #(;&,E+-:')&%(,F(((,B%'$')$;%'<)%+&)\
+npc1680_gossip1:75 $)/:<(&)'')(%(&'+#&)&,>($($'%+'\
+npc1680_gossip2:0 $%''$/).$;<$-(+&(%\
+npc1680_gossip4:0 (&')*:\
+npc16811_gossip1:16,65,110 $,J:$%%./;*&%,G($(*%-%%:((',?($)$'B%'$*%.\
+npc16812_gossip1:26 #*=)%,>'((%\
+npc16813_gossip1:35,54 #&*'%.&)+,?:(',;&)+\
+npc16814_gossip1:18,30 $'.,?$(,=)$%;$$)%(\
+npc16815_gossip1:30,88 #()%*&',G&'$>'$).%.%$%&$)&,D/%&$\
+npc16816_gossip1:53 !&)*(=%'+'%#)$,L-':%%%)$\
+npc16816_gossip2:47 #(%%%+.(&+)&,H':%'+%)\
+npc16817_gossip1:27,108,153,183,242 %.%?,@)%)/($%+$$B%%'%$B*)%:,A';%?<&),E*$(''='&,*%'A'%*.&'.+(*%,@')(&<'&)&%+-+()&*\
+npc16818_gossip1:25,102,140,180,253 $.&/,B(%*+'%%*$&?$%'$$B*)%/,B%)%/;&(,G)$'''L'%,=%/J'%*.%&-.*+%,H()(&?'&+'&*-+((%*\
+npc16819_gossip1:48 +/&-;-+',D)))\
+npc16819_gossip2:82,216 $F'/%.'*>%%;B&*,E&%.%'-'=/'.:$&-G&(&+**D.&*';',?P;*D)H/F&K)%;>\
+npc16819_gossip3:127,191 %'-&*%+-()+=%'*(=%*>A%.(.+)/,@?+%)<*>'((+&,C/((.((+(=@)&\
+npc16819_gossip4:88,228 #E(/'/(*=%&>C'.,E&%:&';'?.&..%'/G%(%-**?/&-(A(,>J&(@*=-D&E&%;=\
+npc16819_gossip5:85,138,208 %*/B'(&&+%-E$&.<&',@(.'(&;)<%(/,@(+(:@$&->&&,[@--+)*+'%&*?(:%%\
+npc16819_gossip6:151,207 #@%)%C&+)&(&GF+&#&')'(:$%%&*'>%%/&'$-&,DI%)</*,T(&*$&//&&.(C&)&\
+npc16819_gossip7:15,47,111,150,220 A,+'-&(+&&(,>+*)'-&+'+)%+$';,B'.&+=%%*,A(<'&%+@%/.**+$)&,;-\
+npc16819_gossip8:115,172 &%+'*%+-'));%&*(.&(>>&&)++(.,@>+%(:*>&('*%,<;)*.'&*(-;(&\
+npc1681_gossip1:0 %')*'$*)$&/$)(%&<'.*)%%\
+npc1681_gossip1_pf:0 %'*;'%**%&;$*($&:'))*$&\
+npc16820_gossip1:20,82,155 !A,A%(($+%$$&)$'.?&)%)*,<%&%%'%=%%'-$%%(%()%&&+%$*,E)%%'%*%\
+npc16820_gossip2:22,83,154 #C,C%('$A%#%&(#'-*&(%+),<%'%%&%C%$'+$$$)%'+$&$-$$*,A)%%'%+%\
+npc16822_gossip1:0 #)&&.%\
+npc16823_gossip1:0 '$(-''*+'%:&\
+npc16824_gossip1:15 #/,=$&'*'*%)%$-*\
+npc16824_gossip2:14 #/,<$&*%%/'\
+npc16826_gossip1:12,39 $(%,;''%%&%+(,;&&$%%\
+npc16827_gossip1:78,98,135 $)))*&/*&*<%(-%(&<'',>$&$:,@)+++%--,>(*+D%.\
+npc16827_gossip2:83,105,145 &+-*+%.+%+<$'+&)%;'(,A%&&:,B*-/+%-.,>'(*F&-\
+npc16827_gossip3:78,103,141 #(+))%/*%+;%'*%(%<&',E$)'.,G*)+*&-.,@')=&*(++\
+npc16829_gossip1:n29,69,104,115,148 $$%%;%$/,=$%'(+&&%&>,E&'$-%&%%-&,D%',:&($%&:&%$&$',;%.\
+npc16830_gossip1:n42,60,87,104,136,155,185 #&/$&;:',J)/%,:%%(&/$',A**(,:&&(''%.,F&)(,A&$(*&%%&)(,;%&&')+/%'$(-$&:%&'%*$-%(\
+npc16832_gossip1:51 %$'('-=(-$-%%&,=)*%'%'$($'\
+npc16833_gossip1:19 %+*%,<$&'-%'%&+&%*\
+npc16834_gossip1:0 $+('/\
+npc16837_gossip1:28 #*'(*$),?*:(((%&%')\
+npc16837_gossip2:35 !)(&((+&$,F*)($)%/%)%&'&\
+npc1683_gossip1:75 #)./A(&'(')*$)(&+$%*%,;&&*%'&.&\
+npc1683_gossip2:0 $'((%+)/%=A&(')&('\
+npc1683_gossip4:0 (&*)-:\
+npc16841_gossip1:45,120,155,205,240 #((<)*&&($%.,?&$;$&**)%:%*%=-;%%(,?(&(>'$/$,>%%.'/)+'&(%:,>'+<$&))$%,?()%)?'%)&*).'/)(&.\
+npc16841_gossip2:47,118,153,209,249 #();)*'%)%%/,?(%;$'))(%)$(%=+<&$),?(&);'%/$,>'&;':+-'&)&;,@&.>$%*)%%,A*+%(@)&*%-//&:*&'-\
+npc16842_gossip1:7,20 &,+'$(%,/--)'&%'\
+npc16842_gossip1_f:8,25 &,.($)&,=-())%&&\
+npc16845_gossip1:42 $*&:/?,H&/'%.\
+npc16848_gossip1:27 %:&$;,>()'\
+npc16850_gossip1:42 #)'$%%$$(')%'(#$),?(:%'&#'$\
+npc16851_gossip1:28,53 (%''%('(,=('.%+,?'(&('%%%(*%()&/(\
+npc16851_gossip2:29,52 >$&'%%&',;'&+$),A'(&>(%&%()%()'/+\
+npc16856_gossip1:21,43,97,116,142,187 '$&)*,='$()(%&$,+%$-&)%)%+%%($%+$%.$,<&%'&'&,;;'%%*,A%($)&'(/+#'),D&+&-'.$&)%&*-%+%\
+npc16858_gossip1:34,91,150 &'($(*''$*,>)'-'%)+&';(-'%%,?$((%%(%*%A&&/$$*$&,A>&$&&'&*&%:+$'\
+npc16858_gossip2:38 $(&%')$)'+,F('%%)')%@''%'()$&'$(\
+npc16860_gossip1:41,61 #B$(>$)(,A&$%&$,F%%&*%D%((%&+%($%B&&&&\
+npc16862_gossip1:33,87 #%)&'%/%',C%%*$(&&./$$.)&$,J$'(-%%)%)%)%%)\
+npc16885_gossip1:48,90 #%*$$+&;&)C,A$+('$-$&(%)$,G*%:*@$%:%&)+$%)''$$%\
+npc16886_gossip1:44,79,103,117,215,270,329 $$&'&*&%)%+$&,M%%$&&($&$''&',@&%-+,C*%,>$('@%./.+&D-*M:%%,C%)(%(%#<;&;',K%%&-(.'*-=&-,IB.L%'.')&&&*&(\
+npc16888_gossip1:39 #%&+&(&&+&',F&=>('&%*'M&+%.&%(\
+npc16908_gossip1:20 ;;,/'()%(%--\
+npc16915_gossip1:36 %')$&<)&:,/)(%%&+-%&&$%):$%%%%\
+npc16924_gossip1:24,45 %%&%''$&,@&'%$%&&,?'&($&*\
+npc1694_gossip1:0 ;A'C\
+npc16991_gossip1:0 &'):B\
+npc1699_gossip1:0 !*%$('=&&'&(%*\
+npc1699_gossip2:33 #*&;%/,F''('$;\
+npc1699_gossip3:48 #+.$<%$-$&<,B&(-$&'%'(\
+npc17002_gossip1:n45,102,140 %*($$:))*&+%,@:('.&%&'A%*)+,<&+'%+%=(,C+**$'%)-%'$--C()\
+npc17005_gossip1:27 $'*$''(,A%%:=$*$&/&*$'$&\
+npc17006_gossip1:0 (+.$$=\
+npc1700_gossip1:85 %*/:?(&''')*%);).%&+&,:)&*$''.'\
+npc1700_gossip2:0 #E''%=+>&<;%''*&&&\
+npc17015_gossip1:33 %$))((-,F$'&%%D%+%$+%$)*\
+npc1701_gossip1:35 '%(;+&,I\
+npc1702_gossip1:0 #-$.:D%(.\
+npc1703_gossip1:23 !;'+,?)*%*/\
+npc1703_gossip2:50 %@'D))%,N%)(&-+%.?)'(<'\
+npc17046_gossip1:40,113 $%&&*%//',G%:%%'&%:$&&-%?%$)+%%)%,C$'%+/&-'%&$''%$&)%+&+\
+npc17056_gossip1:0 %(&%'\
+npc17056_gossip10:11,59 #,B%((-<>'&.*,.(&+\
+npc17056_gossip10_f:19,76 ',M$)'.?/('/+,I)&.\
+npc17056_gossip11:53 #%'$+&)''$'(%)&%.$$),;'=\
+npc17056_gossip11_f:64 $%&$D%&&'#'(%)&%*$%*,H&=\
+npc17056_gossip12:43,77,96,112 !%$-&+$)<,N+$&&()%%(,E%$&%%&,@:*,.%+\
+npc17056_gossip12_f:42,79,114,138 #&&-%)$&;,O-&%')'%$),J&%&'%),X)/,J)B\
+npc17056_gossip1_f:0 &/&$(\
+npc17056_gossip2:0 VB&)*&%\
+npc17056_gossip2_f:0 )G$+)&$\
+npc17056_gossip3:0 #%%-\
+npc17056_gossip3_f:0 O''-\
+npc17056_gossip4:0 )(.''&E(C'+&+-\
+npc17056_gossip4_f:0 %&-%&%K&*%)(+'\
+npc17056_gossip5:16 #(,F+$\
+npc17056_gossip5_f:21 $=,F-$\
+npc17056_gossip6:0 $AG*\
+npc17056_gossip6_f:0 <*H:\
+npc17056_gossip7:31 #-/-%&,B-&/%\
+npc17056_gossip7_f:27 #.+*$&,@)%/$\
+npc17056_gossip8:36 #*=%*%,M)'\
+npc17056_gossip8_f:40 F'+%(',H((\
+npc17056_gossip9:0 !%(+%>?'%)\
+npc17056_gossip9_f:0 B&(*%>Q(&*\
+npc17071_gossip1:34 $+:&-',G%.'(%/'$&%*\
+npc17071_gossip2:10 $,@((&&$\
+npc17071_gossip3:31 $;*((&(,=*&)\
+npc17073_gossip1:n34,49 %A'+,L'(,?&':\
+npc17087_gossip1:0 #-$%F&'&%('%$'\
+npc17087_gossip2:25 #(''$.,@.$(\
+npc17087_gossip3:39 !&&'&=%A,B&&(*'%\
+npc17088_gossip1:0 #&&'%%)*-%)#%)\
+npc17088_gossip10:24,38 #&.%%%$&,?&$',=&'%$)+$/$&&**$)\
+npc17088_gossip10_f:23,34 #&)%&$$&,?%$',;%'$$()$-$&&()$'\
+npc17088_gossip1_f:0 #&&-%&*+<%;%%<\
+npc17088_gossip2:25 #%('&'%,C%()-*)/++%\
+npc17088_gossip2_f:25 #(-*%($,;&**:+.:+-$\
+npc17088_gossip3:42 &&+%'&&&(&&&&,F')(%$&(+\
+npc17088_gossip3_f:36 $%(%'&&&&%&&$,E&((($&(+\
+npc17088_gossip4:26,36 !&.'&%%',>&$&,+&'%%**%<$'&-*$)\
+npc17088_gossip4_f:27,38 #&/&'%$&,?%$&,:&&%#()$>$'&))$(\
+npc17088_gossip5:0 $%(A$(%&$''.%*\
+npc17088_gossip5_f:0 #$&@$'$$$'&.%(\
+npc17088_gossip6:36,65,90 %/%+&%%*),A&(*(?,=&*$(&'',<'&%'%\
+npc17088_gossip6_f:32,57,77 $+$*%$%*(,B$'(&-,C'($'%&$,;%%$&$\
+npc17088_gossip7:61 #%'&*.<%$--&--,G$&$)?%%'%'&*\
+npc17088_gossip7_f:48 $$&%(*'%$*'&(*,L#&$(B?$&$&$)\
+npc17088_gossip8:n16,65 #$)%,A&+&%/%*'<'%$(,>%%&%\
+npc17088_gossip8_f:n18,60 !%+%,A')%$.%)'.&$$&,?%%%$\
+npc17088_gossip9:31,59,85 %.%*%%$(),=&(*)>,;&)%(&&&,A%&$'$\
+npc17088_gossip9_f:23,52,73 $*$'$%$&&,;%&)';,F&($'$'$,=&&$&$\
+npc17089_gossip1:0 $+&-''<&&-%$\
+npc17092_gossip1:0 #(.C'%&*)%&%&&%-%@)\
+npc17098_gossip1:16 !/,A$'&''%\
+npc17098_gossip2:0 %')(<\
+npc17099_gossip1:0 %$'B&\
+npc17100_gossip1:11 !,D$(%'('%\
+npc17100_gossip2:26 #%''%(*-,.$%%*&&&$$&%:(\
+npc17100_gossip2_pf:33 %'('%&).,B%$&:)''$$&$<*\
+npc17101_gossip1:26 %*$<),?&.+\
+npc17101_gossip2:42 '?('+'%&,I&''%%'%%')%E&++&&)\
+npc17101_gossip3:21,41 &'(,I&%$&$%$$,>=%&&&&()($(('\
+npc17103_gossip1:0 %$$($&&\
+npc17104_gossip1:13,53,75 !,H%):++%%%,J%&$/',@%&('\
+npc17104_gossip2:66 %(%'(&)&(-%&B%'&(')(,<'.-)%/)\
+npc17105_gossip1:64 %'%')&)&'-$%C&&%)&(',;'-.)&.*\
+npc17105_gossip2:0 &)&/\
+npc17106_gossip1:58 $C%&;>%./$%,C%%'$%%=%%-\
+npc17106_gossip2:0 %%&)+/&&&&&%'$.&(+'<'$%'\
+npc17109_gossip1:34 #@%&$$),K)'/'\
+npc17110_gossip1:15 #:,>%&'%((+\
+npc17116_gossip1:33,90,137,210,228 #-(&?),A%&(&.'%:($,g%-*&&$+'''(-&,@*=*+&&/$%*>+&.'$,D)),E%'*'\
+npc17116_gossip2:26 $('&%.,B&'/%\
+npc17116_gossip3:0 #&%'&-&\
+npc17116_gossip4:n33,54 %$(&((&%+,D-/(,;%&+%\
+npc17116_gossip5:32,65,81,123,194,211 #-(&@(,?%$'%-%&-&#,C:,?%+*&%%(&&(&-%,?)@)+&&.$%+;*&+'#,F)*,?%'*&\
+npc17117_gossip1:0 $$%($&*%%%&*&\
+npc17117_gossip2:41,70,114,133 $&+%*-%&*%,I$$')(('$'$',.$&$'%%%$&%*%/&(%&%,;(/,A')*)&\
+npc17119_gossip1:0 #(/<)'):\
+npc17120_gossip1:0 !%&(*C$%-%$\
+npc17120_gossip2:0 %$&)/&'%'\
+npc17121_gossip1:0 '+%%*%:%>%%\
+npc17121_gossip2:0 #((&$&+;'%**\
+npc17121_gossip2_pf:0 $(('$%-*'%-)\
+npc17122_gossip1:22 '&$+,D()&+%:\
+npc17123_gossip1:0 $)&/-;\
+npc17127_gossip1:14,47 #,G&'<;%%,E%&*:%.(%%-C%%)%*'&)%-&'\
+npc17127_gossip2:64,90,122 %$(&()&*%*A&($$'%'&,F-+&&),?)=%*%-,?%=*+>$(\
+npc17204_gossip1:0 #%%#''$&+'$%%\
+npc17205_gossip1:0 &%)(&+&?\
+npc17205_gossip2:23 %(+',D&&&&-$&-$&<)/&+$&*&()'\
+npc17209_gossip1:75 #'%A'%-&&%/>%&((&.$%,F&/&)$%\
+npc17211_gossip1:0 #$*(;*\
+npc17212_gossip1:0 $.(+(&@%'.%%\
+npc17214_gossip1:41 #%+*-/''&,F%%%(%/*%+$$\
+npc17214_gossip2:81 #$%&'')&%(%%D$&%)%(%%-%:$,O$+*)%:&)'(%..\
+npc17215_gossip1:0 $'-&&$).'.>/&(+-&+%)&+%-A'.$\
+npc17219_gossip1:0 %.'-)&.%&-$$\
+npc17219_gossip2:0 $&+-&/%B<&'/;\
+npc17222_gossip1:14 #/,<$&&(&&&>(-%;'*\
+npc17223_gossip1:54 #()%+$'<&$=%('*,=%'%%&+-)%%'&)%%%*(\
+npc17226_gossip1:23 <%$%,E&$&&%'$$-&%;%%\
+npc17228_gossip1:29 ('(*((',=+-\
+npc17228_gossip1_f:42 ;'())<(,D.:\
+npc17238_gossip1:12 #,C&)'%/)\
+npc17238_gossip2:0 #(*)*&$\
+npc17240_gossip1:0 #*(*)+\
+npc17240_gossip10:24,40,69,83,96 #'&$(.,?$'&,C'%&%&*&(,A(%,B&),;%)(%('%$(\
+npc17240_gossip11:33,67 #*&$()(*,E(&%)$)%%)$%,B&&('(?'*'%\
+npc17240_gossip2:27,58 #)&%((&(,?&%&'%&%%)$%,A&(('(>&)(%\
+npc17240_gossip3:0 &'=&=\
+npc17240_gossip4:0 $'+#&/(&*'+'\
+npc17240_gossip5:47 '&.&%/&((?,B'-%%;(*+\
+npc17240_gossip6:0 $*&B&()(\
+npc17240_gossip7:35 $+&*&&.',D%%(%:+$'.'%'\
+npc17240_gossip8:33 &'*&''$''),=%)+'..)'$&-$%&%\
+npc17240_gossip9:32 +/'%=,@((\
+npc17241_gossip1:0 #/:&&\
+npc17241_gossip10:23,74,129,202 $%$%+(,C&%%()%&>%'(%'$%,G%&'(+.&$B&)),I%%))>%&'%%@%%&*/&)$.,?.&:$&&'$-%-'-&%)$'\
+npc17241_gossip2:24,73,131,200 %%$%+(,B&%%')%&<%'(%'$&,G%&''.;>%;'(*,C%%('=$&'$%@%%$*/&)$.,>+%:$&%'$+$+%*&%($&\
+npc17241_gossip3:17,43 #;,@'++%,F)(*\
+npc17241_gossip4:0 +.-(>\
+npc17241_gossip5:0 #&*$&:&%.(;&\
+npc17241_gossip6:52 %&?'%/&)'A,D%-&%?*-+\
+npc17241_gossip7:0 $+'?')<*\
+npc17241_gossip8:30 #&%+$&/',A%$)&.*$(*&%'\
+npc17241_gossip9:41 %%.&()%*.-,=%(-&-/-)%&='&''\
+npc17242_gossip1:0 #(%&+\
+npc17242_gossip2:59,126,154,173,196 )+);@%%**),M%%&-*&)$(D$'')#(;),><$&.'),:$)(%,A(%*&,G%$);($(#%%%(&$&%\
+npc17242_gossip3:0 '(+&:\
+npc17242_gossip4:0 !%*%(;&%)()&\
+npc17242_gossip5:45 $'-&$.&(&?,E&-%%;'*)\
+npc17242_gossip6:0 #+&A%('&\
+npc17242_gossip7:44 ))&+%(?*,G&$-&F:%(<(')\
+npc17242_gossip8:31 $%*&('$&&),>%'*%+*)'$&-%&&$\
+npc17243_gossip1:0 #*(<:'\
+npc17245_gossip1:0 %+=&;\
+npc17245_gossip2:0 #%-$&;&%(&-&\
+npc17245_gossip3:41 &%-'$*%'&>,B$*%$;'))\
+npc17245_gossip4:0 $)&B$')%\
+npc17245_gossip5:27 %%%($%-',?%$(%:)$(+%%&\
+npc17245_gossip6:41 &%?&()$()+,=%).'+.*'$&/&&'%\
+npc17246_gossip1:24,54 %-*,H*%&.-%',=%<.%$('%*$;&'%-$'*+%'%\
+npc17249_gossip1:13,44,68,82,100,128,243 #*,=%$+>+$$',;)&%&$$''(,+&(*,.&&%&(&,-&)%/-,B%(*;$*%)-%.'%/(&*$%'$+=>?%-*%,A%'(*(\
+npc17275_gossip1:0 ''':'+*%&=\
+npc17275_gossip2:21 $<(,A&*$(('\
+npc17275_gossip3:0 #.%'*&(=$$\
+npc17275_gossip4:29 #%%(%++,D'&*)*'\
+npc17277_gossip1:0 %++')*\
+npc17287_gossip1:30,62,160,202 %((%'$(*&,=(+-%$')&,?(/&(&'$=+&*%&.('%%*)&$&-%&-&:,>((&/(;%'/,=%((%*\
+npc17291_gossip1:19,85 !@,@)&/(-$-%'&:'-*&&,F%@&+)%'<%%-&:%&'($&.$%*$>*\
+npc17303_gossip1:40,70,111 #%%(&;&*;,C&%=&'%,H$>:%B,E$%&/&+(%%&=\
+npc17310_gossip1:81,152 #(?.'(.'H'&.;'&,I&*=&P'*'-F-,:'('&)&%<%'.&+@:'&D'=%'\
+npc17311_gossip1:49,85,114,131,145,179,202,224,273 #''$%(%&%+($*%$%&(,D&%&-%*()$,E&+)%%%$($%,>&*,C'*,;%$$*//$#+,?*%%%%($,@&%)#&&,A('=A%%'/$&$,A&*<&)&'-\
+npc17311_gossip2:0 #%'++%-&:$%/\
+npc17311_gossip3:46 &#&%-*%-(&(<,?%&*-%''(\
+npc17311_gossip4:47,86,120,134,150,187,212,238,284 $%&%%'$&$)'%)%$&&(,F%&&-$+)(%,L&+)&%&%)#&,A&),?'+,@$%$+;/$$+,>+&$'%(%,@'%/$&&,C'&<=$%'.%%%,C&+@$+'(>\
+npc17355_gossip1:25 $&%*$<,>#%%$-%%%'$%\
+npc1735_gossip1:26,78,120 #&%&+&$(,@)/'%$&'%)%:$%)%,G$$(%$&&:)('%,G%&&'-&$(+='&&.'/@&'$&)\
+npc1735_gossip10:54 !().)(%'%$($%.%$,L%&&'($%%'\
+npc1735_gossip11:11,50,82,132,200 !,C:%)%)&'$$'+,@)$$%+'$%'%',?/%*%)$?*;,E;&%-'$$'$$A%'%%(%%#%-,I%'%&$):$&(\
+npc1735_gossip12:37,62,149 !(('*)*($',C$%'&*',D(/&$%/(%?&'$/-'&(:%&*,L&&(&%'&:*&%($%+$\
+npc1735_gossip13:93 #:$&.>&*$-(/$%.&=$&;&$,O&')+&$*\
+npc1735_gossip14:62,160,194 #AA?;=('$,C%(&%&:%)(.-%$*($%E'$+$:%%(%,L'%/)$%'%$,I&&/('$$&.E('$-%\
+npc1735_gossip15:14,33,43 !(&,>.)%,@(,/%&&)(.)-$-'+$%-'%.''\
+npc1735_gossip16:55,94 !:'(('()$%'$/()&$,?('%%+))&&%,I$%$&'$''((\
+npc1735_gossip17:73,93 #-$*/B?<?&&$,K/''(,:%&)&'+:@D-'/%%-%\
+npc1735_gossip18:42,124 #-(&%)%+))$*,=&&*-;&*;$$(%%A$(+)$%,O)%$*)>''''%\
+npc1735_gossip19:48,58,78,150 #$&&(/$'$%%)'''%%,D+),'<,E%%%%/&%%*$&+%;)$?%(%.,B(%$$--/'+\
+npc1735_gossip2:18,42,103 $+%),;'&$'$%-%,=&($%'%$D//$%)$,P%&(&+'%%.&$'#%D&&('%-='(.\
+npc1735_gossip20:23,68,83,93,130 #&($%$,J#''(%'%'(%&&'%(&,B,K,@'%(+$$(%$/$,C%&&&'%(/&$*&&$'$%\
+npc1735_gossip21:45,92,124 !:;&(/$$/,F(&$%&(*&$('$)),I):&&%'%&,C((%-'(:#%'&$$*$$/$\
+npc1735_gossip22:0 #'%%+\
+npc1735_gossip23:56,133 #&(&%)(%>'%$&$&/%,H$%)%%*%;%&@';&&'&*'&,L())$$&:G&(:\
+npc1735_gossip24:30,83,117,154 #)%'++%,C()'%)%$>(:$$,P%*%/&$%%,K&(-%))'&,H%&'%/-=(*\
+npc1735_gossip25:0 !'.A-.$.:<$%;%$%:)(\
+npc1735_gossip26:0 #;$+?&%)%%'$%@/\
+npc1735_gossip27:0 !)=%'\
+npc1735_gossip28:0 $.\
+npc1735_gossip29:91 !((%)>)C.$%*$$+&=&$$%.&$,J$(%(%''$&$\
+npc1735_gossip3:38,51,84,118 #/%$'/+'(&,>,G%.+%:',C:--((&,?)%:&%=(%')\
+npc1735_gossip30:42 #$&/%%*%$:&,I&)$&G$'))+;+%)\
+npc1735_gossip31:30 !%)+)%.,A%&(%.$$)'$%+&;$%-;\
+npc1735_gossip32:21 #))$&,B%'&):&$$$*$$-'A$%.&$\
+npc1735_gossip33:64 #'.%-?-(+(()&,M%/%%%:&$\
+npc1735_gossip34:31 $%-(&;,C((&$$($%/%%\
+npc1735_gossip35:33,62,109 #):%&'$$&'%,>'&%&$%.%,C&.&+%*%:%%(%,F&$($$-&&-;%)(&%$%-C&)'(\
+npc1735_gossip36:20,53,108 #*.$,@&%%.($)%&,B%&*&?()#%'%$*%,P'&%$).-=&+F&&\
+npc1735_gossip37:0 !%&)/.C$%($%+&?$%.)$\
+npc1735_gossip38:63,138 #***;+%?'((($&,H%&-&%%'$%)%<%%)%@%'%.,L'&'/'%/?&(=\
+npc1735_gossip39:0 #))/&$%+I%'(%:&=$%=&%\
+npc1735_gossip4:19,78 #''+%,;>&$&$++-$&%$$/$;%,>'%;&\
+npc1735_gossip40:0 !-<&*)@&&+*;-(%@%;\
+npc1735_gossip41:20 #'&,J=$'%&-&/*$=%%-$%:&$\
+npc1735_gossip42:24,75 #)&%*,F($).%#).*.$%,L(%#=)%($%\
+npc1735_gossip43:36,103 $%(%%&$--$%,E&%%$&%'($()%%;%&$%'$$*%,S&'&.)&%/?(&&/;&)\
+npc1735_gossip44:47,92 #(-&*(%+-%$,L$'($%#*'%($%.$,L'$(.%$;$(*($%\
+npc1735_gossip5:29,104 !%%'$&&%+,E:%&'&'.%)&$$-)$%*&-$$/%$,D.&$')))$*&&\
+npc1735_gossip6:33,70 &/&*-.,?).#%)'$%-&,A<;&(%($;$&&)(\
+npc1735_gossip7:87 #+*%+--)-$%)'/$%+&+$%.&%,I&'-&''*'-\
+npc1735_gossip8:35 #;*<&),B&%&/&$(:$$/&=$%:%$\
+npc1735_gossip9:26,63 #;&&%)%,>())%$$*$%.%$,>(($-&;%''\
+npc1738_gossip1:31,90,140 #(&&/($(,B*+('%('%+%:%&*&,J%%+%$'&;.*'',I'&')-'$);C''&)%;G')%+.\
+npc1738_gossip10:80 $-/A.+%)$'+$'@(&,O'(&(*$&(*\
+npc1738_gossip11:15,71,116,182,262 #,JA%-'*()$%):,I:&$&:(%&)%-,B>(;&;&G-.,G*(&:)#%($$C%'&'('%%&;,O''''&)($&)\
+npc1738_gossip12:59,91,202 #.;(:/./%(,I%(+)-*,C+.'&&<-%E()&::*(-E'(/,C''*&(((=;'':%&?&\
+npc1738_gossip13:99 $.%(.=(*%/+<$&/'/$'=&&,K&(.-'&+\
+npc1738_gossip14:67,186,231 $@>;>A/)',C%)&&(.'))=-$&+)%'G(&/%E%(=(,B)'<-$&)%%,P(':)($$';F)+&:'\
+npc1738_gossip15:23,46,60 !-&,M.*',D+,?&&')(-)-%.'+$%:)%:(*\
+npc1738_gossip16:93,143 #N.:.---$&)&=)*(',H**&';+:))',B'&()+&-*++\
+npc1738_gossip17:87,113 &:&.>DC@H(($,A-''+,E((+)&.@>E='.'&;'\
+npc1738_gossip18:48,121 $.((%*%-)*%+,B&'*-.&)/$$(%$>$'*'$&,F+$%-*()*+)%\
+npc1738_gossip19:64,80,108,198 '%)*-=%(%%&*(()$',G+),=G,K&(%&<)%&-%&.&@*&@&('/,F+%$':=+'-\
+npc1738_gossip2:22,55,115 $.&),@)'%&$&:&,E*+$%)%%@*=%&-&,B))+(;)&'<''*%&H()+(%;<'+<\
+npc1738_gossip20:36,98,107,118,168 #+*%&&,W%)(*'(&)+&)(+'+),C,?,D('+:%%+&'<&,E(''))&/A&%D'.%-%'\
+npc1738_gossip21:51,107,153 #<+&--%%?,I('$%')/'&-*%.+,D.A')'*&*,E**&:-+C%')-%&?&'@&\
+npc1738_gossip22:0 %/&):\
+npc1738_gossip23:61,137 #))'$)($?('%'%';&,D$%)%%+%<%%>&/&'''+(&,J())&$&:<)->\
+npc1738_gossip24:40,104,141,195 #/%)/-&,K)*)%+%&A(-$%,['/%='&$(,D:*>'.@-&,A*)(%</*):\
+npc1738_gossip25:0 $+/;;/%:(F$'B*$&@-*\
+npc1738_gossip26:0 $>';;(':('*%&<@\
+npc1738_gossip27:0 $+<&(\
+npc1738_gossip28:0 %/\
+npc1738_gossip29:94 $*)%+?+B:$%*$%-&=&%$%:&%,?%(&*&('%&%\
+npc1738_gossip3:37,48,84,120 #)'$(:+&)%,>,C(/.&/',C=:.))%,;)&<&%J)&)-\
+npc1738_gossip30:56 '%(>&%.&&;(,O*.&(N$).://>'-\
+npc1738_gossip31:35 #&*.(&.,F%')&:$$*($&.&@%%/>\
+npc1738_gossip32:31 $-+%',M'(%*<%$%%-$&.'+%%;%%\
+npc1738_gossip33:72 $)/&/(:/.*)-',P':'%'>(&\
+npc1738_gossip34:34 )'.*&;,A*+&%$+$&C(&\
+npc1738_gossip35:47,79,134 %-?&(&%$)-%,D)%'(%&:&,@&:&.&.&=&'-&,A)%($%.(&-?%).+%$';C(-(*\
+npc1738_gossip36:25,63,115 #.:%,C(%&/(%)&&,I&&)'/*)$%($%-%,I('$%*;/A(-?((\
+npc1738_gossip37:0 #)(+.:=%$+$&.'<%&@+&\
+npc1738_gossip38:79,169 $..+A;&B(+)-$',I'(*(%&)$&/%?%&+%B')(;,K'('*(&;<(+>\
+npc1738_gossip39:0 $++.&$&-K&(*&/(@%&?&%\
+npc1738_gossip4:30,111 %)+;&,CC)$($;.<%)(%%='+(,G*'A(\
+npc1738_gossip40:0 #:>&.*@&)/)/+)&+'=\
+npc1738_gossip41:23 %*',L-%*'&:&*+&D%'-%&?''\
+npc1738_gossip42:30,97 %(''>,F*&.?&&.**.$',T/&$=+'.%&\
+npc1738_gossip43:51,138 ('*'''%//$',N(&&&'%'+%+/&%@'(&&*$&=&,L+((;+'&;H((&;@)-\
+npc1738_gossip44:49,97 $+:%.)&.<$&,?&'+&%$+(&*$&:%,A(&*;%%=%((+%&\
+npc1738_gossip5:44,158 #.%(&(*&-,OC'(*'-;'-&$%<+%&:)A%'?(',G')&(:*.%:+(\
+npc1738_gossip6:42,96 <%*+/:,F<<%%+)$&:(,K<F(-&*%=%&'-)\
+npc1738_gossip7:113 %/.%---+>%%+)C$'.):$&;&%,L'*.&*(:(:\
+npc1738_gossip8:43 %;-@+-,B+&(='$+=%%:'B$'>'&\
+npc1738_gossip9:38,85 #A'&*+&,E*++%$%-$&;&$,E(-(<)C'-*\
+npc17406_gossip1:28 $')*''(,>=/\
+npc17406_gossip1_f:29 $&()'.',?:-\
+npc17412_gossip1:25 $-%-*,?%&(+$&&&./&%\
+npc17421_gossip1:9,39,94,151 %,;(*;&.,?)%'/).&$>&'%&&,C(*%%*&&+')$&:%<&,>%%).)$%.:'+(;()%)\
+npc17423_gossip1:66,127 %$&(+&)(&)%?@%&&%%,C**)%/;%*$')&%)-$,@/&B&++)%('\
+npc17424_gossip1:20,94 !+$(',?$&.$%*$(-$??%*%$**&,G&&&+$'#&B%%''\
+npc1742_gossip1:29,82,124 #&&&.'$(,A(;&&%%'$+%/%%)$,H$$+%$&&/*(&%,F&%'(+&$(-H&'$)%/H)()%)\
+npc1742_gossip10:52 !'(/()%($%)$$.%$,H%&%&'$$&&\
+npc1742_gossip11:11,53,95,144,207 !,B;%)&(''$$'-,B*&#%--%%($*,H/%-$*$@*-,E''$.'$%'$$@%&$&(%%$$-,G&(&&%(;$%(\
+npc1742_gossip12:43,67,151 !(((-)*($',K$&(&*',@).&%%/(%<%'&.-'%)<$&*,I$''$&&':*%%)$$*%\
+npc1742_gossip13:75 #*%'*.'*$*(.#%+&*$%/$%,H$(()%%)\
+npc1742_gossip14:69,163,197 #AA?;>)&&,N%'%%()%((/*#%)($&G($.%:$%)%,H'%:*$%($%,D'%+)&%$%.E''%-%\
+npc1742_gossip15:14,35,45 !(&,?/)%,A',;%&'))+(*$+%+$%+&$:&&\
+npc1742_gossip16:65,107 #<'*(*)*$%)%/()($,E((%&++-&&&,F%%%'($)()(\
+npc1742_gossip17:67,90 $+%)/A?=A'&$,>(&'(,F$'('%*:BC-&*&%-%\
+npc1742_gossip18:39,116 #*((%)$+))%),:%&++-%(.$%(%$<$'+($%,T)$$+):&'('%\
+npc1742_gossip19:48,62,88,159 #$&&):$&$&%(&'(%%,C:(,.<,Q%&$%/&$%'$%*%/(%<%'%-,K)$$%-/('*\
+npc1742_gossip2:19,47,101 $-%),<(($&$&/$,?()$$(%$>(/%$*$,L%&)%+(%%/%%'#%F''''%.D&';\
+npc1742_gossip20:30,80,97,108,146 #)(%&$,R$(')&'%')%(&(&'',C,Q,A&&'+$$(%$.%,G%&%&(%*.%%:%&$($%\
+npc1742_gossip21:46,96,128 !:/&*;$$/,F&&)%&(/($)(%*(,B):&'%&%&,C()(;*)/$%''$$/&%:%\
+npc1742_gossip22:0 #&%%*\
+npc1742_gossip23:44,111 !%&%$)'%/'%$&$&.%,<$%($$*%:%%:'.%'&&)&%,K&('%#&.:'*-\
+npc1742_gossip24:29,81,118,156 !)$'+*%,E&)'$)%$@&.$%,P%*%/&%%',N').$()'%,J%&'$..)&*\
+npc1742_gossip25:0 !'-A++%*&>$%/%#%>)'\
+npc1742_gossip26:0 !;%+@&%*%%'$%A:\
+npc1742_gossip27:0 #(D&'\
+npc1742_gossip28:0 $;\
+npc1742_gossip29:82 !((%)+(C-$%*$$*&<&%$$.&%,D#'$(%'&$&$\
+npc1742_gossip3:40,49,82,114 #.%$'@*''&,>,?-++$+&,C;*;'(%,<'%/&%='%&(\
+npc1742_gossip30:37 #$%/%%+$%-&,C((%&H$((****%)\
+npc1742_gossip31:33 #%).)%.,E%&(&/$$)'$%.(;$%=:\
+npc1742_gossip32:21 #*)%&,?%'&);&$$%)$$-&=$%;%%\
+npc1742_gossip33:43 #&*$+&*(*&&($,@%:%$%.&$\
+npc1742_gossip34:37 %)/(%=,H((&%#>$&='%\
+npc1742_gossip35:36,67,117 $+;%'(%$'($,<'%%'$%/%,G&/&-$*&:%%)%,H&%'$%+'%.:%')%%$$/>&)''\
+npc1742_gossip36:18,52,99 #*-$,=&%&.($)%&,C$&)%-))#%($$)%,L'%$$*//A&*D&&\
+npc1742_gossip37:0 !%&*;//$$<$%.'=$%/'%\
+npc1742_gossip38:57,129 #'*);*%>''&)$%,G%'-&%%'$%+$/$%)$;$(%-,O&&&<''/;'(/\
+npc1742_gossip39:0 #)(+%$%*D$'(%+&=%%:'$\
+npc1742_gossip4:21,92 #''-%,>E&$'#->-%'&$%:%;%,B&&;(\
+npc1742_gossip40:0 !*:$*(=&&*);+'%<%:\
+npc1742_gossip41:17 #'%,F)$($%+&'($=$%-$%.&$\
+npc1742_gossip42:22,72 #'%&*,E'$)/%$*''.%%,N*$$;)%($%\
+npc1742_gossip43:35,96 $%&%&&$++#&,E&%%%%%&'%()%%*%%%%&$%)$,P=&%-)&%.?%&%--&)\
+npc1742_gossip44:38,79 #(-$*&$*.%$,A%&($$$)(%'%%.$,D'$(.%$:%''.$%\
+npc1742_gossip5:28,113 !'$'$&'%(,D/$('&):&*%$%.+$$+&+$%/%%,N$&%&)(*%-'&\
+npc1742_gossip6:29,65 &+&()+,@(:$$)'$$+&,A=;%'&'%<%%')(\
+npc1742_gossip7:87 !+*%*++*-$%)'/#%-&+$%.&%,L&&*%'&+'+\
+npc1742_gossip8:36 #<):'),E&$&=&$':#%*&;$%:%%\
+npc1742_gossip9:27,68 #<&%%)%,>)()%$$-$%/%$,E&(%/&B%)(\
+npc17431_gossip1:18,41 #;,A%&('.%,<&&'$%$\
+npc17431_gossip2:0 &=&<:\
+npc17431_gossip3:0 '%%';\
+npc17434_gossip1:39,74,142 %.%&*'%(%'&%#,?%(&#-&%$%(',E'&;$.$(;&%-.((&%)(,?B%&&%:&())\
+npc17435_gossip1:0 $A+)'%(%+*\
+npc17435_gossip2:0 '&)@\
+npc1743_gossip1:28,76,118 #'%&-&#(,C)-'&$&&$*$-%%*$,C$$(%%&&:)*'%,D&%&(.&$(.H&&%(%.='(%((\
+npc1743_gossip10:61 $)(<*'&'%%.%&/%%,I&'%'+$%&)\
+npc1743_gossip11:15,56,94,135,210 #,J;$'%('($$(-,B-'$%-&$%($),B/$*%)$.)+,D)(&/)#%($$?%%%&('$$(:,N&&$&$(%#%(\
+npc1743_gossip12:44,72,149 #)+'-*))$%,I$&(&)(,H(<&%$/($;&&$---')/%&),:$'H$%&%.:&&*%%(%\
+npc1743_gossip13:72 $+$'+/&(&-'.$%+%)$%.%$,@%'+>'%)\
+npc1743_gossip14:62,150,188 %A??;<)'%,B%'%$'($)&/*$%('%&?&%+%>%&*&,C(&/*%()$%,H&&+(&$$&-:'%$-%\
+npc1743_gossip15:16,37,50 #)&,A+*',@),B%%'())()%)&)$%+&$(&'\
+npc1743_gossip16:64,94 #.'*))))$$(&/*(&%,H&'%&+()&&%,:%%%('%()'(\
+npc1743_gossip17:87,110 %:%-<GE@H)'$,B)'(),@%'(((-:<<-'.'%:%\
+npc1743_gossip18:40,100 #*'&%($*('%),C$&'**&(-$$'$$/%&*'$$,E(%$()'&(('$\
+npc1743_gossip19:46,63,82,147 %$(().$&$$%'&((%$,@;&,;?,B$&$%-&%%'$%)$/(&;%'(.,@(%$%-..)-\
+npc1743_gossip2:21,48,97 '-%),>)&%&$&.%,<()$$(%$/(/$%*$,G(')%-)$&.&%(#%?'')'$--&'<\
+npc1743_gossip20:34,82,89,98,129 $.*&&$,S$'()&&&')&(%(&(',>,<,?'&'+$$(%%.%,+%'&'($*/&$:&'$*$$\
+npc1743_gossip21:48,98,133 !<-&+<$%/,F(&*&&)*&%+*%+(,?*/%&&(&&,F*('.))/$%''#%-%%;%\
+npc1743_gossip22:0 ~g($#(\
+npc1743_gossip23:52,115 $%(&$))$.(&%'$%.&,C$%'$%)%.%%/(/$&'&*'%,E'(($$&-<'*:\
+npc1743_gossip24:38,91,122,163 #/')-.%,G*+($(&$/).$&,O&-%-&%$&,C('/&?*&%,B&&''/-&(-\
+npc1743_gossip25:0 #))-*+$+%/$(A&$%;*(\
+npc1743_gossip26:0 %F'.>&&*+%'$%A;\
+npc1743_gossip27:0 `*/$'\
+npc1743_gossip28:0 (:\
+npc1743_gossip29:78 #)(&):+?.$%)$%+%.&$$%+%%,;%'%(%&&$%$\
+npc1743_gossip3:31,38,68,93 $+%#'.'&'$,;,;-*)%)%,D<*)'($,*'%/%$+&$%(\
+npc1743_gossip30:40 %$';%%*$%-',C''$&>$&(())*$(\
+npc1743_gossip31:34 $%*-)&.,E%&)%:$$)&$%-%:$%*;\
+npc1743_gossip32:30 %.<$',E%)%)<%$$%-$&+&=$'?'%\
+npc1743_gossip33:48 $).$+&+()&&)%,A&-%$&;&%\
+npc1743_gossip34:32 '&:*&:,?((&$$:$&;%%\
+npc1743_gossip35:42,71,116 &.<%'(%#((%,B'&&(%$/%,?%/%+%-%/%%*$,A&%)$$-'%+-$(*&$$&-<')&)\
+npc1743_gossip36:21,53,96 #+-%,@'%%/($(%%,B%&(%-''$&'$$)$,F'&$$'++:&*<&&\
+npc1743_gossip37:0 #%&(*-.$#=$%+%)$%.'%\
+npc1743_gossip38:51,112 $')';+%;&&'*#&,?$'('%&($%*$.$%)%.&'%-,>'&&='%-;&(?\
+npc1743_gossip39:0 %+)*%$%+?$&'%+&*$&.%$\
+npc1743_gossip4:24,84 -(&*$,>>&$&$*+<$'%$$-%-%,B'%/&\
+npc1743_gossip40:0 #-<%/*?&(.*;+)&+'.\
+npc1743_gossip41:17 $(',B*$($&*%')$/%%.$$/%$\
+npc1743_gossip42:23,70 $*&%-,@'%):%%*&).$&,E)%%/'&*%$\
+npc1743_gossip43:41,100 '&'%&&&.*$%,J&&%&&%&'%)(%$)$%$'($&-$,D+'&.('&/C''&.;)-\
+npc1743_gossip44:45,83 %).&+'%-.$$,E%&'%$$(&%%$%-$,D($(.%$/$&*-$'\
+npc1743_gossip5:36,123 !'&'%''&.,K@&('&(/%(%$%:)$%*&;$':%%,D&%$&+'-$*%&\
+npc1743_gossip6:34,71 '/&*-+,A):$$(%$&+&,B/:%&%'$+$$'(%\
+npc1743_gossip7:87 %.*$+*-*+$$(&<$&+&+$%.&$,H%'($&&'&+\
+npc1743_gossip8:35 &?++'),?'$&:&$(:$%+&;$%>)%\
+npc1743_gossip9:33,79 #@'&(-&,>-+*%$%+$'>&$,>')':)@&)(\
+npc17440_gossip2:0 $%%(%&*&>':$$)*%>&\
+npc17440_gossip3:42 #:>&('&%,L&;+'$\
+npc17440_gossip4:0 $&-?&%;/&\
+npc17440_gossip5:n31,64,98,134,162 #=-%'/,;&&.%/&,J)/(,X&'(%&%'$'+&,C((;**,;@+<'?.'\
+npc17440_gossip6:35 %%..=&,C*\
+npc17441_gossip1:0 #=>=+'\
+npc17441_gossip2:32 #-%'@,G*$\
+npc17442_gossip1:0 $A=A:%\
+npc17442_gossip2:0 '&'K+.&\
+npc17443_gossip1:0 %F<?<'\
+npc17443_gossip2:32 '-%.%&,H.&=\
+npc17445_gossip2:26 !)<,K$'<&?)%&*%\
+npc17446_gossip1:0 $@--.)\
+npc17446_gossip2:0 #:%'\
+npc1744_gossip1:30,83,126 #&%&.&&),B).'&$&'%*%:$&*%,F$&(%$'':+)'%,B%%%()%$(->%&$'&;>&&$&'\
+npc1744_gossip10:48 #''/))%($%($%-%%,?%&%&&$%&(\
+npc1744_gossip11:13,60,98,142,207 #,G<%*&)()$$*.,A.%$'.&$&)%*,>.%+&*&A+/,*''%/($%'$$+$%&&(&$$%/,N%'%&&'%$&(\
+npc1744_gossip12:40,65,152 #('&+))($',H%%(')(,A*('%%<)&;&&%;:+&);%'+,A&'-%&'(;;&(+$'/&\
+npc1744_gossip13:88 #+%&+;')%/(=$%.'<$&:%%,H%((('%*\
+npc1744_gossip14:63,152,184 #>@;=A+(%,A&(&%(+%)'/+$&)($&C&&-$:%%*&,:&%.(#&($%,E&&**&$$%.A('&-&\
+npc1744_gossip15:15,37,50 !*&,@-*',A(,A%&()*.)-%-&;$&-'$(''\
+npc1744_gossip16:67,108 #+')()**$%(%:'-)&,J((%&/*-''&,B%$%('%))))\
+npc1744_gossip17:66,81 $+%).>?<=(&$,B'&'),-$')&&*:<?-''%&:'\
+npc1744_gossip18:41,110 $)'&%'$+(*%*,A%&)--&(.$%'%$;$'+)#&,F($%++(&'()%\
+npc1744_gossip19:53,69,92,174 #$''(/%'%'&*')(%',C/(,:>,I&&%&/&%%($&*&>*&>')(;,F*%$&/:/(+\
+npc1744_gossip2:21,48,104 $*%*,A(&%'$%.&,=)*%%(%$=(;$&-%,F&&*%-'$&.%%($%-/&*'%..&(;\
+npc1744_gossip20:28,76,85,94,131 !')$%$,S#'&(%&%(*%(%(&((,A,@,>&&)-$$)%%.&,@%&%('%)/%$:%'$)#&\
+npc1744_gossip21:44,89,124 !<*%++$%>,C'%$%&(*&&*(&+*,>*<&'&'%),?(&%+(()$%''$$*$&/%\
+npc1744_gossip22:0 #:&(-\
+npc1744_gossip23:45,114 !%(%%('%/'%%'$&.%,:$&'$%+%/%&:'.%'('+&&,G''($$%.:%(:\
+npc1744_gossip24:33,79,112,150 !*%)-+%,F(*&%(%%:'*$&,I&-$:'&%',A')+%*+(&,G%''%:.('-\
+npc1744_gossip25:0 #(-@.-&-&;$';%$&;*)\
+npc1744_gossip26:0 #A&-+$&(&%'$%/;\
+npc1744_gossip27:0 #)-$'\
+npc1744_gossip28:0 $-\
+npc1744_gossip29:103 #(*%+=+C;$%+$&.'='%%';&%,I%'&)&)(%&$\
+npc1744_gossip3:36,48,83,109 #(&#':+()&,>,D&.+&-',H).')*&,-)&;'&>(%).\
+npc1744_gossip30:38 %$&/&%*%%-(,>()$':$')++**%*\
+npc1744_gossip31:28 #%(+''/,<$'(%.$%('$%+'*$%+:\
+npc1744_gossip32:24 #**$',E%'%(=%$$%*$%-';%%;&%\
+npc1744_gossip33:48 #'+%+%.*)'&*$,A%*%$%;&$\
+npc1744_gossip34:27 %&-(&/,<((&$$*$%:%%\
+npc1744_gossip35:38,65,112 $*;&'&%$)(%,?&%$&$(:&,='/%+'+&/%%)%,@&$($$+'%-($&)'$$&.A&)((\
+npc1744_gossip36:23,58,104 #*-%,E'$%/(%*%&,E%')&/)'$%($&*%,B('%$*;<:'+C&&\
+npc1744_gossip37:0 #%&(//;$$'$$+'+#&.'&\
+npc1744_gossip38:52,112 #&)&/+%/'(')$%,E&&'&$%($%+%:$&(%*%'&.,=&'';'(;/&&/\
+npc1744_gossip39:0 $:**%$'+?%&(&-(;$&:%%\
+npc1744_gossip4:20,80 #'(.$,=%&$&$..-$'%$%:%:&,E)&:(\
+npc1744_gossip40:0 #*-%+*<&'+*)+(&;%:\
+npc1744_gossip41:16 %(&,?)$($&-&')%/$%)#&:%%\
+npc1744_gossip42:23,72 #(&&/,@'&+:&$+((($%,I*%%-)'*%%\
+npc1744_gossip43:38,105 &%&%%&$.+$%,J%&%%%''($(*%%=%&$&(#&-%,G)&%-(&%.?%'$./&*\
+npc1744_gossip44:42,84 #)*%*'%./%%,B%''%$%)($'$%/%,D'$).%%)%&+($&\
+npc1744_gossip5:25,98 !&$'$&&$(,A*$'&'(/%*%#%.)$%+&*$%.%%,B'%%&*'*$.(&\
+npc1744_gossip6:27,70 '%()*+,=)/%%)'$&.(,G-<&+&)&/$%'()\
+npc1744_gossip7:96 #.)&++--+$%((<$&/'+$&:&&,L%(-%&(+(:\
+npc1744_gossip8:30 #-+('),C'%':&$):$%+')$%/&&\
+npc1744_gossip9:33,77 $>&'(/%,>-*+%$%-$&:%%,>()'/'>&+)\
+npc1745_gossip1:28,77,116 #'%&-&$(,C(:'&$%&%*$:%$(%,B$$)%#&%.)('%,E%$&&)&$(+<&&%&$->%(#%(\
+npc1745_gossip10:57 #().+(%)$&)$%:%%,H&&&&'$%&'\
+npc1745_gossip11:15,66,106,157,231 #,K>%*'*(($$(.,H+%$%-($%)$),G:%.&*%<*+,I((&/)$%($%@%&&&(&$$%.,Q&(%'%)&#%'\
+npc1745_gossip12:39,63,146 #'+&*-))$&,A$&(&*(,@*;%%%/(%>&'$/+'&):%%*,B&&'%%'&-*&$($%)%\
+npc1745_gossip13:79 #)%'*/%)$+(-$%+&*%%/&$,P%'(*&%)\
+npc1745_gossip14:52,143,175 $</;/:(&%,D%(%%')%)(-)$%('$&C'%*$/%%(%,N&%/($$'$$,G(&*(&$$%./(&%+%\
+npc1745_gossip15:16,37,49 !*&,@.+&,?),>%&'()*()%*&)$%-'$'&&\
+npc1745_gossip16:60,95 #<'*())*$$(%.('&%,B&(%%+)*%%&,A$%$&&%('('\
+npc1745_gossip17:57,78 %-%*::/-:&&$,@'&'',D$&(&%(/@H+&(&$-%\
+npc1745_gossip18:38,100 #)(%%($+'(%),>$&(*+%(-#%&$$=$')&$$,I)$$('&%'''$\
+npc1745_gossip19:51,64,89,159 %$'&*;$'%%%(&''%%,E*',:<,O%%$%/&$%($%*$:)%;%&&+,K(%$%/:(&+\
+npc1745_gossip2:18,48,96 #*%),?'&%&$&-%,D'*$$)%$:'/$%)$,E&%(%-(%%-%%'$$*&&(&%-+$&.\
+npc1745_gossip20:25,67,74,82,116 #(($%$,J$''(%&%&)$(%(&&&,>,:,?&&'+$#(%$.$,>%%%%&%(.%$($&$)#%\
+npc1745_gossip21:41,95,128 !.-$**$%;,E'&$&&(-&%*)%++,J*/&'&(%&,B)(%-*)I$&''$%*%%:$\
+npc1745_gossip22:0 D&$&)\
+npc1745_gossip23:48,107 #&&&$('$;'$%&%%-%,C$$(%%*$/%%)$.$&&%)&%,G&(($$&-.%'+\
+npc1745_gossip24:30,79,107,144 #*$(-*%,C()&%(%%;')$%,P%*%.&%%&,>'(:%()&%,H%&&%-+''*\
+npc1745_gossip25:0 !)+.+*%+&+$%/'$%+)'\
+npc1745_gossip26:0 #;%-+&%(&$'$$?:\
+npc1745_gossip27:0 =)-&)\
+npc1745_gossip28:0 #:\
+npc1745_gossip29:83 #'(%)/(G.$$*$$+&*&%$$/%%,C$'%($'(#&$\
+npc1745_gossip3:41,55,93,132 #(&$':-((&,E,I<.*&/&,D?*;((%,D*%<&&J'%&)\
+npc1745_gossip30:37 $$%:%%)%$-&,C'($':$')(+)+%(\
+npc1745_gossip31:31 #%)+'%+,F$&(%.#$(&$$+'($%)/\
+npc1745_gossip32:22 #*)%&,A%'%(.%$$%*#%*&*$$/&%\
+npc1745_gossip33:48 #'+$-&+(*&')$,D&-%$%/&$\
+npc1745_gossip34:29 %&/)$/,?('%%#'$%/%%\
+npc1745_gossip35:38,64,108 $+;%&'%$('%,A&%%&$&.%,?%.&*%*%:$%)$,B&$'$%.'&.+$()&$$&.?&(''\
+npc1745_gossip36:19,51,93 #*-%,=&%$.)$)%&,B%&'%-(($$'$%)$,D(&$$)---&):%&\
+npc1745_gossip37:0 #%&)+./$$($$+&>$%-'%\
+npc1745_gossip38:58,127 #'*(:+%;&(')$&,K$'''%$($%*%<%%(%*%'&.,M&%&(&%/.%'.\
+npc1745_gossip39:0 #**-&$&*;%&($-&B$%/%%\
+npc1745_gossip4:21,79 $''+%,@;&$&%*-*#'$$$-%;%,A&%-&\
+npc1745_gossip40:0 !*+%*)@&'-*)+(%+%:\
+npc1745_gossip41:17 $'%,E*%)%%+&))$.$%)$$.%%\
+npc1745_gossip42:21,64 #&&&+,A'%):%$('''$$,I*%#+'&($%\
+npc1745_gossip43:40,100 &%(%&&$-+$&,J&&%%&%&'$'*%$*$&$%($%)%,K)''.(&&..$'$.-&*\
+npc1745_gossip44:39,79 $).%*($*.%$,=$&($%#)'$(%%.$,C'%(.%%:%&'($$\
+npc1745_gossip5:30,110 !(%&%''%(,G=%('&)/%)%$%-*#%+&)$%.%$,F&&%&+'*$+'&\
+npc1745_gossip6:33,69 */'(++,>(.$%(&#%+',C--')%(%;%$&('\
+npc1745_gossip7:76 #*)%))+)*$%('+$%+&*$$.%%,D%'(%'&(&*\
+npc1745_gossip8:30 #--(&*,A'%&/&$);$$-(+$%:&%\
+npc1745_gossip9:39,79 $J&''*$,D(+)&$$*%%-&%,?((%-&@&)(\
+npc17468_gossip1:83,125 $%&)$(%($%.$'*)$->%(*(%':*,;)''%+$'*(&.,@&%')\
+npc17468_gossip2:33 !%.:**,D'%#F&%-&/%\
+npc17468_gossip3:20,33,61,125,195,225,246,273,314,334 #&&&%',@'&,>&*%$')%-,:&'*'%+%-$';&%*):%%%&,/%''(':&&(&'$';)%('&(,I&(%'$.-&,<'*/,?(/+$&,C$&'%%B$:',D*%+,A(:%((\
+npc17469_gossip1:0 $%*).<\
+npc1746_gossip1:34,94,145 #)&&/'$*,F*;'(%'(&-%:$&*&,E%%/%%(&=-+(',D&&&(*'$(-D&&%'%-=&&$&'\
+npc1746_gossip10:55 #)*/*)%(%%)$%/&$,C&'%&'$&%'\
+npc1746_gossip11:13,57,91,139,204 #,E=%)&)('%$(.,@+%$%-&$%)$(,>/%*%*$@**,G'&&.(#%'$%>$&%&'&%$&.,H&'$&%'%$$'\
+npc1746_gossip12:37,63,148 #(('.-()$%,>$&(&)),B)='%%.(%=&'%-+(&*:%&*,E%&*%&'&.*&&*$&-$\
+npc1746_gossip13:72 !)$')-&)$-(/$%+&*$&:%%,B%'*)&$)\
+npc1746_gossip14:55,149,185 #/@=;:*&%,A%(&$'-%)'-*$%)&%&E'$-%;$%)%,I'&/)#&($$,J'&.)($%&:D('%-&\
+npc1746_gossip15:18,38,50 !*&,D*+',?),?&'()+.*-%.'+$&/(%>((\
+npc1746_gossip16:59,99 #:'**)*)$%($:')&$,=')%%-)*%&&,G&&&''$))('\
+npc1746_gossip17:75,96 %-%*:B@=C&'$,E)&&(,A%&)'&*.+C-&(&%-$\
+npc1746_gossip18:50,142 #+*(&*%-++%*,D&(+./'*<$%*%%I%)+($&,O-%$+)(')*)$\
+npc1746_gossip19:52,71,93,169 %$('+/$($&%('')%&,A.',B>,J%&&%:&%%($&*%;)%A%(&.,D)%$&//)(-\
+npc1746_gossip2:24,52,106 $-%),F''$&$&.%,A()$$(%$:(;%%+$,L'&)'.)%&;'%(%%E'')'%//&);\
+npc1746_gossip20:26,77,91,105,143 #)(%%$,L$'')&'&'*%(&)'(&,A,J,H'&(+%$(&$/$,C&&&''%*:%%*%'$)$&\
+npc1746_gossip21:48,94,129 #@+%**%$:,J'&$&%()'%))$-(,C-;&'&'&&,B(*&/**>$%')$$;%&<$\
+npc1746_gossip22:0 #)%%*\
+npc1746_gossip23:56,129 #&''#('%?'&$&%%/&,H$%)#&+$;%%=(/%'&&+'&,L&(($$&.='(:\
+npc1746_gossip24:28,76,104,134 !+$'+*&,?')'%(%%:'-$%,M%+%.&%%&,=&(&$()&%,F%''%/-(&+\
+npc1746_gossip25:0 !()-*+$-'*$%/&$%<*)\
+npc1746_gossip26:0 #;%++&%+%%'$%-/\
+npc1746_gossip27:0 >(-%&\
+npc1746_gossip28:0 #*\
+npc1746_gossip29:94 !))%*-)B:$%*$%-&;'&$%;'%,K$(%*%''%&$\
+npc1746_gossip3:36,45,76,104 #(&$(/-'*%,<,?%.+%.',@.+''($,?*&;&%E(&'-\
+npc1746_gossip30:40 $%%;'$+%$/',A')$(D%(---=.&*\
+npc1746_gossip31:28 #$(-'%-,@%&(&/$$('$$-'*$%+:\
+npc1746_gossip32:24 #*)%&,G%&%(/%$$%)$%-&*$&/%$\
+npc1746_gossip33:52 #(-%-'-)+'()%,B&*&%%;'%\
+npc1746_gossip34:32 %)/*%<,=((&$$($%/&%\
+npc1746_gossip35:41,69,120 #+='&'%$('%,C(%%'$%/&,A&:%.%+%A%%)%,?&$'#$;&%-/%')&$$%-=&)'(\
+npc1746_gossip36:21,56,111 #*-$,A'%%:(&)%&,C&&(&.)($%'$%)$,Z(&%%)///(*;%'\
+npc1746_gossip37:0 #&&(+./$$($$.&+%%/($\
+npc1746_gossip38:54,121 !(*'/*%;'&()$%,G%&(&%%'$$)%/%%(%=$(%-,H&&&='%/;%(/\
+npc1746_gossip39:0 #))-%$&*D%'(%-&>$&;&%\
+npc1746_gossip4:22,88 #''+%,A@&$'#---$'%$%:$=%,D'%;&\
+npc1746_gossip40:0 #*=%**>'&.*:*'%+%:\
+npc1746_gossip41:18 !(',G-$(&%/%)*$/$%*$$;%%\
+npc1746_gossip42:22,72 !(&&.,@(%)<&$+(()$%,K/%$-)&)%$\
+npc1746_gossip43:39,105 %%(%&'$-*$%,K%&&$&$&)$()%$@$&$%($%+$,J''%-(&&.@''$--')\
+npc1746_gossip44:42,83 #)-%*(%+/$%,B%%)%$$(($($%.$,C($(/%$;$%('$%\
+npc1746_gossip5:21,95 !&$'$&&%',;.$'&&'.%)&#&-)$%*&($%.%$,E&%$&*'+$-'&\
+npc1746_gossip6:29,70 (-'((+,>+/$$('%$-&,H<-'*%)$A%%')'\
+npc1746_gossip7:83 #-(%))+*+%$)'/$%-&+$$:&%,F%()&&')&-\
+npc1746_gossip8:26 #++'&),>($'.&$(.$%.&+$%:%%\
+npc1746_gossip9:28,68 #=&&&)%,>)*+%$%*$%/%$,>'(%:&?%'(\
+npc17479_gossip1:29,45,63 %*/()&,?&(&,@)(,B*%'&$(%%:.)%&&\
+npc17479_gossip2:19,44 !%&&'),;(&*+,E((&'\
+npc17479_gossip3:26,48 #+)$(*,@($&/,A+*&&%:('%\
+npc17479_gossip4:65 %$'(%<'&G&/(&),H)%%'+.&=%%&(&'''&'#.\
+npc17479_gossip5:0 $(%)*\
+npc17479_gossip6:24 %&&&+,D''%&&&$>&'(&)&#'\
+npc17479_gossip7:0 !)&'%G(&'&.\
+npc17479_gossip8:31,59,76 #+*+&&&,C.(/%,F(',D'&(--*\
+npc1747_gossip1:0 #+&.\
+npc1747_gossip2:n20,33,60,82,98,119 $-+(,;.%,.$&$%-$%%'#%,>%%$&$'$,D%$&$(,;$$*&.,<#%&&\
+npc17480_gossip1:0 &$')=%&%&\
+npc17481_gossip1:77,107 #'@%&/&:.*$-+*%,V&'(')(,I'*/\
+npc17481_gossip2:39 #'%@'&',Q$&$('>&'*&$+\
+npc17482_gossip1:36 #$%)''+=',@%'(*-\
+npc17482_gossip1_pf:36 #%%('')<&,C%&()-\
+npc17482_gossip2:47 #&$+'%+'=$&%&&,D--$%\
+npc17482_gossip3:30 #$%'(&(-&,@%&')+\
+npc17483_gossip1:0 ':%&*&?'<$%\
+npc17483_gossip2:0 %()&%%/.&&.)\
+npc17483_gossip2_pf:0 $')*%%:;%%*)\
+npc17484_gossip1:0 #))'@(('*(&%'\
+npc17484_gossip2:0 (&<&((/%(\
+npc17485_gossip1:18 %/,B$%(*&<%+-$/*\
+npc17485_gossip2:17 #/,A$&+'$:)\
+npc17487_gossip1:26 %$'/'&,B\
+npc17488_gossip1:24 '%&-&%,@\
+npc17490_gossip2:0 #.'&)F\
+npc17493_gossip1:0 #)')+\
+npc17493_gossip2:0 %%'&*%=)\
+npc17493_gossip3:0 $;%(.-\
+npc17493_gossip4:0 %'?(&\
+npc1749_gossip1:49 )%':))%?,P&+((\
+npc1749_gossip2:0 #)''*%*=$'%)$/B&%/%?&%)/-''\
+npc17504_gossip1:0 !%%'*+$$($$\
+npc17504_gossip2:0 $#&(-%%%&\
+npc17505_gossip1:0 #&(%(%:\
+npc17505_gossip2:20 &'$*,A('%(%+\
+npc17509_gossip1:0 $(%$(%.$;$$\
+npc17509_gossip2:0 $%'%$%(+&$*(\
+npc17509_gossip2_pf:0 #%'%%$*:&$))\
+npc17510_gossip1:36 &%%)&'*:',A&()+.\
+npc17510_gossip1_pf:33 %&%)&&*.',>%'(+.\
+npc17510_gossip2:50 #(%*'&.)<$&'%&,D+;%&\
+npc17511_gossip1:32 #%%('')/',=%'(*-\
+npc17511_gossip1_pf:34 #%%(&&).',E%&)*+\
+npc17511_gossip2:48 #)$+('.(;$'&%',=).%$\
+npc17513_gossip1:70,94 $&=$&.&/;-%-**%,J&&&&'&,E%:+\
+npc17513_gossip2:37 #'%?&%',P$&$(&<&')&%+\
+npc17514_gossip1:68,93 %'>$&.'/;*$-*)%,F&('&(',A&)+\
+npc17514_gossip2:35 #(%@(&',G$&$)&?''*%%.\
+npc17518_gossip1:0 &')&(*%):\
+npc17519_gossip1:0 %/(.)'C&&.%%\
+npc17519_gossip2:0 $'.;&=%@@'';<\
+npc17520_gossip1:0 $-'-(&;%&-$%\
+npc17520_gossip2:0 #(*.&;&E='';>\
+npc17553_gossip1:0 #>/%&.\
+npc17554_gossip1:0 #$&&'+%&@%&(%.&\
+npc17555_gossip1:16 #(*,>%'$(%$:\
+npc17558_gossip1:11 #,B*(\
+npc17584_gossip1:14,26 #&%',<+,<&&'&(%&%$&>(&'&B&.&%\
+npc17584_gossip2:17 $'%),>-\
+npc17585_gossip1:30 #-%<,K%%/'&%&'A$&((+%(%&\
+npc17599_gossip1:17,56,93,184 #>,=&)+&:*$.,@&&)-$&+&-'$&,-&)%(?&&/$(%)$<%'$%/>>$%,F+-+/&%+&%\
+npc17603_gossip1:0 #;(\
+npc17613_gossip1:n40,104,139 #?&(&&*=,?$&)%-<<%':$(&/'(,>-)%%-)(%,BG-\
+npc17613_gossip2:61,160,184 $//''$C:&<,J%:%;$%+*%;$$B&''/%&-.*&+,G%*-*,A$-\
+npc17630_gossip1:0 $%'&+$(%&*\
+npc17631_gossip1:35 #(&&-%+&,J''&(&(\
+npc17631_gossip2:37 #/$%)&C,C'&+(-$\
+npc17632_gossip1:30 #(&&)%(%,G'&%&&(\
+npc17632_gossip2:36 $+$$)$E,E&&(&)%\
+npc17634_gossip1:15 #&&+&,)C'$(*$&$%'\
+npc17637_gossip1:40,57 %<&)$%)&$%&%%,@%'&&,?$&&+&\
+npc17642_gossip1:59,131,174 #&)'$&:%((;A&,J&$'+%%(@*&&(-%<-&&,F$&'*'%'&:'>,;&'<&&:$%<)$):&'%(($$A%&\
+npc17649_gossip1:49 '%&=)$&*;$$(&,B%'%'\
+npc17649_gossip2:0 )%&'%-%:\
+npc17649_gossip3:24,40 #(&'&.,?%(#(&,/')*$&\
+npc17655_gossip1:0 #D%*EG/\
+npc17656_gossip1:32 %%'(/.$,D&+%\
+npc17657_gossip1:18 #;,A$%*$(&%*%(>$%%'+%&$$)($'%\
+npc17658_gossip1:0 %%%@)&)\
+npc17663_gossip1:44,95,131,148,167,182 %%?.'%(-&&,B'%+&%%(&&%/&)'-,A'&-:(%.,A%)%(,=&)'%,?%+,>\
+npc17666_gossip1:16 #-,A$%&)&/%)*$-(\
+npc17666_gossip2:14 #.,>$%)%$-(\
+npc17674_gossip1:14,32,65 &$&,>'+&,@$&((%&))-,>(')('?&'+)%\
+npc17676_gossip1:0 &%(>-B-%(\
+npc17684_gossip1:27,45,65 %&$*$&$(&,@%'-$%,:')*,A&)*\
+npc17684_gossip2:35,53 $&'+%%''.,C')&%%,=+&'&*&&&\
+npc17686_gossip1:20 !%%'%%),=-%%(')%\
+npc17703_gossip1:42 &%*%+*%*=,C$''%+=(('+'+((\
+npc17712_gossip1:35 #(*)+$-$$,D%)$&&'\
+npc17717_gossip1:0 #.%$/$$(@$/%E%--%A%%).$$\
+npc17718_gossip1:42,102,157 #?$&;',V&')(%B%'+&'&(),KB)/)$()&*'',F&('%<(\
+npc17769_gossip1:26 $('+&(,@*\
+npc17769_gossip2:24 #((*:,;($(\
+npc17772_gossip1:40,76 $#&&(%'-%&*%(,B-$%*'%)'&*,>&%(&%((\
+npc17772_gossip2:18,61,82,140 #'',F(/'&'&&$()#%),B&%(',C'$&*$)%B$)*%('.+%,-&(($*'&.$&)%)\
+npc17772_gossip3:11,71,96,136,174,196 %,A/*#%'%-)%%<$'$'&*%,B%*+(',?&(&$%?%)$%(&,?$&)&':('$),A'#&$&*,B%\
+npc17773_gossip1:33 $&/)%+%,G('&'&&*\
+npc17773_gossip2:40 #&-*%&/.,H%''&&%-$\
+npc17804_gossip1:24 !A,J''%&'*#&%)''$\
+npc17804_gossip2:20,58 #.,H%)#&)&$**&,K.&/$+$''+(&-&\
+npc17822_gossip1:25,56 $'(&:,B)&)$&(&&&,@&'%)(%*\
+npc17824_gossip1:0 #&+&%%**(.\
+npc17824_gossip1_f:0 !(>'%&*.(Q\
+npc17824_gossip2:22 #'(&&,E'$\
+npc17824_gossip2_f:n34,61 #$+.-'%,I)**&,H)/\
+npc17831_gossip1:24,55,78,91,124 %*&&(%,@$''-%&&%*&$,/('%)-,=&%,@:(+%<(,:')';(%'\
+npc17831_gossip2:24,55,79,97,127 %-'&'$,@%&&/&%&%)&$,/('%*+,?&%,I:')';',/%)'<(%'\
+npc17831_gossip3:53,158,222,263 %'*%//%%=;%,E$&+&%..&+C&&&.%(+%/<*$::*,>&%&&B%%'%:*%)%:$&,E-('>$'*',E%$'&)%+<)%/$%'\
+npc17832_gossip1:0 %/$=':&('&)(C%+$$*.%\
+npc17834_gossip1:41,66,113 $'=+$$-$%)%,A%(+'%,E').%*&&))(:,A&)*''G/'%%''(&\
+npc17841_gossip1:17 #;,?%%'&+%)\
+npc17843_gossip1:20 #=,D$&?)$$:$%\
+npc17843_gossip2:27 #)((-,E%'%D&)(\
+npc17844_gossip1:0 %%'@+%%\
+npc17844_gossip2:n25,52 $?)*,;&'-(,K$.%'=&&(\
+npc17852_gossip1:82 $):+'(%-?%&+<%%(**((,A$%'%*&')&\
+npc17852_gossip2:12,59 $,C=()'*)&&)$%+,=&''%)'-A&+%:%;'\
+npc17852_gossip3:11,50,91,123,197,232,260 $,A)#'(&%.%&))&,<$&%&'$&&%&$*$'$&,F.&&&$'<,?&(%)-%$)%+$)))%:&+$'($$*,>&&<%%)%),F&''$%*(',?&'&'<$;\
+npc17856_gossip1:0 $'&B('%'))&'%-'J(&*&&+<'&(\
+npc17857_gossip1:22 $.*,D%&&&&%\
+npc17858_gossip1:63,104 %;;*-<&(/*,L++'.&),S&)=(=''%%;':&&+'\
+npc17858_gossip2:56,99 $.:'+;&&:*,I+-';&(,S'+:&=&'%$?'.&%+'\
+npc17866_gossip1:0 #''-%&E%'')()+%':%%\
+npc17876_gossip1:28,109 #))**(,@%/$/&&&#))%'-(%+;&;&*,H'(%+=/&(\
+npc17877_gossip1:25,38,50,64 #>'',C'(,=&%,=)&,>(\
+npc17884_gossip1:55 $%'$(*')'&&<%'$'%',B;%%$'(*(''%%%\
+npc17885_gossip1:19,74,147 $)*',=+($&>()%&&((;,CG+')&**$%<&&.%>,@'-'&&*>%((*\
+npc17890_gossip1:69 #.)%<&+A&%..+,J)&<%'-*';')%&&/&&/\
+npc17893_gossip1:59 %+%&(:'.&$&::$,G&;$&+$%%+(%(%%$&&&\
+npc17894_gossip1:50,71 #.@%&-&%/(%,D*&)(,?('+-()E(')'-(-\
+npc17896_gossip1:16 !.,B$&&*&:%*(%:)\
+npc17896_gossip2:15 !.,@#&(%$/(\
+npc17900_gossip1:0 &:/--'*&<\
+npc17901_gossip1:48 '=%%>H,F-)*&F->'-+\
+npc17909_gossip1:28 #%'()%.,@$&$(&%\
+npc17909_gossip2:47,76,120 #)(%).%/-&%,G'&%/%*(,?*)%;&(')%'&,D:&*%%(/*%#\
+npc17909_gossip3:47,76,120 #((&)/%/-&&,F&&%/%*(,>**$;%)')%(&,C:%*%$).-$$\
+npc17923_gossip1:39 $%)+&<%-,F*(%'\
+npc17923_gossip2:50,78 !+%=%+(''A,D'&=%(',>*&((*)\
+npc17924_gossip1:25,74 &%)%%:,>%&*&'#&(('&()%(',A'+$\
+npc17925_gossip1:41,85 %$''&&'$');,F'%'&&:&*;&,F'*F'*$''(?%\
+npc17925_gossip2:35,78 $$&'%%($'+(,C($&&&;%)<&,D'+A'*$'))?%\
+npc17926_gossip1:0 #*)*;%&-\
+npc17927_gossip1:0 #&(+=%*')(<$%@%\
+npc17948_gossip1:36,105,168 #&*''*'(%+,?.&('(%E&%/%/%+-,D>))*%'*&>%&((&,G&)+/B'('-)&%/&..@:&)%%\
+npc17956_gossip1:39 %%.*%%%+((-,;$B$(%'%*'-$$\
+npc17982_gossip1:0 %&*%:&:&*\
+npc17986_gossip1:0 $%$.-)\
+npc18003_gossip1:49,97,147,177 #-%'(*$$(((&#&%),E%*/>%$(%-(*$',.$)%'&*%<#&%&&%#/,B(%&'$%*$&),=#&&%%-&'*$)\
+npc18003_gossip2:49,100,149,180 #+%((*$$(((&$&$),D$*/?%$(&-))$&,>%(%'&*%<$&%%'$$.,A(&%'$$-$&(,?#&&%%/%&+$)\
+npc18004_gossip1:53,91,167,231 !+*($;.&:-&,E&.>-/,D'((+&+?F<-&-%-,>;<%'-<-'%:)%),@*:/A&'<&'\
+npc18004_gossip2:58,98,180,242 !+++$;/'::',F%:<-:,F&((-&.>H<-&.%-,G::%&*=:'$/(%),A)>:?'&:&'\
+npc18005_gossip1:22 #-%/,?$&)?(.(\
+npc18006_gossip1:0 %%'&%(&-&G'\
+npc18007_gossip1:44 %&)*&'+)%/'',>((<()$&'&&&&%\
+npc18008_gossip1:28,49,88 #+%&):,?&&)&),>&&=%%%%',R&)+$%C$)%+&.%?*'%:;$':\
+npc18008_gossip2:40,67,110 '=%(.<,D')-&*,A.'?&'%'),J(*=%%D%(%;&;&@/'&<>%)B\
+npc18009_gossip1:87,118,174 %;%(//'+'$)@($*/''$;,D)-)-&(,?)$&/'@$()$'$)$*(,<=&?((&F))\
+npc18009_gossip2:89,122,182 %<$(/-(*&%)B)%+.&($;,E*-)+%*,B+$&/'C%'($($*&'',A=&?()'E**\
+npc18010_gossip1:61 %/-<)A&&&:'(,@&&&(%.%;:()/'\
+npc18011_gossip1:83,136 %-+>)')&$.<&.&:%;(,C)---&%*:*',H$&'>$')$)>&(*-'&)\
+npc18012_gossip1:56,105 #$%&'))A%$%;%)',G#&.$$'%'%(>'&&%,D'*#'((()(\
+npc18013_gossip1:30 #='A,>%&-)@:$'>&-$%.=&\
+npc18014_gossip1:58 L*&%%*()%)%&%(,A&&&&%$(%&-'+).&*<\
+npc18015_gossip1:67 #&(*%)/+(:%)')$&(&),B)#*'&*\
+npc18016_gossip1:26,58,89,106,139 #+&%%+$$,A()$%$(&&*,C%%%%%)$$&$(&&,=%)',>$(')'+''$',>(%.(&$+:%%(&\
+npc18017_gossip1:82,122,152 #.+%''%/$&-%?$&+%<$(,S.%%&$)((&,N&'(*&@,:**\
+npc18018_gossip1:43 #((%''(%%.&'$,F&(&%'&*\
+npc18019_gossip1:0 #)%(&(%<'%&C&&&\
+npc18019_gossip2:0 %%&&(B%&%&*&''$&(&\
+npc18020_gossip1:0 $$%..)\
+npc18030_gossip1:32 %$%%)$%)(,H'&%''\
+npc18030_gossip2:0 !A%''%((%-&\
+npc18030_gossip3:0 !'$)\
+npc18030_gossip4:27 #'($),M)%'%$&'.(&\
+npc18038_gossip1:47 $%$(*)&&<+$%%%,D'&%'\
+npc18038_gossip1_f:49 $$%'*(&&=+#&%$,K&$$&\
+npc18038_gossip2:41 %.&&&B'%,H%&+$&'&\
+npc18038_gossip2_f:32 #'&%%=&$,G$&)$&&&\
+npc18038_gossip3:31 #''$((%+*,>'(-&$(%%\
+npc18066_gossip1:36,84 %:%'E,E(%:-:-%''%',A'&(.'&.\
+npc18067_gossip1:0 #*-(B\
+npc18068_gossip1:29 #&/%.,I%(*$+$&\
+npc18070_gossip1:0 $(%-)'\
+npc18071_gossip1:27 &%%.$%*,A'&%)&;&&*%&*$%\
+npc18072_gossip1:41 #%%&)&%%*%$(,P%%'&&)%)$%:%)):\
+npc18073_gossip1:43 $(>(G,I(/$(@+%B)''H(+\
+npc18074_gossip1:0 $'/-*%;'B'?%&\
+npc18098_gossip1:0 %$&*;''$''&:&)\
+npc18098_gossip2:39 $&%&<')''&%,B'%%%'&$&#($(\
+npc18099_gossip1:n38 !&'/&..'%$,?\
+npc18106_gossip1:27,64,146 #&$'%'/,C%&+$)-%$%&&((,/%+$?:%%*?/$&):;%%+,@%&B(&B*$'-%?<$%.)\
+npc18141_gossip1:0 $(':**\
+npc18165_gossip1:37 #'&'*&%*;&,>/&%/%\
+npc18166_gossip1:34 $%+%*.%,I&)'&.$$()<(&%)$*$%:%\
+npc18166_gossip2:51,76,178 $%%D*.&%*/,E''&&&',E$*%&-&+$&/%'*.;;%&$&'%(**'*%,N/%)&@$&)%);%&&/*%\
+npc18166_gossip3:52,95 $%(:()/$%($'&&(&,@%&'%;D$&&&,B%$)*'%*&()/%&%&$&*(+>$**'&%+F?B(\
+npc18166_gossip4:74,114 #(/&$*-%*%**$*$%=(-(&&,<%(&&$+:&&',F%'+*&**;'-%--$-&-*;%.\
+npc18166_gossip5:48,102,172 !*%&*F&&&(%,H')&)&$))&-$*$&%+,D(-&$-(=$'%+*+&'%')$,F\
+npc18166_gossip6:76,127,158 #'&+($()%.?%&'*%)&&$(),I+%*+$+()%=,I$'.%'+$&,D$&+($$\
+npc18166_gossip7:n65,111,163 #-+%C%;/%&-&+'',>$-&''+%)%-&(,C'%%'&(+/(+()*&&,;&-$B%'+:$&+\
+npc18180_gossip1:17,57,105,132,177 $*,D%&%/$$.($&.,C%'*%+'$%&/&($&%),;%&%'$*$$.,<&))$(/(('&'),@%&&(*<%'&)%&\
+npc18180_gossip2:11,39,120,169 #,A%)'*+%&,@$&$(%%$+*%B%%($-$+%%%+%&+',E(<A%(%'#%*$%(,=&%%)%'\
+npc18180_gossip3:16,58,108,134,178 #-,A$'%-$$-)$':,D&&(&*&%%%/&)%&%*,B%&%&%($%+,='.*%'.('&%'',=$'%(*;%'&'%&\
+npc18180_gossip4:37,68 #)(+$(.(),@&)+%+&(',;\
+npc18197_gossip1:0 &%**&&%>\
+npc18197_gossip2:63,80,110,137 $*'%M%*&)'*&%(',E'+,@%++''+,A.>,G()\
+npc18197_gossip3:47,103,160,231 #&'%)+%'/-&&,H&%/(')%&%&'*&-%&&,D()$'-&.<&&*''$&,C'%-%.%';%%&-&:%%.&/,?*(+&(\
+npc18200_gossip1:19,59,81,152 %;,A'(&'.%%*$'+,@?(,C*=(-'.;&.$&*)',K*&%@%(\
+npc18200_gossip2:30,89,142,236,291 #+%$.)&%,B&*''&$%*$:(%<)*,F&(%&-%*=%))*&,C*&(&''&=&'%-%%*++%;*&&%/*%%,B&).>)$(&(&D,?)%)*&\
+npc18200_gossip3:31 #&**.,K'&%)%-'+\
+npc18200_gossip4:15,50,65,131 #.,>&($'*%%)$%*,A'&,B+;'-&-?&+%'('&,G(%%?%'\
+npc18200_gossip5:29,81,134,233,285 #+%$+('$,A'+&&'$$)$/&&-(*,B*($&+%'<&(((&,I*')&((&<&'$-&&+-.%<*'&&/+$&,?'(/A(%)')&:,<*%'(&\
+npc18218_gossip1:n110,162,213,265 #)$&+$$(&*-%$+-B)&+b&(**%),/&$#(')&$&&)+)&'%$&$,C'.b('%&,=%'%%&)%<$+%.+%#&,@'%<%%$$%%<%%''(%$$'%\
+npc18218_gossip2:0 $+/&*)%$&$'$'\
+npc18218_gossip3:n109,161,210,260 $)$'+$$($)+&#-:='&)b&+++%*,.&$$('(&$&%)+*&($%&$,B&-a('&',/%($%'(&;%+$/-$$%,<)$;%%$$&%/%%'&'$$$&$\
+npc18221_gossip1:20,55 $:,E&%(%+('&%%,F*&/<)*%.%/&(:(-;&?%(%:>\
+npc18229_gossip1:n13,21,69,120,141,168,185,221,244,263,275,299 #',A%$,-%%=((+*&'%%%$),?(+%&&)$+(+%%'$'),A$(')%,?$(&:%'$&,<&%&&,@='('%#(,K$%%*$(,C*$'/,.,E$+*)',=%*'$(&)\
+npc18244_gossip1:14 %+,<$&&*%/%)%%-'\
+npc18244_gossip2:13 #+,>$&)%%<(\
+npc18245_gossip1:0 $$%%)('.&&&&\
+npc18248_gossip1:60,91 %$&&&((&$&$(/%/:&$/,<&%($'%/%,E$*&/%*'\
+npc18250_gossip1:14 #.,>#&'*'.%)%$/(\
+npc18250_gossip2:15 #/,=$&*&$:)\
+npc18251_gossip1:0 !>-&%-\
+npc18252_gossip1:0 (<&&=B\
+npc18253_gossip1:29,67 !-()'(,E$-$C'&%*,A$%%)&)\
+npc18255_gossip1:11,49,95,136 !),=%'*&$&-'+$(%,<>&;'%%%**,F&%;($(>:&%,.$&($%$&'-$+/<(*'%\
+npc18261_gossip1:37 #'(.-)/$%,>&&'')')\
+npc18261_gossip11:168,204 #%'-&+%-&&(&?)%<.%-%%:*%+&<%(+*%+&&%:*-%>(%.&,D':&)+(&%,C%<''':/%()'&('*&A?&*\
+npc18261_gossip1_pf:36 #('-+)/$$,@$&'(((*\
+npc18261_gossip2:162,192 #%'-$-$*&'(%?(&=;%-%$/*&)'=%'+)%)%&%/)-$=(%.&,C'($&*)%',A%<&%';)$&)&%)&)&B@&+\
+npc18261_gossip3:42 #((/:*:$%,A$&'()'*\
+npc18261_gossip3_pf:35 !((++)/$$,>%&'()(+\
+npc18261_gossip6:11,30,51,74,95 #,B%)$($%,;*-',B&&)$%),?('&(+,:$()$&-%\
+npc18261_gossip7:17,59,95,127 #'&),>$%))$&/$%'''($,?$&-+)%-),B'%)%'.$$(#',;%<&+\
+npc18261_gossip9:55,71,102,143,161,201 p%&&&(&,?((),:.&+>'(,/('(%*#(&%';,A='(,-%&;(&.+/,<'$('-*(\
+npc18265_gossip1:46,94,189 !%<'&+(:&,N&&$)A%.(-$&,C)*%%%E=?))&&&*')$/*%/%,C&;%.'$*(&+)#%I%'$-(&%\
+npc18265_gossip2:40,86,172 #%<&'*(;&,@&%%(B%-(+$&,B)+$&$B>:))%'%)&($-*%.$,B'<%/(#*)&-*$$F%($.((%\
+npc18266_gossip1:51 #&=))%'(%+%/,F*%%%*&:&(-$(=*(*:(\
+npc18266_gossip2:15,46,84 '&,B&'%'''(*,B(%)-%&&:,G$%%%%-%'\
+npc18267_gossip1:89 %%%<>*&*+%:A(($//+',A<&(&/&(%>-\
+npc18276_gossip1:27 !*$'$&$*,D&&%&&'&+%&%(\
+npc18278_gossip1:58 #$'%*$(&&$%)(&%+%''$''$$,@%):%&$)%&\
+npc18278_gossip2:64 !%'%+$)&&$%*('%-%'($)'$$,C&)<&%&(&&\
+npc18294_gossip1:38 $$&&'$'*-&&',A$%'%)$$&$$%%\
+npc18294_gossip2:9,32 %,;($$%$(%),=&'%($%(%%+)$('*\
+npc18295_gossip1:45 #.;*(*'&$,L()%&&<*%*\
+npc18302_gossip1:28,89 #$:+&',C'/%&(&%&(*%'.'%%,R&&(&.&&\
+npc18302_gossip2:0 %-)%%$&)'$=<\
+npc18333_gossip1:78 %%('&(&*$&)&&('%+'(*%%(,V)%\
+npc18333_gossip2:73 %%'&'&'($&)&%(($-())$'),M)%\
+npc18335_gossip1:27 #''&$:,E+&%&%+\
+npc18350_gossip1:31 #%.)&)&,G'''&&'(\
+npc18350_gossip2:41 #&/+%&.+,J%''%&&-%\
+npc18351_gossip1:29 %<+)',@/@;\
+npc18351_gossip2:15 ',F:'..'\
+npc18351_gossip3:20,34,86 %>,A*,B<)<*>%%;',=))>&*\
+npc18369_gossip1:0 #<;(%B\
+npc18383_gossip1:19 $(.,?&/%'%*@&=\
+npc18384_gossip1:72,95 %)%*'.&'$%?%(&&'$%-+',D&*%&&#',@&%''%%)\
+npc18385_gossip1:0 $;;&:%\
+npc18385_gossip2:0 %<'&*%()*)A;/\
+npc18385_gossip3:34 #-(:(+,D*&''\
+npc18385_gossip4:33 #*$;+%+,A)&&;'+(=\
+npc18385_gossip5:0 #()%)<='-/&'%'(-\
+npc18385_gossip6:51 #+&'+$%+))%%*$&,G-:>)&'++\
+npc18385_gossip7:52 $'%''?''+%&&/'&),*\
+npc18385_gossip8:46 !*)'+&%+)&.,E+=;++)-+'<&'.&\
+npc18386_gossip1:96 #:-<'$;/#&A&%'&%+%+$-(%)+$,>%&(&'((<&(&%&$$@$/%'%\
+npc18387_gossip1:50,95 #%%'$&-)$&*$'$'$$+%,B&'(&(.%&$'$&$)($$,;(=$'%'*+%\
+npc18387_gossip2:44,82 #%%&$&+)$$)$%#&$$*$,A&'(&(&%$$%$%#'&$$,@(:%%%').%\
+npc18389_gossip1:51,77 $$'.&'$+<''$%<,>&(*$?,;')%&\
+npc18390_gossip1:n43,62,131,172,223 #&%)=%'$'$-,I:+,>))))++%(%%>+$%'&)%,F/(%$-'%%%<,C$&(%')*$;C%%,C'&*%+%%%$F&%(&%>))B%'*&%\
+npc18390_gossip2:n44,63,129,172,222 #&&*@%'$&%+,G.+,?('))-+$($$<)%%%'($,M;''(('$%%:,E$%&&'()%;B%%,E(&*$+%$%$C*'-&&?(+>%'*&%\
+npc18407_gossip1:0 #)%/+$'*&@\
+npc18408_gossip1:101,143,171,201,226 (%&%%++;)&.)(-++&=$.+'.*,C$'*-+'*%)',C)''+',F(&')&((,D;>,?(%>*%/;$(*'\
+npc18408_gossip2:94,130,154,190,222 *'($%*)<)%-)'-++&:%((&.),B$&(-+%'%'&,A&(''&,E-&(*&*+,E;G,E(%@)%..%'-)\
+npc18414_gossip1:35 %((&:%'*,C(*'&)$\
+npc18415_gossip1:27 #&*)&,J&)$);%'%()$&'\
+npc18416_gossip1:0 %*(&'&-+\
+npc18417_gossip1:0 %&&':&''%&=\
+npc18417_gossip10:21,158 #:&',?'-B((%%.$%?(&-&$'$&@/&*<(/&&-').+,E.)$/%@&.*-*<%((+$(\
+npc18417_gossip11:66,175 #)$*%+)-)*)?/'/,=(+-%%*&&'<;:&*=&%*$%/)*%%(&*,F):'&(.<(:&\
+npc18417_gossip12:56,118,210 #.%$+()&)%%$))%+&',@%'%).$&%+%()')/(&&,D&;$;$$=:%($)%+%.:'+&%+%,H%.@:()%--#&.%;-)%&*/'/\
+npc18417_gossip13:66,129,173,230 &%%(<&$*(:'+%$*+%(,D*'%/&'&%-.%:)))',@E%&).)&,H*$;:?.+'&),E)*&..%&%'*%%+*&+*$))*\
+npc18417_gossip2:50,152,209,255,290 #)%&$&+&%:%&-&%,F&&*/)@*:.:)$&%<&)<*:,J&(&$*E&+'***,D@%(%*&/)(,D>'(&%'(,E(.&&%'+&\
+npc18417_gossip3:22,47,119,144,154,167,208 $%&''&,A$=&,I)%+'*&*&?&&)*@'($(,?%*&)&,F,@,F');&*(.,J'*'<+%+*)\
+npc18417_gossip4:n16,32,77,122,155,231 $%+,>,N%&&&-$$''(&)%'$&,A(D('%&&&&',G&%+.((,G(.Q$&'&)&/$$-'%;,H.\
+npc18417_gossip5:n17,40,78,100,134 #&.,>$+')&,B&&(&*-%+,H-<,?)(%*''&&),A&)&(+&;'B\
+npc18417_gossip7:48,131,180,198 $)$&(;()%<%,H'.'-$:%A%*.%);$(++,F'%(*'&%%&&+%)(%,F'&%+,<(-&%(\
+npc18417_gossip8:51,150,211,258,297 #($'$&*&%;%&.&&,G'%);*=**/<)$&&-%)@+;,D()&$+F&;&-(*,EA%)%*%;*(,CA'(&%'*,G(/''&(*&\
+npc18417_gossip9:80,133,156,221,270 '%$-&&)&A-+:%((+-&*',>$'%%*)*'&&)&+'+,D'-(,F.&-/(.&&+*+-*,E*$.)*%-.+),C)\
+npc18424_gossip1:23 .&%,I&$%'\
+npc18424_gossip2:0 <'%%%A'\
+npc18424_gossip3:0 ~G'$'\
+npc18424_gossip4:0 J%.?'>\
+npc18424_gossip5:0 G&C)\
+npc18424_gossip6:0 #'C%&%\
+npc18424_gossip7:0 '<I%+*%E\
+npc18424_gossip8:24 $)&&&$*,?$&A&)$\
+npc18439_gossip1:43 $'(&-(&$)%(-%,?&/&;/;%'+$*%***)+)\
+npc18446_gossip1:32,73 #(/)'&+,B'%%A*:(%,B$(&&>':='*\
+npc18446_gossip2:0 @(&%%+$(E&(&:+;\
+npc18446_gossip3:0 $''+C&*$&-&+-$&\
+npc18447_gossip1:30 $)-'$/,C('%()-&(%@%&)%&\
+npc18459_gossip1:30 #%'&&(*$',C)&&+=)\
+npc18471_gossip1:0 #(:.C%%&&&$(%:&/\
+npc18471_gossip2:16,51 #;,=%%&&''&$/*(,=%('&&#(%\
+npc18480_gossip1:35,110 #&-&&$&+-,BQ'*$')((*&()%%'>,D;$(-&)'&@>:++&)=\
+npc18481_gossip1:32,96 #$**)'$%*$,?(-+((%-$($($&:%'$/$,?%$+%+\
+npc18482_gossip1:33 $/@-,D\
+npc18482_gossip2:0 $+''(/)+()&+>'&'\
+npc18482_gossip3:38 )(A*),I-\
+npc18484_gossip1:39,100,146,188 !%-%*&)&('$',A<%(&$+%'%/%%-$%%&&,J&;$..)+''$,C&'%)$'&&$)&%&&,G&'&*(\
+npc18484_gossip2:38,94,142,186 #$*&*&)'('%&,@<%'&$-%($:%%-$%%'&,=%<$-.)*''%,H'(&)$&&%$)'%'&,I%'&*'\
+npc18528_gossip1:26 !%(/+-,:%+*'$$*$%($\
+npc18530_gossip1:35,69 #'%(&'%*$)%,D.$%&+)%)%,@&-$(;D%&(%-&&\
+npc18530_gossip2:39,77 #(%)'(%+%*&,D/$%':(&*&,A%-$'<?%'(&=&%\
+npc18531_gossip1:40,91 $*/&$()'%'(,A'-%'-%(+%-%(*,C@<%\
+npc18531_gossip2:44,104 $+/&&(+&%(&,E'-&(=$'+&.'(*,J+C%\
+npc18537_gossip1:29,64 $%<-&,E*$-%&.*%,C.%*$$')%&*\
+npc18538_gossip1:49,92,119,223,241 $+%'%$+(%))$**%,B%(%$/$'(%)$+.,<$&%.%$'$.,-$&)*$$A&$%*&($%&(($&*()%)$?$%&&$%+$)$$,?'$**,;%()%$&(\
+npc18542_gossip1:0 $<&%B&\
+npc18542_gossip2:0 '('*;%(&%($%\
+npc18542_gossip3:18 #'%'&#,><+-)))*\
+npc18549_gossip1:20 #.'*,<')\
+npc18549_gossip1_f:21 #+'),A'*\
+npc1855_gossip1:31,86,167,200 '*'&;+,='%+$&@'&&%<%.(,>$&++%&&&:%$()$*$/$&&%*$%'-%,F'$('(%'+%',>'&)'%%(+&(&&%\
+npc1855_gossip2:0 %-&(%(=\
+npc1855_gossip3:60,135 $%(=%&'/-%+$*%(,I$%%&*%%&$-*')&&:);&''%/,=&(*/&$$(<$*%:%\
+npc1855_gossip4:94,178,273 #&)>&($D%$%)*&@'+%%<%'%)%,B%(%).%%$&)'B%@@$%&(%&/,@%$%?$'%(%($H%%%+)%<)&*$%+,O&%)'A\
+npc18564_gossip1:36,106 #+.:%'(,D)-%&)((*=&$(-$:$'*%,@(&*&+;$*\
+npc18565_gossip1:35,117,154,183 #&($$(((($&+,>$#<'*+$')#&Q%$%%<(&)%&,@$'-&+*-$'#,=%.%&)#'(,@'/$')&$&\
+npc18565_gossip2:36,118,157,195 #%'$$))(($&+,>$$@(**$')$%P$$&$<(''$&,@$'.&*+.%&$,A$/&()$'),K'-$&()$%\
+npc18566_gossip1:54,95 #%&%*/$**;&*%,K'.&.%'-(,H$&;'(&'+(&\
+npc18568_gossip1:0 $%)-'%(*%(\
+npc18581_gossip1:39 #%+%>*%%(%,C*$$()B%*%$%/$%\
+npc18581_gossip2:30,85 #))+%'',C')$&('&)/%$'*$'$&($,A&%.$(-$'\
+npc18584_gossip1:0 '<+$-''&%*%*\
+npc18588_gossip1:0 $+(%+%*-&*\
+npc18588_gossip2:21,45 +$',F&*+,J('&&\
+npc18596_gossip1:21,58 %'%*,C(/&&&$*;%%,<%&('$*%&:&+\
+npc18597_gossip1:31,77,127 %')$&'%(*,A$+%'(&(%'$-%(+%,;%''=$('%'/%%'%%($,;&/$&;%&+)&\
+npc18597_gossip2:34,86,144 %''%%(%'),H%*%((&*%'$=%)-%,>&%(B$('((+%&&&%)$,C&.$%/%%-)%\
+npc18653_gossip1:30,53,87,137,164 %&&(&(*#%,C&&+%'(%,-''&)'&)(&&&$,:%;)&)$$-$%*&'%,E$'&')%&%&,@'%')(/\
+npc18653_gossip2:31,61,103,148,177 %&%(%()$$,F&&-$(:%,A&''*&&))&'&$,E$&(&)$$.$$*&&%,J$(&&($'%&,C&&%)(:\
+npc18675_gossip1:31 $.'+,O&*'('&>>'&))-+)'.$'-%'.\
+npc18704_gossip1:n32,48,75,101 <=&>,:$&&$,A(((+%,E&#*-&$(,=&<%%&%+%$%*%$\
+npc18704_gossip2:n33,49,75,105 @<'.,=%%&#,B)('/%,?&$*?&$),<&=%%&$*%$%+&$\
+npc18705_gossip1:25 $D%'(,.$$'%$($**%$**&%'@%&&()%.&%\
+npc18712_gossip1:0 F%'%&$:-$&-\
+npc18713_gossip1:61 %($-&)>&('$&&('+:,;'<@\
+npc18713_gossip1_pf:66 #'%.&)>((')&&))*=,<(/?\
+npc18713_gossip2:59 #+$-%(>')&$&&('+:,.)=F\
+npc18713_gossip2_pf:67 %)$.&*?'''$'&()+=,=*B?\
+npc18714_gossip1:0 #&'%+*''/>%*@%D\
+npc18715_gossip1:0 #%%$(+%&*'%%*%'\
+npc18716_gossip1:10 #,?))-)&%%+''\
+npc18716_gossip1_f:10 #,@(&/'&%%((&\
+npc18716_gossip2:13,76,108 #,F(&%&($(%'.%'&)*%*-&,D%&%&%$*%**,@)*%(%?)%((+$\
+npc18716_gossip2_f:15,83,117 #,K(&$'(%(&(/%(''+&*.%,H%'%&%%)&*-,@*+&(&@(%*).$\
+npc18717_gossip1:19,43 #;%$%,=&%=&(,;%(*&(%%%\
+npc18717_gossip1_f:17,36 #/$$%,;'%'%*,;%*.'*%%&\
+npc18717_gossip2:22,81,176,234 #($&&&,D')$)$>'%''%)%@%&%&(,)%#'%.%%$$C&%($&($&D==$$.)%%%,@&'%.%&&/$,r&#<'%(\
+npc18717_gossip2_f:24,89,206,242 $*%&'',C'+%+#:'$(.%+&.&&&'*,;&%*%<%'$%@'(*%&*$(@@A%$:-%(%,I%(%:$((=&,/)$?(&)\
+npc18719_gossip1:44,100 %&*&%:&')$&(&,B('(&&)*'/)&*'%:,='((&:%&'&@\
+npc18719_gossip1_f:28,78 %$%$$-$%%$%&&,:&&%%%'(%-)%)%$.,H$&&%;#&%%(\
+npc18719_gossip2:44,108 '&(&%<&&($''&,B(('&')+&;*%+&&;,G)(&'>%&&'=\
+npc18719_gossip2_f:27,78 $%$%$+%$&#&%%,;&%%%%('&-(&(%$:,G%%&%*$$%%)\
+npc18719_gossip3:72,112,170,221,233,242 #;$'(*&+(%/+$*-%:+%,=$'(%$&'+$'''*(&,.*()&.-(*-%)*),@)'&%('?-'+,K)#,=)$(,&%$\
+npc18719_gossip3_f:54,91,132,166,176,188 #)#&&($)&$**$'+$-)$,?$%&%$%'+$&%&(&&,<%&&%))''(%('(,@&&%$&%/(%&,C&#,<&$&,:(&\
+npc18720_gossip1:37,68,83,122,133 #%$&''%%%%(%'%*,='$($%*-$&,C&%$(,<%%&%:&%$))%'',;,D+&%$%+$%.%B%;%\
+npc18720_gossip2:38,71,87,129,140 #%$%&*&%%&(%(%*,<&%*$%+.$&,B'%$&,>%%&&<'%%)+%'(,;,C*&&$&*$%-&D&;&\
+npc18723_gossip1:34 #&$&#%/?,D$)%=$%($'&$.%:%&\
+npc18723_gossip2:36 #&%%$$;>,G%)&>%%'$(&$/%/%&\
+npc18725_gossip1:0 #%&'&$;H&;%*\
+npc18725_gossip2:65 #(&+$(%;+&@+&(%%,H&('$)>+\
+npc18745_gossip1:0 $F(*&>'*%:%&%%(%&\
+npc18745_gossip2:0 #E(-%=()'<&'(&)&'\
+npc18747_gossip1:31 %%'/*%,I\
+npc18748_gossip1:24 #$&+'%,D\
+npc18749_gossip1:0 #&&)'-(%)'%&%\
+npc18751_gossip1:30 &%&+)&,J\
+npc18752_gossip1:0 #(()(./&)'%'&\
+npc18753_gossip1:0 #&&('-''(&$'%\
+npc18754_gossip1:0 !&&)(-/&*&%'%\
+npc18755_gossip1:26 %$'-(&,C\
+npc18760_gossip1:10 %,>%%(%'&%$'&$\
+npc18772_gossip1:0 $&%(&+)%(&$&&\
+npc18773_gossip1:0 $'')(/)&*'%&&\
+npc18774_gossip1:26 %%%/%&,D\
+npc18775_gossip1:0 #&&(&*&%&%%%$\
+npc18776_gossip1:24 #$&+%&,F\
+npc18777_gossip1:31 $$&-+',K\
+npc18779_gossip1:26 %$&.(%,D\
+npc18785_gossip1:0 $-(')'\
+npc18788_gossip1:0 $(&&&&\
+npc18789_gossip1:0 $/'()&\
+npc18790_gossip1:18 #(%*%',.(\
+npc18790_gossip2:20 #(''/,.'%'\
+npc18791_gossip1:0 %&%%'$\
+npc18792_gossip1:19 !*''+%,+$''$&)&(*'\
+npc18792_gossip1_f:38 %B*+*&,D%+($&&&')'\
+npc18802_gossip1:0 #%%)&*($&&$&$\
+npc18803_gossip1:n47,77,104 #$%)..$$/?%,C&'%&'-%$$,D$%$+)%',C&%;E()/;$(\
+npc18804_gossip1:0 %%(-%$*%<=&)')B'&)-;**\
+npc18807_gossip1:0 $(&&;'\
+npc18808_gossip1:0 $)''*(\
+npc18809_gossip1:0 $''%'%\
+npc18816_gossip1:0 $#%%&&$%$<&\
+npc18817_gossip1:0 #&'<%&&&$''\
+npc18822_gossip1:0 $%&'/'))*<:'.&\
+npc18887_gossip1:14,39,78,114 #*,?''&()$,C'(((-%'*',D%$'((&(;(,A'%$(&*%+&%*\
+npc18893_gossip1:110,196,232 (&%B%&-?&(%(>&*&A(&+%&-=,G).$%$'&(&$=&-&$<%#>*%%.%$*,>&%%*&+)),H.&'&''(%&;\
+npc18893_gossip2:96,187,218 '&%A$&-='&$(>&(&/&&)$++.,C*.$%$(&''$=&+%%<$$>)&$-%%(,J&$%*%)((,B&'*&''(&';\
+npc18895_gossip1:58 %&)(&%)&)$&;+B,B*+'\
+npc18895_gossip2:19 &'*,B()&)&%*&)%%&?CC>\
+npc18897_gossip1:54 %&''%%((*$&?+;,?**'\
+npc18897_gossip2:43,53 '+-:)$&#K,',B%(%)(/(&$<%*:++\
+npc18905_gossip1:0 %$C(<%<%'-\
+npc18906_gossip1:0 #B'%%*\
+npc18907_gossip1:24 %(&;,A&/%>')'-$&$\
+npc18907_gossip1_pf:20 %'%:,<&-$?&($-%$&\
+npc18907_gossip2:20 %&%+,B%.%;&'%+$$$\
+npc18907_gossip2_pf:22 %&&:,@&/$<&&&)$%&\
+npc18908_gossip1:0 $G.&'=\
+npc18911_gossip1:0 &%&('*\
+npc18913_gossip1:35 $<'A,I%&+'$+&\
+npc18914_gossip1:0 %>/&':\
+npc18927_gossip1:33 #)/'%+,J$&$'+&.%($A+''(%\
+npc18927_gossip10:68 $(*&%+%&$%)')*$%%+#%()$%,F&($($+*%$*&(-\
+npc18927_gossip10_f:60 #(*%%+$'%%)'**%%$*#$'&$$,?%&%'$+/%$'((*\
+npc18927_gossip11:0 -&'+)&=%>%\
+npc18927_gossip11_f:0 $'&?+%.%.&\
+npc18927_gossip12:0 #\
+npc18927_gossip1_f:36 #*-'&:,L%&$(-%-%'$/;'''%\
+npc18927_gossip2:50 &%-&+%#.&%&>&%,@'&)=%%(\
+npc18927_gossip2_f:46 '$/&+%#/'%%-%$,>&&)<%%&\
+npc18927_gossip3:36,52 %-.%'+&$%,B-&,@'\
+npc18927_gossip3_f:34,50 !(=%'-($%,>;%,<&\
+npc18927_gossip4:0 O)')'*%(&&*:&(\
+npc18927_gossip4_f:0 #''-)+%*(&*<&)\
+npc18927_gossip5:33 &'+%%)')%&,>'$$(&)&\
+npc18927_gossip5_f:43 !&+&&-(-&',J*%$-'&&\
+npc18927_gossip6:54 #%.$($&***%(&;%&%,@=$&)'+$&\
+npc18927_gossip6_f:50 #$+$($'(*)%$&:%&%,@-%%(&*$&\
+npc18927_gossip7:31 #%:$'%-',A))%'\
+npc18927_gossip7_f:28 #$-$'%-',?)'%'\
+npc18927_gossip8:0 %$$'-%/%$.)%)(*'?&%&.&)(%*%\
+npc18927_gossip8_f:0 %$$&-%:$$.*$)*)'@&&%.&()%-%\
+npc18927_gossip9:0 %$'&&%.($(:)&$+')$$*=&''\
+npc18927_gossip9_f:0 &$&'&%-'$(('&$+&)$$)=&.(\
+npc18930_gossip1:32,69,105 !>,]%'-*%&C',<)-&&/'(,E()%+'/(:%(.\
+npc18931_gossip1:0 %+:$&)%+B)<-&)'%\
+npc18931_gossip1_pf:0 %-/%&(%*A':=&(&%\
+npc18931_gossip2:28,63 #'=-,D)-&%%+%,M%/:-=))'&$&-\
+npc18931_gossip3:0 '.:$&'&)?);@()'%\
+npc18931_gossip3_pf:0 '-:$&'&*>(;*&('%\
+npc18933_gossip1:75,145 L$(%:'&$:&$(.;&$+,?.%$&%B%((+%+%&('%+)',@*-;$&+A*H)&)\
+npc18937_gossip1:0 $(&&'&\
+npc18938_gossip1:0 %&&&'&\
+npc18939_gossip1:0 !%&$&%\
+npc18940_gossip1:0 $(&&&&\
+npc18942_gossip1:0 #(%&'%\
+npc18947_gossip1:45,98,133 %&)/%.%$)-%',A%($$;$&$$&&*-&('$',C$+%&&'*('$,B.('*'$\
+npc18953_gossip1:0 #(&%(%\
+npc18956_gossip1:39,81 !<A''%%,H.%+(+.%+,D+>\
+npc18956_gossip2:19 $*&,E%(&$)\
+npc18957_gossip1:72 &%'%&&('..&')'.&*&+*,D((('%:&)&.%'*\
+npc18985_gossip1:106 &%&K-$&/-=>'(+&*+/&&*$)%,?&&'&\
+npc18987_gossip1:0 #)(+(.(%*'%'&\
+npc18988_gossip1:0 $'&*'+(&(($('\
+npc18993_gossip1:0 $*'-'.)&-)&(&\
+npc18997_gossip1:0 #%%'$<%'&&\
+npc18998_gossip1:0 !'#'?$&%($**$(.\
+npc19001_gossip1:31 #(';'&.,=')**''$%&(\
+npc19004_gossip1:0 *%&(&(&'%)&\
+npc19011_gossip1:64 $$'(%*.%A)%(=(%,H-&/';('')*\
+npc19012_gossip1:59 #$&&%)<%='%':&%,J'%)&A%%'((\
+npc19014_gossip1:41 '&'*&>&+,F'>(-&&:\
+npc19017_gossip1:42 ('-:(>,G+&H=\
+npc19019_gossip1:18 $<,@%&'*&(%)%$.(\
+npc19019_gossip2:18 %=,=%&*%$/*\
+npc1901_gossip1:0 %%()'&>&>&'*&%(&-\
+npc1901_gossip2:16,52,75 $(&,A(&'')$'&&-,A%*%(*#,=\
+npc19021_gossip1:0 %$-((+'-)\
+npc19033_gossip1:27,82 #=&*'&,<&$&*%$)&-$%'&/%%%%%$'&,;)%%('%%.\
+npc19035_gossip1:25 %*-(,E%./*:\
+npc19035_gossip2:25 #'%'&=,=($''>%%:$%-('\
+npc19045_gossip1:24,43 !&()+,C%(),B$&():'>'&*'\
+npc19046_gossip1:0 $;-&':\
+npc19047_gossip1:25,57,85 $';),B&(-'&:,C-&(&.',=&'(.(B&-)():/&\
+npc19051_gossip1:0 #?&)=.\
+npc19052_gossip1:0 $(&)(.)'*'%''\
+npc19063_gossip1:31 '&':&&,G\
+npc19133_gossip1:0 $'=-$D)&%'+.&(\
+npc19137_gossip1:38 $+((-;$*,@%'&&(&)'&$/$((\
+npc19141_gossip1:17,36,139,233,308 $)'$,>'&)$,A)%&(''&)(%(&=(-&>,~:'(=&$&'()'<&'%*%)%%*($.-:&,E>+&*$&'/-A&'*<%,E:'I&(&?*?/\
+npc19148_gossip1:31 !+-'&.,C%&%):&>%(%=)&)(%\
+npc19148_gossip10:80 #+:''.%(%$.).-*&%+$%(($$,?&(%)%-.&$)().\
+npc19148_gossip10_f:74 !(+&&-%(%%-'+-%%%*$$(+%%,E$'%($*+&$*)<-\
+npc19148_gossip11:0 $)'.-%-&+&\
+npc19148_gossip11_f:0 #)'?.'>)?'\
+npc19148_gossip1_f:32 #*-&&-,G$&$)+&/%'%=*&((%\
+npc19148_gossip2:46 $%/&-$$:'%&+&%,<(&*($%&\
+npc19148_gossip2_f:50 $%/&+%$/(%(-%%,D&&*?%%(\
+npc19148_gossip3:31,50 !':%(+($%,<=',>)\
+npc19148_gossip3_f:30,47 #'.%'-)$%,;-&,?(\
+npc19148_gossip4:0 #''*(;&)'$-/$(\
+npc19148_gossip4_f:0 h&&+'=%)''.)%(\
+npc19148_gossip5:40 !'-&&-*+&',A)$&.'&&\
+npc19148_gossip5_f:48 #'/'&.*<&(,G(%%+:)&\
+npc19148_gossip6:59 !'/&(%).-:&%(*&'$,=;%&*&-%&\
+npc19148_gossip6_f:65 !&.%)$)-/-%'(<%($,DE$')(-%&\
+npc19148_gossip7:33 #$=&(%/&,?((%'\
+npc19148_gossip7_f:38 #%@&(&/',D'/&(\
+npc19148_gossip8:0 #%&'-$;$%:*$)+-&<'&&-&((%+%\
+npc19148_gossip8_f:0 $$%&/$<$%/*$((-'?&%&=&))$.$\
+npc19148_gossip9:0 $$'''$;(#)*('$.'*$$)-&&(\
+npc19148_gossip9_f:0 $#&%&%/($((&&$-&)%$)=&&&\
+npc19156_gossip1:49,116,150,239,289 #&<%)%)%$')&%)&$,A&'%;&(+*;'A%+*%$,?&'&&$%.+%,D%'$(&(&.&))+A&:%-)(%%:%,F+-%))'+:&,M-''*).\
+npc19158_gossip1:28,87,118,188,226,283,295 !E&),A))*(%'*(.%%'&:%*,?+%(&&=%&,;-&&&')&%&&&)&)'%)*&?'&,<&&(&*%$'%'$(&$,?$&'>&&$'*#:&'$%$'$%.&,).$%,+$'%&$'\
+npc19158_gossip1_f:20,71,106,182,234,304,324 %.'&,?(((&$&()+$$&%-$+,?+%/%&;$',?(&'((*%&&&(*(:'%)'%?&',A('(&;&%+&)%*%$,F%'(@('$(*$?&'%&$($&;&,/;%%,A&(%'%(\
+npc19169_gossip1:28 #)+'&.,@$&%(-&/$'$;+&''%\
+npc19169_gossip1_f:35 #*.'&:,I$&$);';&)%=/'))'\
+npc19171_gossip1:54 %$;&.%$:'%'=%%,B('+/%&'\
+npc19171_gossip1_f:55 '&/&-%#>(&&;&%,?&&);&&)\
+npc19172_gossip1:32 #)*'&.,I$&$(+&>$(%/(&()%\
+npc19172_gossip10:83 #).&&.%(&%.(/-$&%+%%(/&&,D)(%)$.<'$(()/\
+npc19172_gossip10_f:67 !)-%%-%'%$+'*+$%%*$%('$$,B%&%)$-*&$'')+\
+npc19172_gossip11:0 $(':-&:'/%\
+npc19172_gossip11_f:0 %&'+*%+$*%\
+npc19172_gossip1_f:27 !)*&&*,D$&$'*&-%'$/'%'&%\
+npc19172_gossip2:53 %%/'-%$;'$(>%%,>'%*.&&'\
+npc19172_gossip2_f:51 &&/'-$$:'%(-&%,?'&*.%'&\
+npc19172_gossip3:33,51 #);%&.($%,<.&,A(\
+npc19172_gossip3_f:30,47 #&;$'*&$%,>.&,?'\
+npc19172_gossip4:0 $&'*'($)'$+>&)\
+npc19172_gossip4_f:0 #&&+'(%)&%*:&)\
+npc19172_gossip5:42 #&.&%-(-%(,G*$%+()'\
+npc19172_gossip5_f:36 #%+&&*(*&&,B($%-&'&\
+npc19172_gossip6:63 #&:%)%'./*%*)*&'%,B;&&)(+$'\
+npc19172_gossip6_f:58 !&/%)%'++)$'':%'&,B*%&)'*$&\
+npc19172_gossip7:35 #&;$(&/',D()%)\
+npc19172_gossip7_f:26 #$-%'$-%,='&%&\
+npc19172_gossip8:0 %$&(/$=$%<*%*-.(:&'&/&**%/&\
+npc19172_gossip8_f:0 #$&&-%/$%.(%()+':&%%-%((%+%\
+npc19172_gossip9:0 %#&'(&:'$*.)'%-&*%$+/&''\
+npc19172_gossip9_f:0 ##&%&%-'$)'(&$-&)%$*+&'&\
+npc19173_gossip1:60 !&=&)%(-/+%%)+%&$,>>%')'-%'\
+npc19173_gossip1_f:62 #&/%)$&*-+$((/((&,B:%'))*$&\
+npc19175_gossip1:34 #*/'';,D%(%*/&=%)&>*'))%\
+npc19175_gossip10:81 #*/'':%(%%.)--&&%-$$))%%,A&(&+%-=&$-*:/\
+npc19175_gossip10_m:95 #-/)':%)%&/(/.%'%/$%);(&,F(*&-%:/'$/*+<\
+npc19175_gossip11:0 $+(;-&:%.%\
+npc19175_gossip11_m:0 #'(:?&B&;%\
+npc19175_gossip1_m:34 #*-''/,I$'%*/'B&)%B+'))&\
+npc19175_gossip2:53 '%:&.%$:&&)+&&,A)'*>%%(\
+npc19175_gossip2_m:67 %(=(=%%=)&)A%&,B((-;'&(\
+npc19175_gossip3:37,53 #*<&)-*$&,<:&,='\
+npc19175_gossip3_m:34,53 !(<&(.'%&,;<',?)\
+npc19175_gossip4:0 #*(-(+%+(&/<&+\
+npc19175_gossip4_m:0 !('-(=&)(%-:&-\
+npc19175_gossip5:41 #'.&&.(:&(,=)%%+(&'\
+npc19175_gossip5_m:50 #(.('.)/&(,K*%&-*'&\
+npc19175_gossip6:64 #':%*%(..*%');&(%,>;%'+&+$&\
+npc19175_gossip6_m:70 !':&+$)./:&((<'(&,?=$(.(:$'\
+npc19175_gossip7:37 $&<&(%/',E))')\
+npc19175_gossip7_m:39 !%?%'':',F'(&'\
+npc19175_gossip8:0 )%%&/%;#%:)$))+'/''&-&)(%-%\
+npc19175_gossip8_m:0 $$&(;%=$%?-$*--(;(%&>'**%-%\
+npc19175_gossip9:0 &$&&&%;(%)(('%.'*$%+.%()\
+npc19175_gossip9_m:0 &%'(+&=($*)((%/)*%$-/&)+\
+npc19176_gossip1:39 $-:(':,J%&%*<'C%*%E+'((&\
+npc19176_gossip10:76 #(+'&-%'&$-(--&&%.$$()%$,D&)&*&-A&$)&):\
+npc19176_gossip10_f:89 #*.'&:%(&%/)</%&%/$$)/%$,E&*&+%.='$/-;?\
+npc19176_gossip11:0 $''>-&?%:%\
+npc19176_gossip11_f:0 #(&A:&:%.&\
+npc19176_gossip1_f:37 #+/(';,H%&%*>)=&:%<+((*%\
+npc19176_gossip2:60 %$<&<%$<(&(>&&,B''-<$&&\
+npc19176_gossip2_f:62 &%:':%$<)&(?'',A(&+>%'*\
+npc19176_gossip3:45,69 !*?&+/-%$,DC',C)\
+npc19176_gossip3_f:34,53 #*:$%-)$%,@>&,>*\
+npc19176_gossip4:0 #&'+**&*)(/)%(\
+npc19176_gossip4_f:0 $'(*(?%)'%->'-\
+npc19176_gossip5:55 !'/(';)?((,M*%&.=('\
+npc19176_gossip5_f:61 =&+''.+:&*,S-&&;+*)\
+npc19176_gossip6:66 #&/$*$'+-/%((>''%,C@%&-&.$'\
+npc19176_gossip6_f:80 !':%-%)/<:&));(;&,E@%(-)B&*\
+npc19176_gossip7:35 #%<&(&/',B':%(\
+npc19176_gossip7_f:44 #'B&*&;),E-)(+\
+npc19176_gossip8:0 $%&'/%=$%=*$*+-(=''&/'*)$.%\
+npc19176_gossip8_f:0 )%&(<&?$%:+%+-/(=+*)<(++%;&\
+npc19176_gossip9:0 &$&&(%:)$)*'&%.**%$*=&?'\
+npc19176_gossip9_f:0 %$')(%:*$(-)($/(+%$-:+/(\
+npc19177_gossip1:33 #*/'&.,G%'%):(A%)%<+(*/&\
+npc19177_gossip10:74 #(-&&-%'&%+&+-$&$+$$(-%%,C''&'%*;&$'(./\
+npc19177_gossip10_f:83 #*-/&.%*%%+'..%&$.$%(-%$,C&(&*$-;&$.*/;\
+npc19177_gossip11:0 $*'>+&=&.&\
+npc19177_gossip11_f:0 &+(C/'B%?%\
+npc19177_gossip1_f:38 $*='&/,K%'%)/'?%(%:*&')%\
+npc19177_gossip2:62 %&;&>%$:'&'C&&,B('*A%'(\
+npc19177_gossip2_f:60 $%;':%$C'%'?&%,@&%*?$&'\
+npc19177_gossip3:36,59 !(<$'+)$&,D>(,B*\
+npc19177_gossip3_f:34,53 #'=&'-($%,=<',@'\
+npc19177_gossip4:0 $B)-)@%))&/>&-\
+npc19177_gossip4_f:0 #-(/(@'*)&/=(+\
+npc19177_gossip5:41 #'+&&+)/'',C*$%*-''\
+npc19177_gossip5_f:47 $'-&'/+?'',?)$'-*&&\
+npc19177_gossip6:56 #&-%)$'*+(%'(.&($,A?&&-'-$&\
+npc19177_gossip6_f:85 #'F%*%)>.<%((>&:&,B@$'.'.%'\
+npc19177_gossip7:34 #%;%'%/(,B()&(\
+npc19177_gossip7_f:38 #&A%)%:',A')%(\
+npc19177_gossip8:0 %$&&.$<#%?+$():(B'&&A).)%+%\
+npc19177_gossip8_f:0 &%&*A$=#%@+%-*<'<'''@'+)%.%\
+npc19177_gossip9:0 %%('($/($(-)'$..*$$*:'=)\
+npc19177_gossip9_f:0 $%((*$<)$)=()%..*$%+;.()\
+npc19178_gossip1:74 !)+-%+$($$*(**$$%*$$'.%$,I%%$)$*?&$(&'.\
+npc19178_gossip1_f:78 !)++%-%'%%-'+-$&$-$$(.%%,E''%(%+<&$''(-\
+npc19180_gossip1:0 $&&(')-%()$&$\
+npc19184_gossip1:45 #%/+.<'(',C%&%(%:)%.$%\
+npc19184_gossip2:0 %$'*)&:\
+npc19185_gossip1:60,102 #.&'?)$+%<'((('$,=)$'&:$'''&'%,D%>%(&%'':%(%)$(\
+npc19186_gossip1:0 %)%:\
+npc19186_gossip2:14,30,80 %%&$,<$**,;$+&$&#$)&($($&'$(-%%,?)'-%')'$'):\
+npc19187_gossip1:0 #&&)'+>&*'%'%\
+npc19217_gossip1:39,92 #<'&*$&'%,K&&$*%'.)&*%%+%,N)$):'/((&&*)\
+npc19217_gossip2:64,117,138,180,224 #.*-%%%($%'$%'$$'%)%),N%'#%(/)$'+$&&<*$,?&&&'',B$%-(&%-(%#+*,?%-*$)&/$%)$)&%,<&&+()$&E$()\
+npc19227_gossip1:25,41,95,131,184,222 +>((,./,B'%&:(&(&:%(&*#&+&,.'$(;?,G)%$(+&/%-(($(&%,D-)%(%$'<,H:&+&\
+npc19227_gossip2:20,33,88,106,161,193 %=(',-.,='$&/'%('.')&*$$*',<&%%--,()%$)<&=%()&%'&&,A)%%($$'<,B-%+%\
+npc19232_gossip1:0 %$('H%<%&*\
+npc19252_gossip1:0 #%&)'+<%('$&%\
+npc19253_gossip1:16,31,68 %-,?*',@%((%%*$&+$&),=%).%&-)'&<'%('$%\
+npc19253_gossip1_pf:21,40,86 $A,A+',E&*(&&.$&-$&-,E&*/$(;*');*'()$%\
+npc19254_gossip1:40,103,115 #%)$&)$((&+',D-$%%'&'$%&&&%+'&&*%(&.,B&$'%,.&/&()))$$&\
+npc19255_gossip1:0 $'&)*-'&$)%':%(&\
+npc19256_gossip1:n20,35,77,105 $@,@&(&,=%(;%;&%+$&,C-/*($,>-\
+npc19273_gossip1:75 %%((/'%C)@/'=',F&('(;';'A+'@<%\
+npc19293_gossip1:0 $?%:)$$+%$\
+npc19294_gossip1:0 !%'.)-$*$%-@()&$-&**\
+npc19294_gossip2:27 !('';&,A$&*&%%:>&&*%&)$?'*+=*%%>&\
+npc19296_gossip1:8 #,<'%'%(+%*$\
+npc19310_gossip1:58,106 %<+$%<.)%:&%+,@($(%<&=/%(,D<'$\
+npc19314_gossip1:59 #-/%$+(:/%/%%,J&'%+%(&$/)/\
+npc19315_gossip1:85 #?C%'/*=B(@&',L*+&:'+'%E/>\
+npc19317_gossip1:0 #'%&'&\
+npc19319_gossip1:70 &%&%%(('/*&&(&-(*&-*,B()(&&>%)&/$(+\
+npc19332_gossip1:43 !'&)+%)*;,J(.(:&\
+npc19333_gossip1:39 $&'*@%+$',B*-'\
+npc19340_gossip1:0 &)$*&)*<\
+npc19340_gossip2:0 %$*&'%'%+%<\
+npc19341_gossip1:0 #&%)(+(&)&$&&\
+npc19344_gossip1:22,84 #?(,?%&+%&-%%&&).$=$'(%,F$&%(%('+$&%:\
+npc19344_gossip2:26,89 #@),E&%+&&-%%&').$@$&(%,D$&%($)'-$&%/\
+npc19352_gossip1:26 #&&:&'%#,>(-%+'*&\
+npc19361_gossip1:76 $(</'')*%'+(-?<%,D*<(&'>()&&('%<F((*(F(<.\
+npc19361_gossip2:81 #)</(&)+%'-(-C:&,H*;*%'>''&&(&%;D(''&=&+*\
+npc19361_gossip3:16,89,167 %',D&/.)*(&:'<&&.&@,A;.&(.'-%%).';'+$%-,C'%((&(\
+npc19367_gossip1:33 $')')+/&,=%&$)#%%-%+-%'\
+npc19368_gossip1:19 !=,B$&(*&:%*%$.(\
+npc19368_gossip2:16 !;,>$'*&%+)\
+npc19370_gossip1:0 &&)#+')A()%&*\
+npc19375_gossip1:18,59,98,128,167,194,214 #)#*(,/N&.+%&,@-=&'&.#$,G%''&-&&',?-:(&%+%)$&,>)''.',B$'+('(,*.%*%*'('\
+npc19401_gossip1:0 .';''&*%%\
+npc19401_gossip2:18 #;,C&&;'%-\
+npc19409_gossip1:0 $(+('';'&\
+npc19417_gossip1:10,21 $,@,C&%\
+npc19466_gossip1:44 %%%&&&$)$'+)(*,B%'$)*'('#*)+\
+npc19467_gossip1:0 #'&+$%.:&;*'=&+.&-':=\
+npc19468_gossip1:79 #&-$&-$%'%('&:.*%(-%%%%/&,A&%(%.'$*'*#(*)%.\
+npc19470_gossip1:59 #$&&$&'%/)''('+&*$**,;(()&%/'(%.$(*\
+npc19476_gossip1:17 #/,B$%(*'.%*+%:*\
+npc19476_gossip2:17 #/,A$&*&$:*\
+npc19478_gossip1:42 $'$-*-*%)&),>%%%(%-+$\
+npc19478_gossip2:0 %$&('$/\
+npc19481_gossip1:52,154 #&&-&('+%-&%.&,G<;-&<%D&)%)&;(#%+(*%%,V(+$C(*%\
+npc19481_gossip2:n33,59 %--*%%$),@)%&$%**,>''$+%&'%\
+npc19481_gossip3:51,129 %%:?*%<$&%*%,?'/%*(%$$=<&.'*%%<%/%&,<$;&+%*((@*'/%$)$$\
+npc19481_gossip4:n31,61 %*.)%&#),?*$($%-+,@&($+%')%\
+npc19481_gossip5:43,123 #&&)%(%+$-%%-&,=/++&-%;%*%(%A'$$*(*$&,B')%;&-$\
+npc19488_gossip1:74,131 !<-*'+&/&?$$&%;%+$,F#('&(*$*$%))+%%.-,>//:%;&:.'(%+=-$&$+%-%.&'$%.\
+npc19488_gossip2:76,136 #;:+(*&-%?%$&&:%-%,E$'''(+$*$%)+-%&:.,=///%=*:/%)%+;-%%$/&+%-%'$%+\
+npc19489_gossip1:25,64 #(-($-,;$*(*&)&&&.&$$,/%;($$&)'&-+%+')$&($-%)/&\
+npc19489_gossip2:29,72 #(-($=,>%***&(&&&.&$$,>%:'$$&(&&**$+(($''%*&):$\
+npc19495_gossip1:45 $)*)<$(/,L(-)%.%*(%)'\
+npc19496_gossip1:49,98 #E)';+&+$,E&$.*%%*(;&'<,;%'&'%\
+npc19531_gossip1:5,30,70 #,+'&$/+,>)*'<%'-$,H%(%C%&+)\
+npc19539_gossip1:30 %$'-'%,L\
+npc19540_gossip1:0 #&&('-(&(&%&&\
+npc19542_gossip1:21,142,265,293 !'(-,A$)%.%-&%+$'->&(*&(-=*&*(+.D''+,=-(<&;;**+D((*-$(-:(//+&',G)';'(,?'(.&&*/>'(*'$@')&&&\
+npc19558_gossip1:0 $'&((&\
+npc19569_gossip1:9,70,99 !),.&%&$&(*$%&'.$$:&'',Q$%'%&&&*,E%%\
+npc19570_gossip1:65,79,117 %:=.$))$/%)/$.%$&,:%&+,.$'%(<<('$'$,/'%-'<*\
+npc19571_gossip1:46 #()(&*#&&'$%'))',?&($&%((%@%&*$&%&+%.\
+npc19571_gossip2:37,68 %$')/)--,?(-&'%(,H('%(\
+npc19576_gossip1:0 %&&&&)'%&%%&$\
+npc19578_gossip1:23,55,73,93,115,126,177,212 #&%+($&%,<$(&&)%+)$%,=&;,>%%%('%,?&))$&,A$$',:%(-&#>'$(-(%$$&,B$*$)*&:$'($&,)#;(*$\
+npc19581_gossip1:0 %'&&''\
+npc19581_gossip2:0 #&&'&(<*$&(+=%&\
+npc19583_gossip1:0 #(&%'&\
+npc19617_gossip1:18,41,86 #+',A(%$)%*',;&;':'(%/,G&'(-&)%'#*\
+npc19634_gossip1:12,38,66,98,114 !,F:%%&%((,::$(&)*&,/-%%%'$&;(,;($&',<&).\
+npc19644_gossip1:n40,92,144 $%*).$$(%($%,F$%%'%*$A$(+&%%(,G')>'*&&&'&%)%,I('%*A&+&\
+npc19644_gossip2:40,129,157 #%)$&*+&$),M%$-;$'<:;:;&&-&..*,C('%?$,B-$*/-(%\
+npc19644_gossip3:n39,108 #&/(($'(+(&&,:-%*$-<'%((%$'(%)$%%%+,E&&&+;)('$\
+npc19644_gossip4:n66,124,148,186,222 )%'('<%:'):*%-,J))+*('$>(+&;),=''+&,E&/(.&+$,H>&'&#*-,F(%&*&'<<'$'+*'/\
+npc19644_gossip5:33,116,143 #%(%%))&$(,E%$+:#':.:::&&*'.-*,A('%/$,G+%(.=/)\
+npc19645_gossip1:11,30,48 $,@'&'(%,=)),C$'($(-)$&'$&'<%%)+&'(\
+npc19664_gossip1:0 &%>$'\
+npc19669_gossip1:22,60,81,170,186 !)&,M$)/''')%,M$*%+,?&A''')%.%':%%$);/'''<%&(,;,M)%*$&\
+npc19674_gossip1:0 %$'&'%'')($<%'(\
+npc19676_gossip1:22,80,137,175,203 #'.$$-,;((%-&''%($+'-)&,K'*%*&&;&$&&$($'+,K&&(.*$(($,G(&%*&),E%'(\
+npc19678_gossip1:46 %$()E()&%*,C&*+&-F('%\
+npc19679_gossip1:24,64 #&**(,B%#($*$)(/,N-&%%'()%(&+$&\
+npc19679_gossip2:31 &(%&'%$(%$,E+&&%/$*$\
+npc19687_gossip1:47 #;&;;($%.%,B)*\
+npc19687_gossip1_f:45 #-%-?)%$+&,D&(\
+npc19687_gossip2:55 #'%(*%B))%)%$+(,A&%(&$;;%)%$)'\
+npc19687_gossip2_f:54 #&&')%>((&(%%+),E%%(&%<<'-&%-'\
+npc19687_gossip3:0 #%<*%:<%%+\
+npc19687_gossip3_f:0 #%:(%?/%%)\
+npc19687_gossip4:0 #(+%%)*$$)*(=$$\
+npc19687_gossip4_f:0 #(*%%(*$%))'<$%\
+npc19690_gossip1:16,44,69,91 #)$,D#&%&%&%',I<'()',/&$'.&(,/'%&\
+npc19693_gossip1:0 #Z''&'\
+npc19709_gossip1:95,142 !&;:&)%;$(%&*&=E&-&.%%/,>D'(-&&''),F)&/%&+'$&'(\
+npc19718_gossip1:58,91 #@'$$'($$):-&'*,E&&-%+(&,H&>(&(\
+npc19718_gossip2:0 #$$*#*$$)F+%&&\
+npc19718_gossip3:59,89 #A*#%(*#%)=%&'*,E&%-%*)&,C%>(&'\
+npc19720_gossip1:17 #*&,B%).&;\
+npc19728_gossip1:29,58 #&&*'.,E')(&&&)%&%,/$('$/$(&'$$&.\
+npc19728_gossip2:30,59 #&&*'.,G&'(%%&(%&&,?%''$/%('&$%%.\
+npc1976_gossip1:0 #:&%(>\
+npc19772_gossip1:121,194,275 $&&?'-'%-&&:&H-&/&:;@$&+%/,C%'&.%'$(-++&B%'''*',D&()$&''%D%%((&<&%?%<,F$')&'/&%(.B()$''$)(?&)&%('&'\
+npc19773_gossip1:100,169,244 %$&*&)&%+%&.%=.%-&;;.$%*&/,E$&&-$($(--+';&&(&*(,B'(+%%'(%:$&((&:%&-(<,D%'*%'.'$*-.')$&&$('+&)'&(&&'\
+npc19775_gossip1:0 #(%&+%-($L%&&)\
+npc19775_gossip2:0 #&*$<$&'%\
+npc19778_gossip1:69 %$&$%''%)%&&*@=.&$&$&%,@)$&)%&+&%F$)&\
+npc19830_gossip1:12,36,88 !%$%',-(%%)$&*,='&'(%'#)&)%+)$()),<%&')*$)\
+npc19831_gossip1:0 #$&#()*&)$-$&/'%+$;\
+npc19832_gossip1:17,42,67,85 #=,>&'%:'(,<&&&$&',G$&()&,;$(&+$$'$(\
+npc19832_gossip2:18,43,66,87 $/,B&'%*'(,A''%%%&,E#&((&,A%'&+%$'%)\
+npc19840_gossip1:31 !)#()(%)$%'$,:.)*)=%'*&'$%%(\
+npc19858_gossip1:56 +%&&&$(&'$&;*D,B))'\
+npc19858_gossip2:16 &&',@'&&%&$(%'$%$<+/-\
+npc19879_gossip1:26,73,135,163 #(&=&,C%/&%F=%&$,BJ(&%%%&$+K,L'%(&%&%),A*'&-%;(\
+npc19880_gossip1:0 #%;'-%.(%.\
+npc19882_gossip1:31 $=*&'%(%,;&%&%$%\
+npc19905_gossip1:23 #'&%&*,BE&%&'=(&*%-$.\
+npc19905_gossip2:41 #+B+/,J;?$++.\
+npc19907_gossip1:0 &%&-@''($%(D+''<(:\
+npc19907_gossip2:22 #*%'),A''=().='(\
+npc19908_gossip1:0 $%&*<&%%(+)&'(.\
+npc19908_gossip2:77,140,196 $@&%&+$'&&%%''%$%.&%'&%&($:,@%'$*($%((%('($$*#&'(&($&,B%/&.-$'#'':'&)$%,@()+(\
+npc19908_gossip3:16,48 %((,>'+&'+:,@&&*;%.\
+npc19909_gossip1:51 !&'&&$)%($%C-+,A*.'\
+npc19909_gossip2:17 &'*,=)('&&#)%'$$%;*>.\
+npc19910_gossip1:0 %$&+B%&%&+;&':/\
+npc19910_gossip2:33 #&*$/*++,/&'(%+-\
+npc19911_gossip1:47 #&''&$*&($%:*:,>(*%\
+npc19911_gossip2:14 %&(,=&&&%%%(%&$$&;*=+\
+npc19912_gossip1:57 $)(''$*')$%=+<,D*+'\
+npc19912_gossip2:17 '&),?((&'&%*&(%%%>+/.\
+npc19915_gossip1:48 !%&&&$'')$%<+?,<(*'\
+npc19915_gossip2:16 $'',B&(&''%*%($$&?+>/\
+npc19923_gossip1:48 #''&&$(%($$:)?,>-*'\
+npc19923_gossip2:19 *'),?)'%%%$)%'$$%B+:*\
+npc19925_gossip1:48 #%%&%$(%($%:*A,@)+&\
+npc19925_gossip2:18 &'',B&'&%&$(%&$$%:*.+\
+npc19935_gossip1:55,118,175,232 $'-&(:%%$$);+$',C'$:)&=&)&+)(:+%,>%'-*-''&$'%%'%)%&+,B%+*$)(%-+%$++&)%&,=.%-%/&*'@%&+'\
+npc19935_gossip2:31,74,107,121 %$&($%+$'%%,A%#+#&+$%&$)$%'%-%',-$&'()*$%%'&,=(-,/&)$)++&$>%'&\
+npc19935_gossip3:44,103,157,214 #%(%&-%$#$(:)$&,A'%/)&<')%*'(.*$,>%&+(&'('%(%%(%(&&*,B$-)$()%++$%)/%)%(,<-$*%+%)&=%&(%\
+npc19935_gossip4:33,84,120,138 %$&($&-$(%%,A%#-$&/$&%%+$%'%/'),;$&''*+$&&)&,>+:,;%*$**)&%>%&&\
+npc20066_gossip1:86 $%$?$%E%$+-$%@&&>')%*,B%%:%$)(%''&B&(\
+npc20067_gossip1:39 #%))'&'%*($$,F%)(&*%-\
+npc20068_gossip1:53,84,119 !%&(>:'*%-%',I(+)('$($,B('&/*&$&(,?')&$+$%):&(\
+npc20071_gossip1:65,138,167,212 !&%)))%)$'<E:%,J=%%%;<:?&:-,P<<%$,E%'$&()&@&*&,E(+%&(*%'\
+npc20071_gossip2:67,136,162,216 !''())$)$'?B@%,G>%%'+=<?&:-,G<=%$,=&'%&*('C'-(,J)*&%(*%'\
+npc20080_gossip1:17,50,71,112,151,195,215,233,245 #(%),?&$%*'%#+&),?:&&$+,-&*&$%*)*&)%%,C%(&)&'%*$-,G/%('$..$%%*,C''%$&),;&'+,>(%,<K'*\
+npc20081_gossip1:31,63,113 %=&'*,G%*&&$($$)&,C''**;)*'/)&$,<&%:*I\
+npc20081_gossip1_pf:22,57,116 %)'&.,:&-('%*&$*',=%(*+?*-(:-'%,@(%<*N\
+npc20081_gossip2:32,66,121 $>('+,E&*(&%)$$)',A&&**<*+(;*&$,C&%:)J\
+npc20082_gossip1:35,63 #.%')&&%&%#&,A$&*.$&(,?+$&(*'\
+npc20084_gossip1:30,79,134 #-%%@,E*&'%''&&)-&'+,F$(**&%'%&&<'%%($,J%*%%&%:)\
+npc20084_gossip2:27,74,127 $+$&A,=*%&&'&%'(+''+,E$'**%&&%'&=&%%'$,I%*&$&&.)\
+npc20092_gossip1:23,68,125 %')&)&,>*%+*&++&,O%&+'/&'+:*)$,O<$%)+&&\
+npc20092_gossip2:26,63,115 %&*&*&,A+&*+&(*&,D$'*'/&&-;*)#,F+%%(*&&\
+npc20102_gossip1:38,89 %&((-$)*-%',:)(%(#*.&%%$'*$'*%$$,/'\
+npc20102_gossip1_f:43,105 %&&(+$)+;%(,@/)')$)@%&%$%-$')&$$,>)\
+npc20110_gossip1:28 #&(')%'),?%&$%-&+>$%%**;\
+npc20112_gossip1:66 $%%&(%%'&<&%)'%'(%*'/,D(%)&(*%'\
+npc20112_gossip2:59 %$%&'&%(&(&%)&%&)$+';,<(%)%))&'\
+npc20118_gossip1:0 $$%)=$$%%*'&%'*\
+npc20118_gossip2:60 %(($&-)&(/&..%/,?&%*&%(\
+npc20119_gossip1:0 %$&*<%%&$%'=($&-$+\
+npc20119_gossip2:27,65 #>$%)%&,>&++-%.%-,?&%&\
+npc20120_gossip1:0 %%&*=%&'%%'/*$'(&'<-\
+npc20130_gossip1:0 $(&$&&\
+npc20142_gossip1:59 #=C-&+*:+&$',<)\
+npc20142_gossip2:29 #%%*%''-,A&&&&%''&%.\
+npc20159_gossip1:17 $&%$&,@&)&&)\
+npc20162_gossip1:35 $%$')=#+',@%'&$&(\
+npc20162_gossip2:48,76 $'-%'/&>,S%&.,S&&$+'*)='((&*-&\
+npc20194_gossip1:28,61,90 !)&-%&(&,?'&+&&(&,K'&(&&(',E<(&'\
+npc20194_gossip2:28,57,83 !(%-&&(&,A'%+&&(',B'%(&%(',B@'&'\
+npc20201_gossip1:22 #<,H'%*(*&$'\
+npc20201_gossip2:23,55 &()(,D&%-$+%+',@%&)%'%=&\
+npc20227_gossip1:0 !&'<%*:&%(%#\
+npc20231_gossip1:39 $&*%>'%%%'$,D&'#**&\
+npc20232_gossip1:37 '$))?+(,B'('-'.\
+npc20233_gossip1:0 %$'(*'%-.-%&&%';%$\
+npc20234_gossip1:43 %-*%%))&$;,E')'''*%(\
+npc20235_gossip1:35 $))%$()%$/,?&'''')$&\
+npc20236_gossip1:11,37 $',=)(%$-%&,=&(%-&'$($#)%$()%'\
+npc20269_gossip1:0 %$%*A%%%'*(&%'+\
+npc20269_gossip2:22,74 #E,?&&(&(%%//%-):,@)?&%-\
+npc20271_gossip1:41 $&+%&'/(%+),?'(%'$%%%$%'-&&\
+npc20271_gossip2:16 #/&,=&('&:%((%'&+.%(%('\
+npc20272_gossip1:0 &%&*@&%%(+(&&(/\
+npc20272_gossip2:53 %%:/)(%)$/?,@'+$&;%#%&-'%(\
+npc20273_gossip1:0 '%'*?%&($%(/)#&)&':.\
+npc20273_gossip2:210 '$(&;)%-/.%)%'(+($?%+/:'%;$'>-A$:)>%&?*:%-&*&(:&(,L%&.&&(&(%($(-(&-'\
+npc20274_gossip1:29 $)'&(-,EA&%''>*%*&;'.\
+npc20274_gossip2:131 %%'/*&)%$((/.%(&.%-J&(D:):**),FG'/($%%%+&E-&&+%:(%(\
+npc20276_gossip1:0 #&%$$$+<($%&%$-\
+npc20276_gossip2:35 #%%*;)')%,@%&)$&%&%+\
+npc20278_gossip1:15,72 %,H&.A.**%%<+,C%&'%+%&$-(%&'\
+npc20281_gossip1:0 #(')%&'(%:$&-*(&%\
+npc20281_gossip2:0 #A*''&&(/%&\
+npc20339_gossip1:0 $%&%)'(%:'%$(-$)+%)$(-<$$&'+\
+npc20382_gossip1:35 !%%%')&$&($'$$%,A*%$%)&\
+npc20382_gossip2:70 #>>$&/*%+%%)$)$$%)',G&&(.$&(%'%($*$%\
+npc20383_gossip1:34 #%$%'('$%)$%$$%,?+%$&('\
+npc20383_gossip2:71 #>=$&:-%/&$-%)%$%-(,<&%('%%)%'$(&+%%\
+npc20386_gossip1:36 #%%&(('$&)$&$$%,>+$$%)&\
+npc20386_gossip2:62 $%)'''%/%&**%/%%((&,D&%(%('#&+$)$$%\
+npc20389_gossip1:44,87,115,145,166,226 $%'&%@&)&'%*),:%&)*#.+))&%,D%=%'&+%,/'&'+:),@&)$+$,?.&%)$&$($%-:'('+$,F&(($+))&.(&\
+npc20390_gossip1:40 #$%'((($&)$&$$$,F-$%%('\
+npc20390_gossip2:65 !%)'&'%@%&)-$/%%')%,F'$'$('$&<$'$$$\
+npc20393_gossip1:45 !*.)<&%&&*$',@%(')&')%(*\
+npc20395_gossip1:36 #&%<-=),=$&*'')$*\
+npc20397_gossip1:39 $*%';%%-,K+%:%'(*\
+npc20406_gossip1:21 $)(,H$(*$&+':C;%)\
+npc20406_gossip2:36,51 %$'($*/:,B&%($,<+$%%&'\
+npc20407_gossip1:0 $/+(%&?*$&(%'('&*%&B(($&\
+npc20448_gossip1:25,99,125 !%%$''/,A':'&&$%)?-&$:%.*$-,F*&$)%$,E%%.+$%P''($/$>%)*/%E$(\
+npc20448_gossip2:54,163,201,234,277 #&/&%+*%;%&/%,H<%')&;--+((;-&**'%A&+;%')$',*&*+&;-,J%%(-<(,C&>-''$<%,E&&$>%&\
+npc20448_gossip3:32,112,153,234,272 #%.%*;,F-%)()D'&&&*$&'%((&+%:,D)(%&-&.(/%,=+%%A$%./-%/%*'+%/'*,B%=&&(-$%-,>&E%\
+npc20448_gossip4:48 #'(%%.%%'%(&&:%,E)'&\
+npc20449_gossip1:24 !?,K&&>+>'$%;)\
+npc20450_gossip1:64 #-A*+)<&*%+$,M+>%'&)\
+npc20463_gossip1:n57,76,132,185 !$-;''%;-.%*%%(,=)*,F+'&$(A(&$$'%$)'.,>$'$*%$%/*%%)&-%%*,B''$'%\
+npc20463_gossip2:n58,73,122,169 !%-/(&%=-.%)%%(,?'(,A+&&%&?'&#$($#(&),?%'$*%$%-)%%)%*%$(,=&'%&%\
+npc20470_gossip1:41 $&)&*%'%&$*&%),?&.\
+npc20471_gossip1:0 $.G&'%)\
+npc20494_gossip1:25,94 $-:',B%-&)*%($)%/&;(=*'&,=')(B%\
+npc20497_gossip1:48 %'''%$(%($$:*<,>)+&\
+npc20497_gossip2:13 %&(,;&'&&%%(%'$$%<*/-\
+npc20499_gossip1:46 #''&%$'&'$%;*;,?)*&\
+npc20499_gossip2:14 %&',>&'&%&%)%&$$%;*-+\
+npc20500_gossip1:79,90 #&'%&%'&&)%(&(%=&$%&&:''+%,H&,@%'<\
+npc20510_gossip1:31,57,116 %&$&'%%(C,+*;$'',A/%'(-%'''()&/**,?(#%%%=%&%%#&*-\
+npc20511_gossip1:53,89 #&%&$'%&'+:%%''*(%,B&;&&''%&&$)#,:&$)-$&&$*&&%&%\
+npc20515_gossip1:0 #*(B*)\
+npc20518_gossip1:76,160,186,232 !'&()*%*$(=C?&,Y<%$'.H;C&;/,R;=%$,?%'$&()&A'+',C(-$&(+&&\
+npc20518_gossip2:71,147,173,227 !'&))+$+$&@F>&,I<%$&-C:D%A.,H;<%$,>&&%&))&C)-(,J)*%%(+%'\
+npc20548_gossip1:13 #*%,;+);\
+npc20551_gossip1:92,123,217,249,291 $*.&%&($(/)&:-&<&+$)+=%,D'%%&/,Q%('**%%.)(($&%#))(<%$&))&$/$',I@%*#',I.%%&.$%.%%),D()*E()*)\
+npc2055_gossip1:61 $$%((%&%.)$%)+%>$$,J(()'\
+npc20563_gossip1:0 #&*+$*\
+npc20563_gossip2:0 %-\
+npc20563_gossip3:9 %,;&(%'+/'\
+npc20563_gossip4:14,56,99 #($&,=$%$-%%.&:$&*,?'++$:&%+'),A&/'\
+npc20563_gossip5:38 r,*&&%\
+npc20563_gossip6:7,18,38,64,79,92,144,187 #,/&$$,;%)$.,>'%&$(%'.,:+$,B$'$,=('(*&%&(%*%$%)=$%,;#'.(%.)/*%,@&'%'*\
+npc2057_gossip1:78 #:(+&%<)%*/%&&'(-$%$&$+),:('&&&*)$+\
+npc20604_gossip1:62 #(@<-%<(;?,?'=%%-('?''&.%':\
+npc20612_gossip1:8,30,57 #,;%&$+)%,>'*(#;&,<()(/%%(&<$#'&&$%&;(\
+npc20674_gossip1:18 #/%%,>&'$&'\
+npc20674_gossip1_f:20 #.$%,C&'$'&\
+npc20677_gossip1:50 $&/%(*''+C,F'+%*.-&(%.&\
+npc20678_gossip1:77 $+/'+&;'(*&.&-%(;,I:.='.&+.-'\
+npc20679_gossip1:38 #':&.*/,B):(\
+npc20722_gossip1:32 #?&F,>#&$+)&(B(:-%&\
+npc20724_gossip1:27 #/%@,A$&$*)'(>&*+%%\
+npc20735_gossip1:55,80 %+$+*$%')%&$%:-$$,C'%'&%%(',>&()(\
+npc20762_gossip1:0 %*&&/&\
+npc20780_gossip1:46,104,132 %$$++%+$)&:&$,C+%%%.;)&+&+&$/$&,>'&&('>,=&&:*&&\
+npc20791_gossip1:0 %)%+&*.?\
+npc20791_gossip2:0 %&=')&('*&?\
+npc2079_gossip1:0 (*%)%>'*%)%\
+npc20810_gossip1:29,63 #*(/.,@$&(%$%)$(&%-,>$&(&&'*%$(:%;\
+npc20812_gossip1:0 #+.'%:\
+npc20876_gossip1:0 #&(%&%>&&*?&($&%=;%+\
+npc20876_gossip1_f:0 $&*&'$D&%+>'(%'$;%%*\
+npc20903_gossip1:0 !%(*('&\
+npc20903_gossip2:25,57 $%&(.%$&),+%&$&$(.&*,@#&%'%$*\
+npc20907_gossip1:0 %)&%)&%%-%(&'.+$%(-<\
+npc20914_gossip1:0 #&&'%(%(&-$%&$%\
+npc20914_gossip2:50 $/($&'%&%(&.+%%',?A'&()%)$-$\
+npc20920_gossip1:29 #&$:(%%/,:%&&'&#/&\
+npc20977_gossip1:21 $)%(&%$,=%%'\
+npc20977_gossip2:23 '$&&%$&%',;\
+npc20977_gossip3:19 $')&,A$%))';%&\
+npc20985_gossip1:72,121,191,208 !>%%+-$%E%(.&)'&$',G%+*&$.&:%),N%'::%%'%'$%=<&($%'%'$*,<'($%,>$*)&))%-\
+npc20985_gossip2:20,41 #*&&,D&+$(,C(&%($%'%$'\
+npc21006_gossip1:0 #((=A;).&(?*+'*&)'-'\
+npc21007_gossip1:0 #$%&#&%.%+/'$<&-&(\
+npc21024_gossip1:53,120,190,225 %$%(&:)%)-)$&.,F'>)&*'%':%%+<%%,K&&'+;-+%-&:%%&-''$&,A)''%)%+$',E'$';.+%+$-\
+npc21024_gossip2:58,127,212,254 %$&*&;*&(.)%%;,E)>)':&&&;%$+=%%,I''(-<B/%.';%%&.*'$',C*''&-&:%(,G)%';.-&A&=\
+npc2104_gossip1:116 ''.'&<@&+'&-)C'&($&)#?%(&%+()'%,;*B&-\
+npc2104_gossip2:108 '&.'&:A&)'%+(E%&)$&($)$(%$)')'$,C':&-\
+npc21066_gossip1:35 $'($%(+'&%,E'*<*(&/;%\
+npc21088_gossip1:21 $'%:,@&+%\
+npc21107_gossip1:0 #*())(\
+npc21110_gossip1:32 $.%&:=,;''$'.\
+npc21112_gossip1:0 #%&'%;:;.:;$=(&$$&\
+npc21117_gossip1:76,138,232 $$(&:$$P=,u%')($?&%&='%%&',O&?&<''$:X&&&<'&%,U(+'&C\
+npc21118_gossip1:44,102 %-&%'$($:)&**,:''.*%%)%%)&$;&<&$,=$$&$%$<-$*\
+npc21118_gossip1_pf:47,96 #D%&'$($.(&'),<'&-*%%($%'&$:%*%%,:%%&$$$;-$*\
+npc21118_gossip2:45,104 $.%%'%(&:)&)*,:(&-*%%)$&)&%<'-%%,C$%'$$$<+$)\
+npc21118_gossip2_pf:46,106 #C&%'$'$-)&**,.''-+&&+%&)&%<&+%%,@$&&$%$>.%*\
+npc21133_gossip1:22 #$$%%%:,?%*&';'%:%$:#&\
+npc21133_gossip2:61 $:($%))$%?%(-$$+&(,>%/)/$%:%+'(%/%%&%<&;$%;/\
+npc21145_gossip1:34,76 D':',C))&%'&'$&%(*($,?$%<'+\
+npc21147_gossip1:11,40,49,68 !,C'$&%$%''',E*,-&''&,A''*%&\
+npc21151_gossip1:82,156 &&A$&=>/(%%'$$;.&*(,B&-'%>*%;)&D')*$,H(('$')\
+npc21151_gossip2:80,145 &&B$&=>.'$%($%/-%)(,C&+'$.)$:)&?'()$,H'(&$'(\
+npc21158_gossip1:57,112,128 #'%$&$@&$@.$$-$,F&&#'&$#''/%%)%*%)%%%,E$&%%%&$,/('C\
+npc21158_gossip2:59,120,136 ''%%%$>&$@.$$.$,H&%$&%$$('A%$+&*%)%&%,G#&&%%%%,-='?\
+npc21160_gossip1:0 !%*<%'&\
+npc21172_gossip1:28 #-#%--,A&%-%'%*+&B&$'\
+npc21183_gossip1:20,33,64 !?,C&(,<=&&&+%',>+%--$%+**\
+npc21183_gossip2:0 #%%(&'%-$&*%D\
+npc21183_gossip3:20,31,66 $;,D%',<;'&'+%(,D.%/+$%+*+\
+npc21183_gossip4:13,43,108,185 #),@%(')%$:,@&$)%&+%B&-(&-:'*&,;&)+')%(.(('.&'.%,a;%%%+%%'I):&*$&+%&(\
+npc21183_gossip5:67,111,127,154,201 #'+$<&)%:*-+-&*,H$*/&'()&:&',>&),C%('&+,G'+&/$%(=&/%,?';%&-%&<&*(:''%.&&&-.&-\
+npc21183_gossip6:n110,126,157,187,212,244,282 $&'-$'($B&'%-$%=-&@&&&'(&<.'%,F/,A%'&%$&$'$+&%,?$$'.%$-$,B$%&(+($&,<$$-/:&+,/-$%(&-B,@+($&\
+npc21183_gossip7:29,40,103,128,157,205 &$')+&*,A,B('$&)'/<&*$*=&(&,?%)&(&,G$&&+#%%&(,C&%)$%+'=*(%+,B$&&)'($%($&?$&**%&+$%+<'&.\
+npc21183_gossip8:31,75,122,147,172,208,246 %%*&.)(,A'&-(=%((%',E%*&;$%)$((&'%&,C&*%%/&,>')*&(,A&$');&%(&$%,?$%+--&-%%,C$&*--%%*)(-%\
+npc21183_gossip9:56,104,117,139,201,225 $&&:&*&((<%%'&&),@%-%((**&)&)%&,D),B&*&+,>&$(*#&*%&$%?&''-&*$,E''('+,@%((&$-%+$\
+npc21197_gossip1:23,45 #.)&,C)&&&%'$,=''%&>'&$&%);%'%&''%\
+npc21197_gossip2:23,46 #/(&,C*%'&$'$,?&&&&;''$&%*+%*%'(&&\
+npc2119_gossip1:0 #&&)'E\
+npc2119_gossip2:29 #$/+&$%,E*$%-&<%>%'*+&/$$\
+npc2119_gossip3:0 #&&)';\
+npc21209_gossip1:41 $'*$+%'+$)/,?&-'(&-$&'%)%+\
+npc2122_gossip1:30 (%(*:,E('&+%)/\
+npc2122_gossip2:61 $'%/%(L&A.,F(.&+%%<&&+:\
+npc21235_gossip1:57 %)()%&*(*$&;+/,B+)&\
+npc21235_gossip2:14 %&(,<&'%&&$(%'%$%<+?:\
+npc2123_gossip1:42 %&&(@+(%&,G+\
+npc2124_gossip1:15 #,J%(:-C&(%\
+npc2124_gossip2:21 #)<,@&*%'$?$'*%?'*&>'$)*'\
+npc2124_gossip3:0 %*.%$-&)#)'%'+.%-%-$'(A)&%+.%-$$-&&\
+npc21257_gossip1:78,152 !&+<<$&A(((('*+;&,D%$%=&/&?%&+(<&;&,GG&\
+npc2126_gossip1:0 %%%+%'(-*;>$&.&'.\
+npc2126_gossip2:0 '%''*%=$%;%*\
+npc2126_gossip3:0 %%&'*&-$%*$'\
+npc21277_gossip1:24,31 $<''$,?,;&'%&&'&$&\
+npc21277_gossip2:23,33 #/''$,B,@(&%&$&%#&\
+npc21279_gossip1:54 $%&(&%-'(%;;&),E#'';&#(+'A&-;\
+npc2127_gossip1:0 &%&;'(+:.<?$':')=\
+npc2127_gossip2:0 )$((*&-%%+$(\
+npc21283_gossip1:41 #+'&(')%)&(%,C%%&%&&$%(%%='($%$\
+npc2128_gossip2:18 #(),B'+&)%.$'*%<'+%*'*'*&\
+npc21292_gossip1:68 ';;A.=%:'/,E()'.*&\
+npc21292_gossip2:33,53,81,125,153 K-,G'&$),D%'')))&%*,(,~)%*).&,F)$&&'@&)'$%)%;(&\
+npc21293_gossip1:23 #)?,B*'*)\
+npc2129_gossip1:42 #&&(=.''/,A-\
+npc2130_gossip1:60 !'&.%(L&A/,E).&+%'-%&*;\
+npc2130_gossip2:21 &%((),>%'%($&+\
+npc21311_gossip1:64,130,154 $%'$')(%&-&%--&&$&%:,E%&.%+$$(%+&'%)<')('/,-$&)%$',F$%=-$$.$$@$?'*%#+%&)%%(%><%(&()&'\
+npc21318_gossip1:14,32,64,68,91 '&,?)%%),>%('*)*&$+,/,*%'*-&,>.$'((;')'$%*%:'%\
+npc21318_gossip2:16,38,69,80,106 '&,E(&%*,D%'')+*'$+,),C&)(-',A+$'('<&*(%%+$<()\
+npc2131_gossip1:30 #%:*&%%,F(%&-%=&>%))+&/$%\
+npc2131_gossip2:0 #&&)'+\
+npc2132_gossip2:34,62,101 #+&++,P'*;&*,@%((>($+-',;\
+npc21357_gossip1:n26,150 %/.)%,<(%-''D&//$'@((&*.''%-&F&;%',K-+B)+*(<&\
+npc21357_gossip2:n27,139 $:/(&,='&.''-'::%&=')%*/''%-%H&;%',?**F(+<)A%\
+npc21382_gossip1:18 #+,F(&&\
+npc21382_gossip1_f:21 #?,D*&%\
+npc21382_gossip2:0 %+&+\
+npc21382_gossip2_f:0 $.(+\
+npc21382_gossip3:0 #%''+\
+npc21382_gossip3_f:0 #'('=\
+npc21382_gossip4:0 &%)'+;%&)&\
+npc21382_gossip4_f:0 *%*(:D')+(\
+npc21383_gossip1:21 !@,D)%%\
+npc21383_gossip1_f:19 #=,B(%%\
+npc21383_gossip2:0 %/&.\
+npc21383_gossip2_f:0 &*&)\
+npc21383_gossip3:0 #%((:\
+npc21383_gossip3_f:0 #%&'/\
+npc21383_gossip4:0 %$&&/?%')'\
+npc21383_gossip4_f:0 $$&&*:%&(&\
+npc21402_gossip1:27 #-$%=,D$(&(.&%\
+npc21460_gossip1:27 #/:%',A&;%-%>*)<%&+-';\
+npc21460_gossip2:18,39,63,88 !<,A(*',E'<$/,;(&$('&&,?%'&(((;+\
+npc21460_gossip3:18,36,58,77 #=,@&'',D&;%-,/&'%'&%%,.$'&)')?(\
+npc21461_gossip1:0 $(')%(B:*\
+npc21461_gossip2:45 &%/%-%'H,D('''%=?+&(-&$:)&..\
+npc21461_gossip3:46,63 #*-*&%&++$'-,@+,F(*.&*%(&.\
+npc21465_gossip1:n46,61,110 #$&&$&(&$'$/%%(&%(&$,:%*,?(&%@%$&&&$&%%$(''/&,'B$&$$'$)\
+npc21465_gossip2:n44,60,113 !%$&$%'%$(#/%%(&$(&$,=%+,?('%=&$'&&$&$%$(''/',/+$%$%&$)\
+npc21471_gossip1:35 #<$'*+,J&($'&B%*.'-$<'$-/%\
+npc21493_gossip1:83,137 /'%)$&-*%.%%;$;.((&*,K&(%*%&(*A+.,G$'%*)-.&(%%''&:\
+npc21494_gossip1:65 #&$'%++&<$%'$.*/%$+,A$%%($&%))&(($&%&*.\
+npc21494_gossip2:38,142 $$((%&$&&>%$,B)$$)*$&;+''$-('$';%$&$%%(#%$/$&$)*,O=$(&\
+npc21517_gossip1:17 #/,C$&')&:&*+$:(\
+npc21517_gossip2:18 %;,@%&*'%;)\
+npc21518_gossip1:16 #/,@$%'*&*%)%%.)\
+npc21518_gossip2:16 #/,@$&)%%.)\
+npc21602_gossip1:23 %)%(&$%,?&%)\
+npc21602_gossip2:28 ($'&&$(%(,?\
+npc21602_gossip3:21 #&*%,H$&-+)?&'\
+npc21637_gossip1:20 #?,A'&$\
+npc21637_gossip1_f:16 !.,C(%%\
+npc21637_gossip2:0 $)&)\
+npc21637_gossip2_f:0 $+'-\
+npc21637_gossip3:0 #&&':\
+npc21637_gossip3_f:0 #&'(*\
+npc21637_gossip4:0 %$'&+C%%)&\
+npc21637_gossip4_f:0 %%)&.@%'*&\
+npc21657_gossip1:15 !%*,?'*%-\
+npc21657_gossip2:0 #D\
+npc21657_gossip3:50,144,194,205 #$&-+$%..)<,E%%*%'+>'>.&-%&@$%+')/%),A)%*%;+/%%%*%,E&,?&;%+'*$:)>.;%)'(%%\
+npc21657_gossip4:10,28,77,133,163,181 (,<&%,H-+%+'%;&)/,D*'%'%<%%/%A%,I)'(*+),@%/%,@%*&?&)'\
+npc21657_gossip5:n19,32,64,90,104 %<,@,H&%(+*/,D#&'(+%(,=&',@&&-(-B&&\
+npc21664_gossip1:0 !%**/'&\
+npc21682_gossip1:0 #%)*$%'$($&\
+npc21683_gossip1:0 !%.*+%(\
+npc21684_gossip1:0 #)'+%*(/($&-$$\
+npc21685_gossip1:0 %&(-%'&;\
+npc21690_gossip1:66,89 $%&*$)'D>:$&(*'$,B%$&&(%%$,?**$(''&%-$&\
+npc21690_gossip2:61,83 $%%)%&'?><$%((&$,C&$&%'%%$,@?($(&&%$*$%\
+npc21691_gossip1:24,41,66,97 %-))$&,<*%$%,>'+&%&*'%,.&%&#$$$&*'$.,:%*'(+&($/$)$'%\
+npc21691_gossip2:24,39,67,100 &+*'$%,=*$$$,>(*%&%*&%,>&$&$$%#'*'$+,@&+(')''$.$)$'%\
+npc21700_gossip1:51 !&)%&+%%)%$>(.,E%&)%&.%'&'\
+npc21725_gossip1:0 %&*+&(:+:(%)'*%\
+npc21726_gossip1:41 $%*)<+(+)$,<%'&\
+npc21727_gossip1:49 !%*)$%%@&+$$($$*,@%/+&&%'$%=-$$(')-\
+npc21744_gossip1:0 %%(&-$=%%-\
+npc21746_gossip1:0 $%'&*$D%&+\
+npc21747_gossip1:0 #(*;&%\
+npc21748_gossip1:0 !''+.--)%\
+npc21750_gossip1:0 %)$:'-$)\
+npc21752_gossip1:0 %/++&%\
+npc21755_gossip1:87,120,147 $%$+%)&&%:%%&'($%'$;%&$&$%%&&(.%&#&,@%'%(%'+$*,B&.$($;,>'-&$'%(%\
+npc21755_gossip1_pf:91,118,142 $%&-&*'(%;%%&''%$(%=%&$&$%%&&'+&%#&,?&&&(%&*$*,-(;$'$',;-.&%&&'%\
+npc21755_gossip2:105,135,167 $%%.&+'(&=&%(((%%*%@%'$&$&&'&(:&%#(,A&''(%'+%*,:>:$(#',?:.&$%%(%\
+npc21755_gossip2_pf:97,129,152 #%%+&-)(%>&$&'(%$)$/%&$&$%&&&'-%%$&,I('((%')#),?*.$&$&,<):%%'$(%\
+npc21766_gossip1:0 $)'&-'\
+npc21766_gossip2:0 $'&('(>+&''.;&&\
+npc21772_gossip1:34 %'<?,H%&%/-$%;&(%('(\
+npc21773_gossip1:17 #*%%,@(&<'$+\
+npc21774_gossip1:0 !-&)(&\
+npc21797_gossip1:23,33 !:,N,A%'%\
+npc21822_gossip1:40 $:;%):',D'&)-\
+npc21824_gossip1:53,83 $&'(&+@&($'$').,<%(-%$&('&,=&((*(%(\
+npc21824_gossip2:57,99 #''('.@''$'$()/,@'*/&&()*',E'**-'&)\
+npc21860_gossip1:43,72 #&$&(&)($)'.%$,C-)&/+,=.*)(.$&+%/%)&$\
+npc21950_gossip1:0 $-/$&(('$')('<'('\
+npc21981_gossip1:45,125 !%/&<%$(%),O';&'':'&<%:&+%(-%&,Q%%$/C&&%%'*%'>%+'\
+npc21981_gossip2:38,115 #%+&*%#(%',O':''(.+'<%*%*$).$&,L'%%/B'%&%'&&&?&*&\
+npc21981_gossip3:18,34,64,117,151,168 #,O,O'%$&&*+,E&%#(<'$%)%.%'%'$&,D%./&&%&*,A%%%',AA''%%>&(.&&&.%'$%\
+npc21983_gossip1:81 $%%'$$-%'.+?%'%::&&/,L'-$&+%)\
+npc21983_gossip2:77 %$%'$$-$&+-A&&%::&&.,G&)$'+$'\
+npc21984_gossip1:23,57,101,148 #'*'(,A(/)%,V%)&(+%'-,W&%****)'A,C*$(&'*(*%\
+npc2198_gossip1:28 $-%=,E$%$)'&&;&)+$&\
+npc22004_gossip1:28,108 ')-<,?%'&$+)&%D&&/'&%*'&:<),?$&&).+%%F(($(\
+npc22007_gossip1:59,124 #'&%$*:%&%%&=$*%+$',@&:$%>$%>%)+$*H,<:&%('+%;&$(%(%$\
+npc22007_gossip2:63,120 !'&%$+/%&$$&<$+%+%&,M%;$%@%$;$()$+@,+/&%'''%*%$(%&%$\
+npc22013_gossip1:42 #&$'(+'%&*$(%$&,A?&%&*'\
+npc22013_gossip1_f:47 #'%((+(%'-%(%$&,B-&$&*(\
+npc22013_gossip2:63 #/-%%-*%-%%)$($$%-',C&&(.%&)%(%+';&(\
+npc22013_gossip2_f:74 #>:$&<+&-%%)$(%%&-(,G&&)'$&)&'&)%.%&\
+npc22015_gossip1:73,86 !%((('%$%-$%+E%))%('%$,H',B%.:'&&$%\
+npc22015_gossip1_f:77,91 #%*)(&%$%=%%+>%*)&)&$%,L(,D&/=('%$&\
+npc22019_gossip1:27 %?&%*,>()&&-\
+npc22019_gossip2:23,40 #?,G(*,A++(.'+)(%+\
+npc22020_gossip1:36,80,101 #(+&)#=)$,@%%'):.-%-,D$'-''',-*&)-+(\
+npc22020_gossip2:35,83,108 #(*&($/)%,A&%(*;.*%+,L%&.&'(,>*&)/*(\
+npc22024_gossip1:n73 $%-)'&$):'+(($-&)(,R((&*<'%/D'')&\
+npc22024_gossip2:67,87 #'<*&(#..'/+*$($)),;&((*,=&$->&%(%\
+npc22053_gossip1:46 %?$*/=',I:&B(&.(+-'\
+npc22053_gossip2:40,55,69 %+-&-%'*'$*,:%&,D%&%,@$&*&&.\
+npc22059_gossip1:0 $('(@\
+npc22099_gossip1:10,34,78,98,142 !),:*#;,E%&%%&&)%'*'$&/%*,.'$&$'$&',.-&&&+'((%/%%',:%'''$\
+npc2209_gossip1:31,81,123 #'&'.'#(,D).'&$%'%+%/$%)%,C%$(&#'&/()'%,F%%&&-'$(.?%&%(%/<&'$%(\
+npc2209_gossip10:49 !('--(%'$%)#%.%$,B&&%&&$%%'\
+npc2209_gossip11:10,49,87,131,191 #,@.$)&(''%$'+,@)%$%-'%$(%),E-%+%)$/*/,D'&%-'$%&$$+$&%&'%%#&-,M''%'%)%$%*\
+npc2209_gossip12:35,59,135 #('&+*((#&,A$%)&((,@)<&$$.'%/&&$++'&)-%%),F%&&$&&%-)%%'$%($\
+npc2209_gossip13:83 #-$'+:&)$-):$%-&-$%:&$,K%()*&$*\
+npc2209_gossip14:49,136,172 $:/-::('%,A%'%%((%&'.)$$)&$%D&%*%/$&(%,L&&-($&'$%,M&&*(&$$%--('$*%\
+npc2209_gossip15:15,34,47 !*&,?+*&,>*,@%&()*-(+$*&+#&.'%(''\
+npc2209_gossip16:66,106 !>(+)(**$$)%;(+($,B()&%-)+&&%,C&&%''%')((\
+npc2209_gossip17:58,75 $*%)-<;:;&&$,@(&&',>%&'%&(.*B-%(%%+$\
+npc2209_gossip18:42,105 #-(&$*$*(*%),@&%(*-&'-$%'%$:$&(&$$,H)$$)''%''($\
+npc2209_gossip19:53,70,97,170 %$(&(/$($&%)&'(%&,H>',:>,Q$&$&.%%%($%*%:(%>$'&+,N)$$&--''*\
+npc2209_gossip2:17,42,95 $+$),:(%$%%%-&,=()$%(%$@(/$$*$,G%%(%-'%%+%$'$%;&%&&$.+&(-\
+npc2209_gossip20:26,69,76,87,124 #&(%%$,M$'''%&&&)%(&(&'&,=,<,A'%(+$$($$.%,D%$%&&%(.%$*%'$)#%\
+npc2209_gossip21:46,100,134 !:+%*-$%:,K(&%%%(-(%*(%-),L*:&'%&%&,E()%-*)*$%'($%+%$;%\
+npc2209_gossip22:0 C(%&)\
+npc2209_gossip23:49,110 #%(%$(&%:($%&$%-&,C$%($%*%.%%)&/$''%)'%,G&'($$%--%'*\
+npc2209_gossip24:31,80,112,150 #)%'-+&,D')'%(&%;')$%,P%*$:&&$(,C'(.$()'&,K%''&.-'&*\
+npc2209_gossip25:0 #').**%+'+$$:%$%))'\
+npc2209_gossip26:0 #D%--&%)%%'$%C:\
+npc2209_gossip27:0 $'+%&\
+npc2209_gossip28:0 %<\
+npc2209_gossip29:83 #)(%)+)C.$$*$$+&:&%$%.%%,C$'%(%&'$%$\
+npc2209_gossip3:36,47,81,115 #-&#&.)'($,C,B/**$+&,F:+/&($,C(%:&%<($&+\
+npc2209_gossip30:36 $$%.%$*$%*&,E'(%%@$'+)+)*%(\
+npc2209_gossip31:29 #$)-(%+,@%%(%-$$)&$$*&($$).\
+npc2209_gossip32:25 #-(%',F%&%(/%$$%*$%+&+$$/&$\
+npc2209_gossip33:53 $'-$-&-()(&*$,J%-%$%:&&\
+npc2209_gossip34:30 $'/(%.,B'(&$$($%:&$\
+npc2209_gossip35:36,64,114 #*/$''$$((%,A(&%&$%.%,A%/&+%*%;$&(%,J&$($%+'&-)$()&$#&->&)&'\
+npc2209_gossip36:21,54,96 #-.$,@&%%.(%(%&,B%&'%-(($%'$$*$,F'%%$'-+-&*.%&\
+npc2209_gossip37:0 #%&()+.$$'$$+&*$%-'%\
+npc2209_gossip38:49,108 #&)&.)%/&(&($&,E$&&&$$&$$*$.%$'%)$'%+,M&%&&&%-+%'-\
+npc2209_gossip39:0 #*(*$$&):%&($-%+$%/%%\
+npc2209_gossip4:24,91 #('.%,B@&$'$-:-$($$%:%)&,H(&<'\
+npc2209_gossip40:0 !+/&**@&'-+*)'%*&:\
+npc2209_gossip41:17 #'%,F*%(%$*&((%-$%($%/%%\
+npc2209_gossip42:24,72 #(&&+,D'%):%$)'(($%,O*%#+(%($$\
+npc2209_gossip43:33,84 %%(%%%$**#%,D&%&$$$&&%'(%$($$$%&$$)$,F)&%+(&%+='&$+*'(\
+npc2209_gossip44:48,91 $+/%+'%-/%%,F%&)&$$*'%(%%.%,C($*.%$*$&''$%\
+npc2209_gossip5:31,114 !'$'%&'%*,I@$'&'(:%*&#%.*$%*&*$%.&$,H%&$(+'*$+''\
+npc2209_gossip6:42,79 ->')--,F):$$*&$%+&,A.=&)%($<%%%(&\
+npc2209_gossip7:80 #+)%*)*)+$$)'.$$*'*$%/&$,H&()&&&(&+\
+npc2209_gossip8:27 #**''(,A'%&.%$'.$$+'*$&/%%\
+npc2209_gossip9:30,70 #=&&%-%,A(**%$%*$%/%%,?((%-&=%('\
+npc22103_gossip1:0 #'*%D&>'&&*$>$E&&-\
+npc22107_gossip1:39,88 $>)%$))$&,H&-*;%(*%&*'),?&()%+.&%*%%/&B%&$)&\
+npc2210_gossip1:26,75,115 !&&%.&$),=).'&%&'$*$/%%(%,B%%(%$&%/)(&%,D&&')+&$(+>&'$(%/@('$&(\
+npc2210_gossip10:62 !(*:;)$)$%)%$:&%,K&'&&'$%&(\
+npc2210_gossip11:11,58,96,149,230 !,D=$*&((($$)/,D+%$&.'%%)%),?<'+&*%C++,B)((;*$&(%%F&)'()'%$&;,D&'&&&(.%&(\
+npc2210_gossip12:33,52,129 !('&+)))$&,;$&'%((,;(;%%%.($:&'$-+'%)-%&),D%'&$&&&/(%%($%*$\
+npc2210_gossip13:87 #*%'*.%*$.(;$%.&-$$;&%,U&(**&%-\
+npc2210_gossip14:56,156,190 #>@=:;)&%,>&'%%':%((/+$%(;%'C'%+%B&&*%,?'&/)$%)$%,D%&.*&%$&.E''&-&\
+npc2210_gossip15:13,28,37 !)',;%)&,=(,:%&&()+(+$+&)$$-'$:&&\
+npc2210_gossip16:63,105 !;(+()**$$(%;()'%,A((%&-*+&&&,G%%&''$))()\
+npc2210_gossip17:72,90 %:%+:A==B'&%,>)%((,<%'*%%*;BC-'-&%/%\
+npc2210_gossip18:44,121 #*)'%)%-*)&*,>&'*--&*:%$(&$?$(*(#&,J*$$*)'''((%\
+npc2210_gossip19:54,66,87,177 $%(&-/$'%%%('('%',E/),)>,F%'%&?&%&(%%+$=)%C%(%.,V(%$&///&-\
+npc2210_gossip2:18,46,101 $+&),<''%(%&-&,=()$%(%%?(;%%)%,E&&(%.($&/&%($%A&'('%.?&):\
+npc2210_gossip20:23,67,74,81,117 !('%%#,I#''(%&&&)%'&(&'&,>,;,;'%(+$$'%$.%,B%'%''$):%%=%'$($$\
+npc2210_gossip21:38,84,117 !+(%**%$=,C&&#%&'+'%*)$+),A*;&'%'%&,A('&-*)*$%''$$<&%:%\
+npc2210_gossip22:0 !)$(-\
+npc2210_gossip23:45,110 !%&&$('%:(%$&$%.%,<$%'%$*$/%%;&/$&'&)'%,I'(($$%:?&(.\
+npc2210_gossip24:30,76,106,139 !+$(--&,A()'%(%%/'+$$,I&*$:&&%',>&(-%'('%,F%('&:.-'+\
+npc2210_gossip25:0 !(-A-*%-&*$%/&$%>((\
+npc2210_gossip26:0 #E'//&&+.&($%C?\
+npc2210_gossip27:0 #*A&)\
+npc2210_gossip28:0 !*\
+npc2210_gossip29:85 !('%);)>/$%*$%+&;&%%%/&%,D$(&)&'($'$\
+npc2210_gossip3:33,41,70,99 #'%$&/*'(%,=,>&++$-&,A;+-'(%,/)%/&%?(%()\
+npc2210_gossip30:37 #%%/&%)%%-%,D((%&B$():-*-$)\
+npc2210_gossip31:31 !&+-)%/,?%()&;$$*'$%/'>$%-;\
+npc2210_gossip32:20 #*)%&,>$'%(;%$$%*%$-&=$%/%%\
+npc2210_gossip33:53 $'+%+&.)*'()%,G%.&$&;&%\
+npc2210_gossip34:32 $)/)&/,A((%$$)$&;&$\
+npc2210_gossip35:30,53,93 #(/%&&$$'&$,<'%%%%$-%,;&-%*%)$/$%($,>&$($%*'%.;&'(&$$%+=&&&&\
+npc2210_gossip36:19,52,104 !+-%,='%&/)%)$(,?%'(&.)($%(%$*%,O(%%$)./.'*;&'\
+npc2210_gossip37:0 !%&)).:%$($%+&@$%.(%\
+npc2210_gossip38:51,115 !'*':+$;&'&)$%,C%'(&$%'$$*%:%$)$<&'&-,@&%'<'%.>'(:\
+npc2210_gossip39:0 #**-&$&*C%&($.&=$&/&$\
+npc2210_gossip4:23,104 #((/&,==&%'$.-D$'&$%;%A',K(&:'\
+npc2210_gossip40:0 #*<&+)?'(.*<-(%<&<\
+npc2210_gossip41:17 #'%,F)%(%%-%))%.%$)$%.&$\
+npc2210_gossip42:20,65 !'&$+,@'%(.%$:&(($$,H+$$+(%(%%\
+npc2210_gossip43:39,102 %%'%''$-+$&,G'&&%&%((%)*%%<%'%$(%%*%,>)(&.)'%/B'(%/@'+\
+npc2210_gossip44:37,75 #(+$('$*.$$,@%&(%$#('%'$%-$,C($(.%$<$''($%\
+npc2210_gossip5:26,100 !&$'$''%),A-$'&&(.%*&#%.*$$+&*$%.&$,B%&%&*'*%+''\
+npc2210_gossip6:29,67 &*&)++,>):$%*($$/&,?<@&)%)%F&%()(\
+npc2210_gossip7:88 #-)%-)++.$$*(:$%-'.$%:&%,C&(+&''-(-\
+npc2210_gossip8:28 !.*(&*,?&%'.'$(:$%.&=$%;%%\
+npc2210_gossip9:28,69 #;&&')$,?)*+&$%*$$/%%,A((%-&@'*)\
+npc22112_gossip1:0 $(A?)\
+npc22113_gossip1:20 $&)'(,='+&/\
+npc22113_gossip2:0 &%&'%''=\
+npc22113_gossip3:47,77,116 !@%%&.)()$&,I&%*%%+&,G%'&*$%(%&*%),B&'/%(\
+npc22113_gossip3_pf:49,76,120 $B%%'.(&(%%,K&%-&%+%,A&(&)$%&%&+&;,D&'/%)\
+npc22113_gossip4:53,83,127 #A&%'/.)*&&,H'%.&%-',A%)&+$%(%(-'.,?&)>')\
+npc22127_gossip1:36 $%('$('%*'',B%&)$&&%-\
+npc22149_gossip1:44 !;(%&$(;=,C%:%&)%F&-%'&*(:-)%\
+npc22149_gossip2:47 !;(&%%);?,F%:%'*'J&+&)&)(+(%%\
+npc2215_gossip1:0 #((>*=\
+npc22208_gossip1:15,52 #+,B&;%$'&$('*,A..$*/?)&%%(&%\
+npc22211_gossip1:43 #&()/%+:%&,E+$&%\
+npc22212_gossip1:0 (%'*/%*(.B'&)$'\
+npc22213_gossip1:14,53 #(%',:&-&*.-)&%,?%%(%@%#&+$(#%$.($()$#B$%\
+npc22214_gossip1:25 %-*%&($,<&$($\
+npc22215_gossip1:25 #*.%%,E(+<'--&%)\
+npc22215_gossip2:0 %)+:.)(/%%<>\
+npc22216_gossip1:0 #)&%(%\
+npc22231_gossip1:50,117 #&%/$'(&'';%+%,E.%%=.&%?%/&(/-,?%%'(%)(G&%('(&\
+npc22258_gossip1:17,133 #;,@%$'&'.&$-%&+-%)*$%*%/-*&(;%/-)$&/,B/&&%=)#'(%(%'$%='?\
+npc22258_gossip2:13,45,56,98,126 #,E$&()%-*$%(,;'',/&%**'$&-+)&-,+%(.((')$,/#'&-($')%(';)%)%'&$-$)&+&\
+npc22264_gossip1:52,93,109 &/)A>/+%,A--%='(&&/,:&+$,<)'(((>\
+npc22264_gossip2:39 $)&*.&(.%,CC'(\
+npc22264_gossip3:0 %/'E<&'B+/\
+npc22264_gossip4:55 %*&A')*'='+%,>;+%;(&'\
+npc22264_gossip5:0 !'(-H)+\
+npc22266_gossip1:19 %;,A*(&'*&<&'\
+npc22266_gossip2:0 )(=+H:(<&\
+npc22266_gossip3:25 '/.,B)()\
+npc22266_gossip3_pf:25 &>.,?(&)\
+npc22266_gossip4:0 $)./*=()\
+npc22266_gossip5:0 %:<=*/=\
+npc22270_gossip1:26 &?,L)'(*>\
+npc22270_gossip2:18 !<,B)((.&\
+npc22270_gossip2_pf:21 %?,A)((+'\
+npc22270_gossip3:0 $>(/.\
+npc22270_gossip4:17 &<,<)()?\
+npc22270_gossip5:38 %/'.((/,B)'(*&\
+npc22271_gossip1:0 #+')*'NA\
+npc22271_gossip2:0 $*'+':>*\
+npc22271_gossip3:0 %-A*()\
+npc22271_gossip3_pf:0 %-E(((\
+npc22271_gossip4:16,40 %,I+*),F*('+:\
+npc22271_gossip5:0 %?&>C\
+npc22278_gossip1:69,96 '$(%'(%+)C''&+%(&%*',?')&&)&%,A>&((\
+npc22292_gossip1:0 #H\
+npc22312_gossip1:28 !-&&'),G%'*$%+%'C&)%(%&+<&)%\
+npc22364_gossip1:32 %$&*(.%&,C&(&-()$$<'+&\
+npc22370_gossip1:33 %;%(%';,?&&'($)'+('B'-&&&\
+npc22386_gossip1:42 #&(%%<&*$$&'$$,D&'%*\
+npc2239_gossip1:0 $&'*/)&'+%-F/&+*(\
+npc22420_gossip1:40 #*-&.(.,I&('&%-&+')\
+npc22423_gossip1:85,157,236 #)+%$*')'$*&$+++%(&'.&'<,H&(&&($$(B&$'$(=$%*(@,==%+-&&+.()%'-$':'%,N'(())+)#/'=C**&\
+npc22423_gossip2:105,184,254 !);&$*)*'%B&%--<&(''?''<,G&)%&(%$'C(%'$(=%%+(=,H=&**%%*+')%&-$':'$,F&&(****$-$;F)&%\
+npc22427_gossip1:23 $%%-%$,D'*&#<$($$-\
+npc22429_gossip1:0 $()&+&?\
+npc22430_gossip1:0 #)&-++\
+npc22430_gossip2:0 %$(%*+'(&)'$;A'\
+npc22431_gossip1:0 #&%'+)&%*%.%'\
+npc22432_gossip1:19,54 ))*,<%(%:.%&%&,B$&'='%'%*&(\
+npc22432_gossip2:20 #(<,?'&<$%&'%:%(&)\
+npc22433_gossip1:0 #&.*%((&(\
+npc22442_gossip1:54,116,163,185,287 #&%(&%&(-&?$++',B-&:*+*%$*+(.*%),;')%($&+'/&(*,C')$()%(,+/%(;$+'*':$&./.:%.*'&+,O&%&+&-)%+-)))\
+npc22442_gossip2:0 #%(')/%<%&*/-$'<((&\
+npc22442_gossip3:59,127,154 %==.%**')*$'&$(,:(>%((<&$(.')%($$&'%/,/+-.'$,=*-&%.;&%+:$%((\
+npc22442_gossip4:50,78,128,137 $'*-).('?),B)&$(%(*,A%)%&*-$)<)(&,E'(,).%*+)%\
+npc22442_gossip5:62,94 %))(*(/%+<:')',@%:('('),>&%(('%*&A%(%*(=&>)$&\
+npc22455_gossip1:0 $('&(&\
+npc22468_gossip1:18 #/,C$&(*(:%+&%:)\
+npc22468_gossip2:17 #:,@$'**$/*\
+npc22469_gossip1:17 #;,@$%')&*%*&$/)\
+npc22469_gossip2:18 #:,C$&+&%:*\
+npc22477_gossip1:41 $&:-.;&(%,<%&%*%/+%*$$\
+npc22477_gossip2:0 $%(*''<\
+npc22479_gossip1:90 $%%%*-&-.&+$''?%&)()+%**,I&B'*&*$%&-+%$F%&#''%>%.\
+npc22479_gossip2:83 $%&%*+&..))%'(+%&*())%)),B%*&*&*$&&.+&$+%&$'(&>%.\
+npc22485_gossip1:0 #&&&'%\
+npc22527_gossip1:29 $()))-,@%')('\
+npc22541_gossip1:0 &&%((('=)'%?$()%\
+npc22541_gossip2:0 !(;.**&-+)>'%%'+%$<-)'\
+npc22541_gossip3:32 )$%&'%%)(,D+(+:'&\
+npc22551_gossip1:13 $.,;$'(*'*%)&$/)\
+npc22551_gossip2:16 $:,>$'-(%=+\
+npc22571_gossip1:0 &*)&.&C'%)&(;'+(&\
+npc22577_gossip1:0 !%;-'@&-$&G&&\
+npc22597_gossip1:47,90 '%'()%(/<,N%(&%%&&'$'&/&'%,??%&)%'+'&\
+npc22628_gossip1:17,71,145 !:,B%$.@-%*$.&%=,=%&(;%<'$?+%-&%'''-&,AA('(*'C%&'%:#\
+npc22647_gossip1:0 #%&$%$+<($%'%'-\
+npc22647_gossip1_f:0 $&&$%%.)(%&($&.\
+npc22647_gossip2:18,72 $=,>&$$'-%()-%+$%'%+($&,<&$)%(($.\
+npc22647_gossip2_f:16,91 #.,A&%$-/()/+%.$%(&/*$(,H'&)%:(&/\
+npc22647_gossip3:25,96 %-%.,D'(*-&)%+A%;#%;'%,G&%-'<%)/\
+npc22647_gossip3_f:28,102 %<(.,A&**-(''/;'<$%>)&,D'&-)>'+.\
+npc22656_gossip1:84,124 #;%;*%%'$')$%*)%:+'-='&&,<%;&)%.%(&'$,=&&&%\
+npc22656_gossip1_f:80,124 #?%/)%%&$)&$%))$/)&.:'&&,<&;&(%.%*('%,C'&(%\
+npc22658_gossip1:56 #-+'+/%&A&/&,@(':&D)-'%&<&+\
+npc22722_gossip1:15,76,127,191,245,269,289 %$)),-$')%/-.'&+:*&((,?$'%('<<'&*/',>('($)&$(%&'+&)'<?,A@&)'*(&;+%(%,A&(%+%',>%'%&'%,@\
+npc22735_gossip1:43,100 #I''%'+&%$%,@&)$*&$-$+&'$)%((*($,>(%%D&&**\
+npc22736_gossip1:20 #(&/,=-%)'&')'.\
+npc22759_gossip1:n23,56 %+/,C</&+:,;'&&&$+&&'&)+\
+npc22817_gossip1:0 &%&)\
+npc22817_gossip2:0 %&%-;(&&*\
+npc22817_gossip3:32 '&@%(%,EY%-&*(\
+npc22817_gossip4:0 $&%+A'%.\
+npc22817_gossip5:0 !)-;(&*\
+npc22817_gossip6:31 $%(-&&)),A%''$)\
+npc22817_gossip7:0 %%*%(&):%%'\
+npc22817_gossip8:0 !.(A&*)\
+npc22818_gossip1:0 #+))B/-\
+npc22818_gossip2:33,53 %&%/*)(#,C&)'&#,?&)-/$+')&&\
+npc22818_gossip3:0 '&'-\
+npc22818_gossip4:0 $&%(%;&)&%\
+npc22818_gossip5:0 %&$('D($';\
+npc22818_gossip6:47 %&%**$'$;(&%(*%,<'('&#\
+npc22818_gossip7:0 #&%%/&((<%()\
+npc22818_gossip8:0 #($/)&%;'&*(\
+npc22819_gossip1:43,80,148,182,211 #&-&.%<)&$&,A%&(*+$%)%%&,E/%%((+%&-$=%%&'';%'(,:'.(')%'%$),<%&%%)%&*(,=(-(;&%)%%/$(-%-($+\
+npc22819_gossip2:35 %&%&%&&?),@+'(*(\
+npc22820_gossip1:11,38 %$&,;%&=&-&,:.'&\
+npc22823_gossip1:13,42 $&,@$'%%%')'&),</$('#&=%-\
+npc22832_gossip1:n21,65,112 #*-,D$#B%'%*.%.,@$&'$-A$$(+,N$*&&&%)'>&@(%+$'\
+npc22832_gossip2:n22,70,110 #+-,D$$A%'%+=&/,B$&'#+A%#(-,?%)&&%%('>&>($+$'\
+npc22834_gossip1:0 #%**$&(%.-%%\
+npc22836_gossip1:n76,93 #-&'*;'&'&&A%)&$)*>,A*)%,>?$*)(''\
+npc22899_gossip1:38 %$%'$%-%=,K+(%*$$\
+npc22919_gossip1:0 #&-$&:&/'&'\
+npc22922_gossip1:28 $*%()*,B&&$'&\
+npc22924_gossip1:25 #+%&/,B-'&%&-&/%.&'))<%()&./*)%':%\
+npc22931_gossip1:0 !(&&&&\
+npc22932_gossip1:n43,71 $$-)*%*($&$&%/,:&$$-&$(&&,@L%(\
+npc22938_gossip1:17,72,92,111 %%)',<$&%%%'%+%C%(*$*,I$%%/',;%.&&,=$H$%'%$@%%%$''\
+npc22940_gossip1:28 #B)(,B*C(&%G'+&\
+npc22941_gossip1:89 #'-&=)&@%&&&*(&C%+&*.',>'))C-A(';E%%*$-$\
+npc22941_gossip2:53,107,183,291 $''&-)&&'$'*(-(%,@)%*-$&/(*$&-<,@(-).''&=&'.*%./(,G&&('?F&:@*$()'('(&(()''$**,D(()?(E*'&'(A'*\
+npc22941_gossip2_pf:51,112,184,289 #&(&-(&%'%'*(-&&,?)%+-%&E)-%%.;,<(+*.'&(A%'/'%.+',C%%)(;A'/?'%'(&*''&((<*%%)),B()(B)A*'&&(:')\
+npc22941_gossip3:83 #'-%=(&=%&%&*(&?&(%+-',?()(C(D'):E$&(%+$\
+npc22995_gossip1:0 !(@+&'<((-;\
+npc22995_gossip2:15 $-,?<)(\
+npc22995_gossip2_pf:18 &+,E/+'\
+npc22998_gossip1:0 #$*))%'\
+npc22998_gossip2:0 #-A&(%\
+npc22998_gossip3:0 #$(&$)-\
+npc22999_gossip1:0 %$**)&(\
+npc22999_gossip2:0 $.A')%\
+npc22999_gossip3:0 &%'&%*/\
+npc2299_gossip1:0 $A'&'%\
+npc23000_gossip1:0 %$*+-%;\
+npc23000_gossip2:0 %.A&*'\
+npc23000_gossip3:0 '$(&&+B\
+npc23001_gossip1:0 '&*-*&:\
+npc23001_gossip2:0 &;C(;&\
+npc23001_gossip3:0 '%;&&)<\
+npc23009_gossip1:0 %.-&(&\
+npc23009_gossip2:0 #(&%(%%(();.-\
+npc23009_gossip3:24 #('+'),<+&%(\
+npc23009_gossip4:27 $&%.(&*,=(&%'%('.\
+npc23009_gossip5:0 #&&$(/(&*.&&$&&*\
+npc23009_gossip6:41 #(&%*$%*('&%)$&,>);.)%&*'\
+npc23009_gossip7:52 $%$('=(()%&'+''*,:\
+npc23009_gossip8:37 #((&(%%*)%-,?+:-)(())$*%%)%\
+npc23010_gossip1:0 &--%/&\
+npc23010_gossip2:0 !(&%)%%)+(>:-\
+npc23010_gossip3:23 #)&)'),<+&%'\
+npc23010_gossip4:29 #(%/*&*,<)%&-&/(;\
+npc23010_gossip5:0 '''$(//'*A''%&(*\
+npc23010_gossip6:45 ''%%*$$)('%%*$%,E*;:(%&*)\
+npc23010_gossip7:56 '&$&&?''+$&'+'&),A\
+npc23010_gossip8:41 #&(&)%$*.(+,B+:-*/')/%.%&.&\
+npc23011_gossip1:0 &;-$+%\
+npc23011_gossip2:0 #))%*%&*+*<:.\
+npc23011_gossip3:28 %(&-(),A-''(\
+npc23011_gossip4:31 %'%.)%*,C)&-'&('/\
+npc23011_gossip5:0 #''$&.-()>&'$&&)\
+npc23011_gossip6:43 !(&&*$$*('&%*$&,@)/>(%&))\
+npc23011_gossip7:63 %'%&&B''*&&(/&&*,F\
+npc23011_gossip8:42 !(*%*'$**&-,D*:*)/'+/%+%&;'\
+npc23012_gossip1:0 $:/%*%\
+npc23012_gossip2:0 #*'&)%')-*<//\
+npc23012_gossip3:27 #)&-(*,?'&&&\
+npc23012_gossip4:32 !'%/*&+,C*''.&((:\
+npc23012_gossip5:0 #('%(;;(-:'&%&'-\
+npc23012_gossip6:50 #(&'-$&+))&&+$&,B);:*&'*<\
+npc23012_gossip7:62 %'%&(?'(-&&(.'%),E\
+npc23012_gossip8:44 #(+&+&$**'.,B.;.)*&**$;%&*%\
+npc2302_gossip1:18 #:,C%&('&%//$'+$/\
+npc2302_gossip2:0 %$&*?%%%'-)'&(-\
+npc23038_gossip1:0 &<B'&*./.\
+npc23048_gossip1:0 $$%&%'.%&%%($$B%&&'$'($'\
+npc23050_gossip1:0 #'%)*$)'$\
+npc23052_gossip1:0 %B\
+npc23052_gossip2:17 %((,A('+=*\
+npc23052_gossip3:0 %@>)\
+npc23052_gossip4:0 ('-=G+\
+npc23052_gossip4_pf:0 %(+<D)\
+npc23052_gossip5:0 #D<.<\
+npc23052_gossip5_pf:0 #F<.?\
+npc23052_gossip6:32 &.'(%*),A('))>\
+npc23052_gossip7:32 %/(*&*,C+(</*=)\
+npc23052_gossip7_pf:33 #+(*&/,H))+:).)\
+npc23053_gossip2:24 %+-,G((+@+\
+npc23053_gossip3:0 &<<-\
+npc23053_gossip4:0 )(+;F+\
+npc23053_gossip4_pf:0 -'/=B)\
+npc23053_gossip5:0 $E<B<\
+npc23053_gossip5_pf:0 #E=AA\
+npc23053_gossip6:32 $>((%*(,=)(**>\
+npc23053_gossip7:31 %>(*%),?)'<-);)\
+npc23053_gossip7_pf:29 #.'*$>,<('<)'*'\
+npc23064_gossip2:0 %(&&(%&)+*://\
+npc23064_gossip3:31 $'(-(-,D+&&(\
+npc23064_gossip4:30 #&&/)&+,A)%))')(;\
+npc23064_gossip5:0 #'($';((*-&&$&'*\
+npc23064_gossip6:46 #(&&+%$+'(&%*$&,C(//)%&))\
+npc23064_gossip7:62 $%%''C')-%&(/&&(,E\
+npc23064_gossip8:44 #()&+%&**&-,E*+.*;)*($*$&)%\
+npc23089_gossip1:16 !&.,?$:.$&*(\
+npc23089_gossip2:32 $%)&'%*/,B$%\
+npc23093_gossip1:0 I*'%'(\
+npc23101_gossip1:7,21 #,/&%(,<%'%\
+npc23110_gossip1:59 &+&((&(-A>%,J(()'.\
+npc23110_gossip2:27 &?-,D((')<\
+npc23110_gossip3:0 %=C-(*\
+npc23110_gossip3_pf:0 #@A+)(\
+npc23110_gossip4:0 &)D+<)&<&\
+npc23110_gossip5:0 %K//\
+npc23112_gossip1:0 %((()&K+>\
+npc23112_gossip1_pf:0 %+))))F-@\
+npc23112_gossip2:0 $)<*;'\
+npc23112_gossip3:0 %-A('(\
+npc23112_gossip3_pf:0 %/D)))\
+npc23112_gossip4:20 #/,G)((+:\
+npc23112_gossip5:0 &:'?'\
+npc23120_gossip1:33,101 #())&)),G))'+;+$A)%&/(,M(*/%(<'\
+npc23120_gossip2:40 %%(%&&)$'+)),A&%:%/((<\
+npc23120_gossip3:44,85 $'))$&(/*)',E(&%&$'?$'%%%&,@&%+'\
+npc23120_gossip4:51,102,129 $B$).((*$'/,@$$&&$%;$%($&%)$$'-(,A%(&%&$.&&%,--%%%$(:&$''(%&%*&$\
+npc23127_gossip1:0 $;(/*'=&(.%%\
+npc23127_gossip2:0 #')+%:%A<&';<\
+npc23128_gossip1:0 #&**@\
+npc23128_gossip2:49 &)$$)%'&'(.'=,C&($.&$'+\
+npc23139_gossip1:0 %/&H\
+npc23140_gossip1:17 &-*,/)*)\
+npc23140_gossip2:24 %$'+'&(,:)<.\
+npc23140_gossip3:50,87 #(-%%&(+'/)%(',A)'-&*)&',E(.+&')(%%)\
+npc23141_gossip1:0 #'(\
+npc23143_gossip1:23 #)''&(,?)%)&\
+npc23144_gossip1:13 %'%,<-+(+\
+npc23145_gossip1:n62,138,158 %='.(')/%+&*/%,A$&&%)$((&&&:'(.&)$%B(,I:*,A&')\
+npc23145_gossip2:59,175 %/'.(())%-&*/%,C$&&&)%((&%'?'(;&'#%:&,~K&*)\
+npc23149_gossip1:0 #''C&C%(\
+npc23164_gossip1:0 %$(('('\
+npc23191_gossip1:36,68,83 $.-&&)%/,@$)&&(>%'$,;$%(,@'+)-&\
+npc23191_gossip2:34 #(*&*'%*$(,>&+:=\
+npc23208_gossip1:0 $+?''\
+npc23208_gossip2:0 #(&&*'+\
+npc23208_gossip3:0 $)&>)\
+npc23208_gossip4:0 $+*-()\
+npc23233_gossip1:30,112,194 #-(C,A)*)'+%-%)+=(%:=%$;,E(%%():&'<%%(%<&&:(''%(&,CC)&&.&H(H'+H))-+&*\
+npc23233_gossip2:n73,111 (&;(&%E)((*'*A,F+((*&%'&*#,C&&'.''-%?('-*%:'<)A(%&.'$<\
+npc23233_gossip2_pf:n75,118 (%;*')D(()*&*C,C;()-(&((-%,=&')-;)-&>''*)%-%=)<'%%.&%<\
+npc23233_gossip3:36 #':'.%*,F>'/'H&'+%-M%(\
+npc23233_gossip4:n68 #;*)?')(<'+-+,B&((:>'')&%>''/>-\
+npc23233_gossip5:n54,90 #*A&<&'>.,E.*&+&&%*,A-&'+?\
+npc23233_gossip6:71,126 !*&.($'*@&(&';/*&%,A)&*$'#@%-*&+%),@&('A$''%&$/&%')*&'%\
+npc23233_gossip6_pf:68,119 !;&-)$&)B%&%&-.*%%,>*%*$&$@&.(&-$*,/&)'E$)(%'$/&%'+*((&\
+npc23253_gossip1:87,120,169,230,290,350 %&$::)@''');&%..&)'),EC((+&,B<$&';(()%+*,@:%%'?)-?%%*(,F%;++&+:$'/%%+,D*J*:$(''&%'),G&>>'\
+npc23253_gossip2:64,94,138 #'(%&&-'(&.%$>&'&&$*%,>(+*/,EC&('>+&$',;&+-%&&*'()(%<(%D%''&);%\
+npc23253_gossip3:54,70 #(&/*$)&<-=,D)&,A(*'&((')$(-?&&)*+&(;\
+npc23253_gossip4:35,126 #'%-&)?,C%%%+'+#(E/&&%'(;&')(&-&,K'(;%(%'.&+&&&-*%*\
+npc23268_gossip1:76 $)-&*(/%.-*-&.('%'',C*%'&?&&(.%&=&\
+npc2326_gossip1:47 #&/-/?'((,@&&&*%:*%+$%\
+npc2326_gossip2:0 '&)%('-?+%&=&$(&%($(+'*'\
+npc2326_gossip3:0 '&(+>&?\
+npc2327_gossip1:21 '-#(,@$&$&%'%)$&%&\
+npc2327_gossip2:13 #(',;&'%*&\
+npc2327_gossip3:40 #&.)-=&(&,>%%$)$.-$-$$\
+npc2327_gossip5:19 #%%$(,D$&$'$'%(%&%&\
+npc2327_gossip6:0 &%'$'%*;(%%>&$'%%($'*&-\
+npc23291_gossip1:0 #.$+&\
+npc2329_gossip1:39 #&-)-:&(%,A%%$($.)$*$$\
+npc2329_gossip2:0 #&%$&%):'$%>%$&%%&$'(&(%\
+npc2329_gossip4:0 %$&(%%.\
+npc23300_gossip1:n43,93,144,175,233 !+/)>)),G&*--+-;+*,?<+)((>.+,C(&)*'%%,H//C)*D,L*&+?)/*/\
+npc23300_gossip2:21 %+*,C.()(('E((J\
+npc23300_gossip3:64 #;/E>'(-(%-,@=++*C&+*/?@)\
+npc23300_gossip4:38 '.:*(),G+B)B/\
+npc23300_gossip5:n34,84 %-(;-,E*))(?*''(-,C+)('$\
+npc23300_gossip6:41,78,108 '.+()<&(,@=()@',B:*%%'*,B;):+.($(?*\
+npc23300_gossip6_pf:33,66,94 &+*')(&(,=<'(<',C/)$%'*,?/(/*.&$%*'\
+npc23306_gossip1:31 %$;.)(,@(:&&'%&\
+npc23309_gossip1:0 !%;.\
+npc23316_gossip1:34,107 #'((''()&,E'**+E'$&+&'A'*),BD&$=)(((\
+npc23316_gossip2:24,105,154,201 !%&'(+,B(%('C((&&).*$(%A$%.'&(,:?&&%()''%)%%&%),<+&&(&+&(&:,K;&\
+npc23316_gossip3:n92,125,135,158,189 #&*(-)&)#*().:'+-*.&&&($*&(,.>()'(&,A,A)%-),?(&*&$&&'&,B*'%%(\
+npc23316_gossip4:53,88,123 ')'+%'%:'%<)&,B(-%*%$*+,D=%&&(&&$(,B%(*%()%%&\
+npc23316_gossip5:34,125,183 &);&(')(,<&*('%%)&/(+&'/&%C&*&%)%&(,G$$*/'(+&((($&&..,??)\
+npc23316_gossip6:64,135,194 #'.)'((/((%:&@,D+&(:%&(-?')*&((%&&,D@?+()*$*(+:,/B'-'\
+npc23334_gossip1:43 /())-:)',@-('(&&(''&.&;)\
+npc23334_gossip1_pf:41 '(/*)/.(,<+(('%''''%+%/(\
+npc23334_gossip2:31,80,109 &+('*)),=$-(&(&*&-$<%&,A(+$*&%),@)%%()\
+npc23334_gossip2_pf:30,81,110 &&)'*(),?%*(&('*(.%>%',?))%*&%(,@(%&((\
+npc23334_gossip3:53 !+'(.*()>'*(,?*'%*%+'\
+npc23334_gossip4:25,70,165 #/%/,B*-%%&+('$%)&&,C%*A%)'$((*%(*$%.@()%)%:/,B*'&%\
+npc23334_gossip4_pf:26,67,156 #/%-,H(-&%%*'&$%'&%,A%&?$%'$('(%')$%-D('%)&<@,:.(;-\
+npc23334_gossip5:61,116 #*+*(-%$/*E+,D*$))C'(''-(',A'&C%))&&'''?-:\
+npc23334_gossip5_pf:52,90 #)*.'-%$-=)),>'$'&/%%&&*&&,>&%;$''%%%&&/'-\
+npc23334_gossip6:n20,53,86,118 #&'%*,A)%.&%:,E''&;''(&,?$')(&#($&,H)+()$'%\
+npc23335_gossip1:7,13,30 $,:,/%#()(,.%(#%&$*&(%%&$$\
+npc23335_gossip2:n15,35 #'(,?*'$',A+%%$)&$%%*:%%&$&%'\
+npc23335_gossip3:30,64,98 #%%<''$'%&%,.$&%)/'$%$%%&&,;%%%'%#&%$%$$'$$)(%,+$&:(&.++'\
+npc23335_gossip3_pf:30,66,105 #&&;''$($&%,+$&%(.'%$$$%%',B+&$($$%%%$$&($$)(',-$&.'%--)'\
+npc23335_gossip4:n58,63,88 %.&%($>+%&#&(%&$&)',@$$,&@.),;<%%'%&%<'):*$&%($%\
+npc23335_gossip5:36,73,99,162,174 #$%$%&$$=$)%',B$-$%%%%('$-*%,:&%$#'$#&$$$((&,):$&&%$%)$''/%')$&/'%,E&&,<%&\
+npc23363_gossip1:21,59 #&&'%),@$*+%''%-,L&)(.D/)&\
+npc23363_gossip2:27,49 $+$);(,;-)+,?%-('&.%%(/\
+npc23373_gossip1:51,69 #%::+%'-(+%,H%$&',B%'%'.$+$/*%(&&*$$/\
+npc23376_gossip1:0 $))+%()\
+npc23392_gossip1:17 !;,B$&(+&?&+&%:*\
+npc23392_gossip2:17 !:,A$&**%:*\
+npc23396_gossip1:21,37,57,89,107 #.:,>''%(,;&(%.,;%&&&&+.%&%(,+%/$&,='+(';\
+npc23410_gossip1:39 $--**'.,E'%%@&-&(%%&&+*%\
+npc23410_gossip2:41 %..))(.,G&&%?&-&)$%('++%\
+npc23411_gossip1:28,67 %%'()%(%&,='.%($%%;$+,@&&)&-+\
+npc23411_gossip2:34,69 #(-&-((,F':%')/,F$:/$%D-%*\
+npc23413_gossip1:14,88,112 #(,A$%&*%&%$=$'&&$+(%%*.;$$*,A%''%+*,=%&\
+npc23413_gossip2:11,49,71,84 #(,=&$)%$+:$&$$),@$&#)'(',/%%#',<&%&$/'\
+npc23413_gossip2_pf:13,55,74,87 #),>&$)&%.;%($$(,A%%$''(&,.%&$%,<%&%%'(\
+npc23415_gossip1:13,70 #.,:$%.$%#'(($&$%$:+'$)&,D%%$\
+npc23415_gossip2:12 !%&$,;%&(#%%$%'$$+=$%$'&%#+'%$.>$)'$)&\
+npc23428_gossip1:35,77,116,208 %(*$()'(%$,B''$'$)&')%>)%,:'(&(&(&%+*',?=%'&&('>%*%-$+;*(&(%($'&',H&'%'\
+npc23428_gossip1_pf:35,82,122,225 $'*$(*''&%,B('%(%(''*%@)&,;(*&(&)&'.*(,/@%(&))'>&*%.$-?**((%=&'&',>((&;\
+npc23428_gossip2:73,107,174 #<;A((&*:'&%*%&((,A(($->',C=*'&&?.'&;.)&$,B<\
+npc23428_gossip3:47,102 #B(-)-*',G%&<&(%-%<*+(,D)-\
+npc23428_gossip4:41,66,80,118 %()+%$/**(,>*'-+),/.,>(%$)-%*%)/,<&&$'%*\
+npc23428_gossip4_pf:46,75,89,129 $)(/%%:-+-,=*)/-),;.,@)&$+-%*&).,<%'$(%)\
+npc23428_gossip5:29,76 &)((>,@:-&'($%-%+',E:\
+npc23428_gossip5_pf:18,68 #&'(+,/@-''($&+%-&,C+\
+npc23473_gossip1:72,93 #(&/&;&;A(/),U*%%&,E(>I(+%D\
+npc23473_gossip2:80,98 '(E@%)<&=&<:,J(+,B*';F-(K'))\
+npc23482_gossip1:0 $%)*#)+'\
+npc23483_gossip1:55 %(%'.+&-/*+%',B(&&/+%'+%%@:?%%:&\
+npc23483_gossip2:18 #/,C'%&+'+<('(/?&$())+%'<\
+npc23483_gossip3:54 %(%'/+$.---%&,A&'%/.%'+%%?;>%%<%\
+npc23484_gossip1:55 $'$*-+%-=*)%%,F%%%-+%&+$$K/E%&;$\
+npc23484_gossip2:17 #*,E'%$)'+.'&&-E$$'((*%&.\
+npc23486_gossip1:0 '''.'(*&&/%&((&\
+npc23489_gossip1:27 $+%'.,E':%(&&&--\
+npc23510_gossip1:0 %)<(;)'(%%*A+'%\
+npc23511_gossip1:10 #,@)?;<*\
+npc2352_gossip1:29 #+%';*,@&'$'&\
+npc2352_gossip10:0 #%+.'&+$$:.:%:$$\
+npc2352_gossip11:0 $>*('.?+*&:\
+npc2352_gossip12:0 #=*&%-$%)&%->*%;&\
+npc2352_gossip13:0 #&==%-'%+<&\
+npc2352_gossip14:0 $.)%%*#%(+'$%.$%))$%\
+npc2352_gossip15:0 $<&&-%/)\
+npc2352_gossip16:0 %<E-$&/>&=\
+npc2352_gossip17:0 $<-&&-$$+*($%A$')($%\
+npc2352_gossip18:0 $<&/$%*$%-*%B$&+%\
+npc2352_gossip19:0 %;%&-$&+:'%%\
+npc2352_gossip2:41 $.%.&($)%)&,C%''&(:($&/&;%')&\
+npc2352_gossip20:0 #&/%H%/$%>:$%:\
+npc2352_gossip21:0 #//(-++$&:&++$%\
+npc2352_gossip22:0 #&++&%)$&+$$*;'.+%\
+npc2352_gossip23:0 #&.%+:;'.\
+npc2352_gossip24:0 #&+)$:-#'+I%%)$%\
+npc2352_gossip25:0 $%:'?)&E%%&.)&'<%%.\
+npc2352_gossip26:75,154,226 #;+/%$+$..+&+&.)',G?*&)%$)*%$-*-%)%;'&:.,+*>+%&.?/%+@',G(-%''-+%)$$+>%'-&%/)#%)&&-''&/$%*\
+npc2352_gossip27:120,232 &*%/*/+$%*@%*-$'/&%->%&-&)-&'-,C%&+&&+&:%*/%'&(-.$%)$%+.&&'':%<,F**'%&)'%>-'%?>.%\
+npc2352_gossip28:82,179,265 #B%''+)A/$-&;.(%($%,B/%'&%-/%.-%%A%+-/&.$&.+,?'++*$/?&)%-.+'%)':+,D$%'&-).*-%<*)&)$&*\
+npc2352_gossip29:133,234,269 %:&%.-'&-('+(&)?&:*+%)'C=&-&*<,@&?-%C)++$$*=%)/%%(%%?-,E&--('<%,?+)'A<+%:$'>%.%&*)D\
+npc2352_gossip3:0 %&'.%>%%(\
+npc2352_gossip30:103,170,255 %;)$.+%C=*'&#/-/%%*-D,A=%*/+%*.-%)&+$%*,?*%+/-.*&&)*-&:&++&)&,C-($'*:>&*%-(%-\
+npc2352_gossip31:74,196 #%=%$A*A*(%*+&/,E/''+D%:%)'+;/A>&%*$%):.%%,KE&<.&/$$)%?(%;+&&*%%+*%%/)\
+npc2352_gossip32:65,154,204,248 #*%)$'=%:;(*%*&+,@%:*&B&'*$&*&&+;/>..',..;''.(<&'),@%)$)/F%&,E;+'-&%</D)(;%&=)+$%@&'<\
+npc2352_gossip33:90,175 #.%'=:&'%*-(&E'$&./&*,B$%++%B))C(%:-$%+=(,?&%**C'+/@$%*&)$'+$%-(%>&$))'-+*%&&*-%.\
+npc2352_gossip34:40,129,196 #%;'&$*&-&,E&&*$%*.'%';&+/%-($B$$:+,A%;%:('=@:%.%,E%)(('(/$..$'+).%.%\
+npc2352_gossip35:75,165,210 #-%%**%/</+%$/-($%.,>%:><-$/(%+;%&$'(+-&+(,?/=$+*')%%),@*#&*+('%%<-&/&&)-%%--%)%($/($='<\
+npc2352_gossip36:46,139,222,284 #?'%$$+.-*,E%.H$%.)$E%&+.-*$%@,G++(;$&*.:E-%C:,?%$(&(&?$/.)$';&),=(-&A$':-/+)%.*-(&-%':\
+npc2352_gossip37:74,150,243 %:%&//.&&++)&*(%.,F/?$&*'./&;--C%,>-*&&&/*%+A%-');/$%:%$/,?*-%.$%-+%:+/>'($%*%%+//'-;%*\
+npc2352_gossip38:80,189,222 #&A-%'%%;=)%%:@&),F)-)%$.+*A%B$+-%:/&.&'$)/%,A);%*&+%,?.+&:%%()%%*-)?\
+npc2352_gossip39:107,221 +(%-)$%+'?);?)-$'(%/':&,P;'-&)%.''<&*&)'(&=<'&%%.%/&;,C<'/<%&;==%&)'?&/.\
+npc2352_gossip4:50,100,148 $$&'%.&?&((&(,F*$&%&-'='($)$,G'=%&)$(-%%%-),=<'&)%?).*\
+npc2352_gossip40:97,160,213,282 $($/)/$)%).*$&;+%'(&+())+%,H(%;)*&*&>'/$&*%,A*&+$*%-%+&%-&%-,>%-.+))$%/=&-%-+%,A%':&*-$-%%*)\
+npc2352_gossip41:196 #&+.*)%++%:?&*%%/-(.':):.&+)%%;.)':$%(?%'*$$./$%.:,;;%$/&'&%+(?:(:)%(&;&*%(%/*&\
+npc2352_gossip42:117,191 #**+)('$.)%)'B&*)%?(&%-)/)/.,B'$&-&$*-#%=)$%++)+$&:+,-&-)/-%':)&)%.-<%/@-:&;\
+npc2352_gossip43:132,158,279 %'%*$+@&($/$&))))&@'B%.-#&'-%%+$$/$)%,A).$$()(,.&+*%&/$&-+-(%&//H%$:%-A''*/,D&(+&(&B-\
+npc2352_gossip5:61,98 $-.&).$.%&()**&),?()&+%&$*&,G&$%%*+'::$%+'$&$+%\
+npc2352_gossip6:57,125,152 !%&((.%B'.++%,C'$('&$)'-'(&%+<&)%'-,A*(&:%(',+-&&+(B@&\
+npc2352_gossip7:54,121,154 #&&()+&?&-+*$,B'%('&$('-')&&*:&)$(-,?.)&=&(&,;+&&-*?C&\
+npc2352_gossip8:0 $=-%&)(%+:$&/(\
+npc2352_gossip9:0 #&=%&*+>$%*%\
+npc23533_gossip1:0 #(:'(&(*'-('(\
+npc23535_gossip1:0 %@&':&('&&\
+npc23535_gossip2:30,61 #+&%$'.,G*(&&$(.,B&$-$&*%$%>%%+<&%%(*%<)\
+npc23546_gossip1:31,54 '%'&(%%),G)&;&,>)%%%&%.&&&+'')%%*$\
+npc23546_gossip2:32,58 $&((('&*,D*&.',E+%&$&%/%'(-(()&%*%\
+npc23558_gossip1:14,82,102,123 %(,@(*$')*(&+<)&$(*$%'&%,B%'*&$&,=&:+,=+%'D)&'$+&*'%&:-$%\
+npc23559_gossip1:39,67 (%((='&'((,;%'(.%;,;=&(:>)>'\
+npc23559_gossip2:57,98 $=B('%&$&)'%&-,D)&&)*(%)&)%,B')*%'%('(=%&%$'&\
+npc23566_gossip1:33 $$'%%&$(-#',E'&$'$*)$'(\
+npc23567_gossip1:26,79 !'()%($&,?%.$'&$%-$%:&&%)+,B+%(%(+.\
+npc23567_gossip2:14,60,73 !%%%(,/%%)%.()$'+-,G(',<&%)\
+npc23568_gossip1:0 #)%%.%*&)/(*-$$'-%.\
+npc23569_gossip1:0 #(%;%.'&%'()\
+npc23579_gossip1:0 #-&.J/&&&+A(<(&(&.%\
+npc2357_gossip1:72,115,143 %/&-*.'*%.(%&-&*&(,DB'&(%$-%%&,G$*%#/%%-,<C(/(+'(-'\
+npc2357_gossip2:93,170 %?&%&'/%)-((:&$(.$&$+:$%*%,E*/$'.(/=$):)'&$%*%&,D)+(%+%<-&&+%A&'%'(\
+npc23600_gossip1:60 #$%'$)&<@((%+%+&,C%(:%+-&%\
+npc23601_gossip1:31 %$&$&$+%$-%,>%(+&<'%+&'\
+npc23602_gossip1:34,115 $()'%:/,A%&-&-*%E*--'%($&*)%,K%'(%))&)'>')*<%:\
+npc23635_gossip1:0 $&A'&)-\
+npc23635_gossip2:0 $'=(*(<-\
+npc23635_gossip3:0 #(=&&)B.\
+npc23635_gossip4:0 #'C)&);)\
+npc2367_gossip1:55 #'**:&%&&&%($'&&($%($,/&$($&%)%\
+npc2367_gossip2:0 !$%%$('*$-/$&%(%%%\
+npc2367_gossip4:0 &$&(:+\
+npc23699_gossip1:48 #*'(&''-%(&)&,H*?\
+npc23704_gossip1:21,59 $-),D%*%&$*+&/&,@%:$&%''(+$\
+npc23710_gossip1:20 #(-(,=&%$%$%(\
+npc23712_gossip1:45 #&-/(>(%+,B*\
+npc23712_gossip10:24 %$'%+$%$,@$''$%&\
+npc23712_gossip11:17 %;,=\
+npc23712_gossip12:0 $&()'<%(*'%\
+npc23712_gossip13:15 ',G$)*))&(\
+npc23712_gossip2:0 #%-=)/\
+npc23712_gossip3:0 %$&*-%%)%(&\
+npc23712_gossip4:0 %%:$&%C(\
+npc23712_gossip4_pf:0 %$F$'#@*\
+npc23712_gossip5:0 $:*%%.@(&*\
+npc23712_gossip6:28 #'')%/,D%.=&$($/&(('(%\
+npc23712_gossip7:31 %$&($+%&*,B-*'\
+npc23712_gossip8:43 &%)-'C+#+,<&'\
+npc23712_gossip9:37 #%+.(%%-,I/$(&$*$)-%'\
+npc23713_gossip1:48,75,114,121,143 #&*=(%'%)*&,K*-%%)$&,?%'&)&%.$&&*,D,;%%&&&&$/,))?%&%-:'\
+npc23718_gossip1:0 #&&$&&&%)%$*&&$$'&\
+npc23718_gossip2:0 $+%%('&\
+npc23718_gossip3:41 %$&&$*$$'<&(%(%,:&'&)\
+npc23723_gossip1:21 #(%',I%%;*'$@*&**$$\
+npc23728_gossip1:n37,57 (&($'))%@,<.)$$,>\
+npc23728_gossip2:n31,51 #-&%'((%-,;+-$$,>\
+npc23731_gossip1:38,60 $(&&()%.&%(,B(%(%-%,/&$%*\
+npc23731_gossip2:39,62 #(&'))%/&%(,@(&(%)$,@%%%)\
+npc23732_gossip1:51 $CA;:+,B=;*\
+npc23733_gossip1:0 $*%+(&(%(%-\
+npc23734_gossip1:30 $&'/)&',C'$')'&%:&+*%.%/\
+npc23736_gossip1:0 $%&$'\
+npc23737_gossip1:27 %<((,D'%\
+npc23737_gossip2:0 #'&(\
+npc23737_gossip3:0 $.&%'?++%\
+npc23749_gossip1:39,80,116,194 %()&)((.$,G+='B,L(&%%-()(),B%')'')'$%>&*;:(B(),>&@'&$(&)'%F;&(\
+npc23749_gossip2:40,79,114,187 %'+&('(/$,H-='B,I)&%%-()'),>%')(%)'$$<&).:(D&),<'?&'$*'-'&B<'(\
+npc23770_gossip1:73,95 &'%(.&/&':&%E$&&&'(*,;<:,?'/'&*&?*\
+npc23773_gossip1:38,46 %'%)+%:%&'%',:,=&%<$&<).\
+npc23778_gossip1:63 #&/..)''%=&'('.&,=?%<$&*\
+npc23778_gossip2:57 #$&%$)&/(&.$%-.&,I&%>(\
+npc23778_gossip3:0 #'%.&J'-)\
+npc23780_gossip1:32,99,121,177 %''$$;(+,?'(%)>((+:$**)'*,E&(,P):*&'/&'*&+,M+'&\
+npc23790_gossip1:14,83 %*,>&'()%&=':'(%*$&'/$'*,;\
+npc23797_gossip1:33 #'=%'&*'$,?%.'((&$'&.)&-\
+npc23804_gossip1:53 $'(=%*-(&&)('&,A)\
+npc23816_gossip1:25 !&'-+,C%'&$%&%&\
+npc23823_gossip1:17,55,69,104,119,180,210,255,330 %'%,C()(%&.-%$%,B&(,A*$&-'%/&$,@+-,.=&&&(&%/(%.&$&&(%,G%'(%%'%&$)&,=&A)%+%;'-,;%)$(>%&+%=/&($((%)*&,B(%-%(\
+npc23823_gossip2:16,55,68,112,126,185,221,261,324 %($,A()($'//%$%,B%(,?.%'/)$A&%,A-+,+;%%&(&%+(%.&$&')&,F%'(&%)%'&)',C&+)%+&='-,:$(/$'(:*'%+'&;%''$,>'%+%'\
+npc23823_gossip3:15,51,65,101,113,172,206,245,308 $'$,A(('%&-.%#%,C%',?)$'.($;%$,A+*,+.&&%(&&-)%/%%%'(%,F%''%%)%'%(',B'*)%-&=&+,/%(.%''-+(&-'&<%'&<,&%$+%'\
+npc23831_gossip1:57 %&&$'*%((%'(%>',O&($)+))%B'&+)\
+npc23833_gossip1:26 #('+:,@&*'&'*\
+npc23835_gossip1:0 $.'A\
+npc23859_gossip1:0 %-*'*;)\
+npc23862_gossip1:48 !(&)&%'%''%))%/,C%*%%$%'*&%\
+npc23870_gossip1:46,138,249 #(/;/+*(,F&';'(.>&%&-;&%/+&'@,K'-%I+'E(.'+';(/$%-/%)(,H*.'.$<&&:%/%%<&.'\
+npc23872_gossip1:42 #*)'/+*'*,A'&%\
+npc23888_gossip1:0 &%-$+%*%&+%('=($'$*&'*(&\
+npc2388_gossip1:0 $<'*-&$\
+npc2388_gossip10:0 !&++%'*%$;;/%.$$\
+npc2388_gossip11:0 #<)%%)<*<&<\
+npc2388_gossip12:0 !:(%%($&)%%+>)%*%\
+npc2388_gossip13:0 %&::&)&&)+%\
+npc2388_gossip14:0 $>)%%)$%+*&$$:$%()$%\
+npc2388_gossip15:0 %<%&)$;(\
+npc2388_gossip16:0 #-@)$$*-$;\
+npc2388_gossip17:0 $/)$%)$$-*'$$:$((($$\
+npc2388_gossip18:0 $.&.$$)$&-)$@$%*%\
+npc2388_gossip19:0 %:%%+#'-:'$%\
+npc2388_gossip2:30 $.%)%'$&$'%,/%&&&'/&%%+%;$''&\
+npc2388_gossip20:0 #%+%E$:$$>*$%-\
+npc2388_gossip21:0 !/+'**)$%:&*)#%\
+npc2388_gossip22:0 !&-+%%)$%*$$*.(-+%\
+npc2388_gossip23:0 #&/&*:-&+\
+npc2388_gossip24:0 !&-($A*$'-<%%+$$\
+npc2388_gossip25:0 !%+%;&%>%$%-(%-+#%-\
+npc2388_gossip26:71,147,201 $:*+$$*$.+('+&+'',M>)%(%$()$$.)*&*&+'%.+,@'.)$%+<+%*.$,E()%&&+(%($$)>%%*&$-($$&&$)''&)$$*\
+npc2388_gossip27:101,203 ''%*(-($$)>%()%&.&$-=%%)%)*%&+,@%%+&&+%;%*.%&&)*+$%($$+/%&&(*%+,E)'(%&*&%<('%=/)$\
+npc2388_gossip28:74,158,242 $B$'%*)>+$+'.+'%'$$,A.$'%$+-%+-$$>%+*-%-$$-*,?(+))%+<%)%+-*'&('.-,M%$%&+'+()%.*)'*$&)\
+npc2388_gossip29:122,207,235 $B%%+*'%-''*'%(/&/+*%)&@:&-&)<,?%=+%='+($%*:$()$%'$%.*,G&)*&'+%,=*(&>;*%)$&:$-%%')>\
+npc2388_gossip3:0 %$&-$?%%+\
+npc2388_gossip30:86,145,226 $;(%*(&=<('&$/*.$%&*;,@:%+.*$))*$(%)$%*,?*$--*<*&(+)+'+&*+%(%,A+)%&);>&)&.'$*\
+npc2388_gossip31:66,165 !%:$$>*?))$+)%.,D.&&*>%/$'&);-><%$)#%'/+$$,@>%/:%+$$($?)%:+&%)%%**$%-)\
+npc2388_gossip32:57,138,184,226 !)$'$&<&:.((&(%*,?%-(&@%&*#&)%%)?-/++&,>&:''+(-%(',G&)$).C&&,E;)&+%%:.D():%&='*$%:%&;\
+npc2388_gossip33:78,161 $.%'::%%$)+(%A&$%--&),=%$*($C)+A(%;+$%*<(,A'$))<()/<$%)%'$'*$%+'%>%$&(&*)*$%%)+&*\
+npc2388_gossip34:36,117,180 !%.'&$)&*$,G%%)$%*+&%'.'+.&+&#?$$/+,@$:%;%':<.%-%,K&()'''>%-.#&**(%(%\
+npc2388_gossip35:68,141,182 #+%$')$*</+#%.+(#%*,B%//*)$.&%(:%&$&&):%*',/.<$+*&)%%(,<)$&+*'&%%.+$:-%)-%$-+%(%(%)&%-'+\
+npc2388_gossip36:40,118,191,247 $;%$$%'.(+,D%)=$&-(%D$&(**($&B,B)''+$%'+-B='B/,<%%'%)&/%/-($&*%(,C'(&/$&:*.*'%+**&%+%&.\
+npc2388_gossip37:63,124,201 %:$(+*-%%)*'&''%),F+<#%(&+)%+((@&,C+(%%%+(%)/&*%)=:$$.$%*,/*-%-$&--&....&($%)$&):-'+;%)\
+npc2388_gossip38:71,162,191 $'>(%&%%-:'%%/;%*,I)*&$$-)(?%:%*+$:(&/$%%'.$,A(+%)&)%,?+)&/%%'+%&)**;\
+npc2388_gossip39:85,175 &&%+)$%+'>(::)*%&&%*&;&,=.&*%)$*'':%*$'%'&:/&&$$+%'%+,?+&-:$%.;/%%&&/%**\
+npc2388_gossip4:41,85,124 $$%&%*%=$'&%&,D&$%&$-(;%(#($,G%;$&($%(%%%((,=)&$($>''*\
+npc2388_gossip40:89,142,194,260 %($-(/$'%):'%%:*$(&&*(('+$,F'%-()$(%=(*$$($,C*&*#)%+%*%&-&%+,A%-+.)'#%-/'-$**%,G%'/%+.%+%(*)\
+npc2388_gossip41:179 #&+-)&&.+%/*%($&--(+&-':.%)'#$/.)'/$%'?$(($$-.$%+:,E:%%*&'%&+(::):)%(&/%(%)%/*%\
+npc2388_gossip42:106,182 #*++((&$-(%'&>'*($;&%%+'.(/*,G($%.%%).#%;($%+*(=%%;*,+%-)++%&-'&(%--.%-@);%/\
+npc2388_gossip43:128,155,277 &'%)%*=&(%/$&))()&>(='.*$%&+%%)$$:%(%,E)-$%'((,<&.=%':%'---'%%+.E%#/%*A'&).,F%&)$'%;+\
+npc2388_gossip5:57,90 $)-')-%+$&'())%(,B')&*$%%'%,G%$%$(*&*%$%(&%%#'%\
+npc2388_gossip6:49,108,135 #&&&(*%<')*)$,D'$'&&$(&+()%%**%($(+,=+*(.&(&,*=%&))AA-\
+npc2388_gossip7:52,109,143 #&%'(+%<&+*+$,G&%''&$('-%'&%)+%'#&*,?;*$;&(',=='&+(=A'\
+npc2388_gossip8:0 %;-%%)*%*)$&+'\
+npc2388_gossip9:0 $%<%&)-:$&)%\
+npc23891_gossip1:29 &''$)&-,B+)%%;&((\
+npc23895_gossip1:14,65,101,134 #',C''<&(A-&$$,J%%%%%(%%&*#'*%,<&+-'%<<,'(%(*&'\
+npc23895_gossip2:16,67,105,127,159 #),D''<&)@:%$$,I%%'$&(%%&+$'-$,<&--),::($'&,P(&'+''\
+npc23896_gossip1:21 #'')-,:(*%%+\
+npc2389_gossip1:0 #'%&'$\
+npc23906_gossip1:39,110,137 #+(&%%&%/'*$,?&$&*$&$&$(>%-)*)%&($)';,.%-$$%''&,A&()\
+npc2391_gossip1:19,52,101 %.,D(&$+%&((((,;/+-(%(%&'.%&&&,;(&&(++B\
+npc2391_gossip2:16,41,59,77 %-*,-*;()%,/((-&,.*(-,/&)<'%-*=$;%%A$%\
+npc2391_gossip3:25,55,99 %++),C$':;(&,<((%*+-#%@$%,@($;$&/+&)&&\
+npc2391_gossip4:23,55,95 '/,J'$&*%'&('',>*(/&$'%%%(%%&%,=%&&&'&')+&/<&?$(/=\
+npc23937_gossip1:54 #*%'/<%&*'+%&,H/%)-)'\
+npc23938_gossip1:41,68,87,119,148 %.+(*-'&,G$'<&%),?%'&(%,=;'%%*:,@('(/+$),-%'=*+\
+npc2393_gossip1:0 $*');($('\
+npc23949_gossip1:37,58 $/)-=%(,?++',?&'$)&)%%'($'.$%*$%/$%*\
+npc23950_gossip1:17,36,63 $$&%%),/')'),<-#%%$(%*%%,/$%%$)$\
+npc23951_gossip1:37 $$'((%(()*,C$)%@$(/\
+npc23971_gossip1:0 &.*%&:A-%*\
+npc23971_gossip2:26 #&')$+,F$&('&''-&)%\
+npc23971_gossip3:0 %$(%)%%*<&&+)'(\
+npc23971_gossip4:56 %*+(:&=&(.,M%'$*\
+npc23971_gossip5:0 #%-=*%%.A(&%(-+&\
+npc23971_gossip6:30 !'(.%)$',B-.;$&('%$=&&%%'$)$\
+npc23971_gossip7:0 %&(*(A&')&'\
+npc23973_gossip1:39 #&-:-&+&,D+.-%()'*%&\
+npc23973_gossip2:27 #&.:%,B=')+.$%/\
+npc23973_gossip3:49 #&&($%-.+',Y&'))-&*%&%/')&&*%'\
+npc23973_gossip4:26,67 #':/,A&/.%:&+,I((&\
+npc23976_gossip1:92 (()%'%*%&?''+'('&;'$%*<)&,E(*>'%)%%'')-\
+npc2397_gossip1:0 %-@%(\
+npc23988_gossip1:47,85,118,183 #%*.%(%/'%)&',C&()$$-(%$'%,H(%%<'(&,E''-+%&+%%C&$&*(),F&-&'\
+npc23995_gossip1:22 #*&$$'&%,<).$\
+npc23998_gossip1:25,56,110 @&&$(,<%.&+&%,I';%(;'(&)()%,H**&)&I&)/'/\
+npc23999_gossip1:42 #);%)%((&(+,?./%'&+%(//**\
+npc2399_gossip1:37 #%+$$&?&&&%,B'\
+npc2399_gossip2:46 $+))($%'$@%(,BB('(((.\
+npc24027_gossip1:29 !.'+%*,C)=*'')/\
+npc24027_gossip2:33,78 !/%=,P+&($*;(-$*,B')+((&*\
+npc24027_gossip3:33 $;&-%-(,>=('+\
+npc24032_gossip1:23 !''$.,D)'+-.\
+npc24033_gossip1:42 #(&&$%.%('*-$,A&B$\
+npc24037_gossip1:41 $(/D*%,J:=<J*+=A&%()%\
+npc24038_gossip1:0 $(%$/'\
+npc24040_gossip1:9,25,31 %,<*+,<,/G?\
+npc24057_gossip1:38 #.%+;-,H('&(*\
+npc24060_gossip1:16,41 *,E&'&/%.,/+\
+npc24066_gossip1:15 %.,<$%*-'.%)&$/'\
+npc24066_gossip2:12 !-,;$&*%$.)\
+npc24067_gossip1:18 !:,D$&'-&.+*'%:)\
+npc24067_gossip2:22 !?,F$&+'%;+\
+npc2409_gossip1:0 #&%%&&\
+npc24106_gossip1:20 $';,@(-'+')'\
+npc24111_gossip1:23 #+/,D&)&&)&)\
+npc24117_gossip1:0 #&:'&-:\
+npc24123_gossip1:78 %'(&)-G&&<);;(&,H=%%E'</\
+npc24126_gossip1:46 #%)=<-%%:,B)'&$&%')('&%?\
+npc24127_gossip1:78 $.&/'&&)&C(&'+*%=(,E%+%)/(*'%:)\
+npc24129_gossip1:19,64,132 #/,G$%$)&$*$($'<&&*,<%(D(&=%.'-'+&-,B&*+'<'(<&.&')&*-%%\
+npc24130_gossip1:30 $%%)&.&-,=)+'&+$&\
+npc24135_gossip1:0 !'.):)(&%((=&%('&+&\
+npc24137_gossip1:26 $('<,F%&:%')*&\
+npc24149_gossip1:0 %D)/C(%\
+npc24154_gossip1:15 #+,B$%&*&*$*&$.)\
+npc24154_gossip2:18 !/,D$&*&$/)\
+npc24157_gossip1:0 %(-+'&C++\
+npc24208_gossip1:13 #,F*+?\
+npc24209_gossip1:0 !'&((*@(/&&*(\
+npc24227_gossip1:0 !)''(.(%/)%-&(>\
+npc24251_gossip1:58,105,147 #(>(%&-(.%(*,O*-&(&$>%:%,F'('%:/**,E&'F/'\
+npc24252_gossip1:0 #@=ABK%&(-'&&\
+npc24261_gossip1:n43,104 $++&)$;%$%+%%,=&<)*$$=@')')&,A%('&':%&$%%'(+'\
+npc24273_gossip1:48 $$&)$%;)%*%$*,L:%$-$$+%;;$(&%'%'-%&%'*\
+npc24283_gossip1:0 $;)'.&)&)\
+npc2432_gossip1:0 #(%%'%\
+npc24342_gossip1:0 %)'--&$\
+npc24350_gossip1:20 !:,H$&)-'?&-<%<+\
+npc24350_gossip2:19 #<,C%&*($:*\
+npc24359_gossip1:8,19 $,:&%,=('%'\
+npc24366_gossip1:0 <(&'('\
+npc24369_gossip1:49,82,109 #)$&)&/-&'>,G&&%&%%'&&',G$.%(&'%,A(%)*$('$'&-\
+npc24370_gossip1:44 $'(%+($)+%.,F$*)+E%&)%('$*+&*\
+npc24370_gossip1_pf:40 $&(%*($(*%-,C'&(*>%%)$''$))%)\
+npc24370_gossip2:46 #('%+(%(-%-,K#)*)C$&(%('$)+%)\
+npc24370_gossip2_pf:48 #'*%+(%)-&/,I')**D%&*$)($*.&+\
+npc24399_gossip1:20 $'($,E)&(('$\
+npc2439_gossip1:0 #%*)\
+npc2439_gossip2:19 !''-,?%%((&$\
+npc24456_gossip1:40 &%*$%&$%@%+&,=$'%&-%%?**(\
+npc24468_gossip1:14 #(,C$&-%)&&+*.(*\
+npc24491_gossip1:30 !'&.**,E)%%\
+npc24495_gossip1:45 (%(&+%'$'*%&($*,>:'&&'&'\
+npc24497_gossip1:42,75,102 (&&&+&%-++,C%&&%(&$%(*,D&*%&-'',;.)$'$'&%(%$($(\
+npc24501_gossip1:0 %'*+&*-(\
+npc24510_gossip1:12 #',>%&+%)&')+*&)\
+npc24519_gossip1:34 #%*:*)$,F(-*%+$%(&<&\
+npc24519_gossip2:22,50 #%*+,C%*)%*%',B%&$\
+npc24519_gossip3:30 #$&&#$*-)%,>%%')=%'$%$*&'%%/%%\
+npc24519_gossip4:69,125,159 %$+B%#&$%)($$)'$(>%,N)+'$*C%(%%%*$%%,G=&*&)(%,@%$)$+/%))%)($+%\
+npc24519_gossip5:26 #%+*+$,A)&(%*$*\
+npc24525_gossip1:16,50 &-,>'&B(+-,:')*'F*\
+npc24525_gossip2:26,46 #*+/',=(*$(,@(')(?(&$*(*\
+npc24525_gossip3:29,70 %/)?,?(=.*&&'+,?(/))&>>(&>$'%''%:\
+npc24525_gossip4:16,67,91,101 $(+,;*(-=&':>-,;)'-+,=*,;)+*(:('+<\
+npc24537_gossip1:43,50 %%(.)*;*',C,;$'$'$*(\
+npc24539_gossip1:29 #-(/.',;'&'%.%%)&-($C:>%A%%%\
+npc24541_gossip1:21,93 $%&%)),=%&%($:-&/<+(*:($(%,@&&'$'\
+npc24544_gossip1:19 #(*)%$,.&$))&*&%($&%(&\
+npc24544_gossip2:0 %*/'%?'+&+#%'&($%)'$#(\
+npc24545_gossip1:0 >'>(<*&&%%*?)'%\
+npc2455_gossip1:24,72 $-$%'%,E&(.+%***&/,C&(*%$(&:\
+npc2455_gossip2:31 %&'(/*%$,@'$%(.*%(\
+npc2456_gossip1:29,81 $.%%(&,I():/&*.-&/,?%&-&%*''\
+npc2456_gossip2:33 #*(':-%$,@(%%)/:%+\
+npc2457_gossip1:35,93 $:$'+%,Q'+;.&+-.'/,F&)/'$+()\
+npc2457_gossip2:25,79 #-$%(%,E'):-&)-=&;,@%(+&$*&(\
+npc24639_gossip1:35,59,76,105 !%%$&&%*')$&$&,@&($&(%,E)%&$',/%%%$'%(&)'%$,/$'(&&%%$$&)%&$\
+npc24643_gossip1:32,47 $<*'(-,>%&&'$,;\
+npc2464_gossip1:31,95 $-%I,A*%''$%)<&&&(&$(&-$'),B%-$-;&&$(''(*\
+npc24657_gossip1:28 $''+%.,A(I\
+npc2465_gossip1:0 &($&+)$%B(&>'&)\
+npc24710_gossip1:34,103 #/=%%.,C*'&-('&/%-%-=*+,F$%&&>&&\
+npc24711_gossip1:25,88 !':)%,D*%($(&&+.$+%&''='&%,>=&''*$$\
+npc24713_gossip1:0 #')%**\
+npc24727_gossip1:0 #B'$<%&\
+npc24734_gossip1:0 #)E%$$-$'%\
+npc24741_gossip1:29 $&())%%%%&,=$$'&')#%;$%+$($*-*$$&%\
+npc24741_gossip2:20,48 #&'-,@$&&')'$$(&%,:&$&&%+*$($%&(%(#%%))\
+npc24750_gossip1:17,64,109,162,195,244,297 #:,A%$@-$%*%*),I)).%&(+)&-%,A&'&*$B''%<(,H'&&&&&%+(,E;$('%($*%*&(%+,@:&'/%*()&%.,K;&)&'\
+npc24752_gossip1:0 $%*($&\
+npc24752_gossip2:0 !%+.:&$\
+npc24755_gossip1:0 ''%B?%&:&\
+npc24784_gossip1:41,55,79 #($$(%%'(*&%$&$)%,<*%,?%$/$&&,@%&%%:\
+npc24788_gossip1:24 !%*%)&&&$,/$($$&*%$'\
+npc24795_gossip1:0 !&%%+\
+npc24807_gossip1:0 #&;(I&*-)'\
+npc24810_gossip1:54,91 $).&%$)%<=**,C:&&(%*%(,I%&&\
+npc24811_gossip1:25,55 ''%$';,<+*&&)+,B'C''(&$(>&(%(&*$;$$(\
+npc24833_gossip1:34,51,124,209 #-%%:),L%%-,>$(-'%.(&'://+$/%%*,B*'%($**$/'/%)%($($(&.;'%,H&-&&&+%\
+npc24835_gossip1:47 '$''((%)&E),A&':'(-&)&\
+npc24836_gossip1:0 #.?&'\
+npc24836_gossip2:0 *&.$\
+npc24836_gossip3:0 #&*+%&-/\
+npc24836_gossip4:0 %/;+(\
+npc24837_gossip1:0 %&'(%:\
+npc24838_gossip1:0 $)''?\
+npc24839_gossip1:0 #;*%/&($)B\
+npc24840_gossip1:41 #)&<&.),N''>+E*'\
+npc24841_gossip1:0 $&+?&&=<&&%;'-&\
+npc24842_gossip1:0 #&.<%%:<&&&/%*&\
+npc24848_gossip1:25 #&((=,>**$%\
+npc2485_gossip1:0 $#&&@&;&*D';(>&+\
+npc2485_gossip5:89 &&$@)'&$$./%'/$.&:()%)+,E%&)(%&$\
+npc24866_gossip1:22,36 #*$.,B(&,A%%))%%?%'%E&%'.$%\
+npc2487_gossip1:0 #:'*@\
+npc2487_gossip2:n25,47,81,98,120 $'*)'',?+(*%,@(*--%'%,C&&&,C+'(%,A(%?'+\
+npc2487_gossip3:53,80 #((?&$'(&(-$&&%%$',;%'%)$/%$,?%#%\
+npc24881_gossip1:33 #)()&(-,E%.'(+:%%:(-\
+npc24896_gossip1:20,62 (&+,B')+%%%*)$%)',B?&'&))=*\
+npc2489_gossip1:0 &%&(+&-%*.&.'-&+\
+npc2489_gossip2:69 %&$+&&%%$+)&'.#*&/&'&&+,>%&(%%%%\
+npc24905_gossip1:14 #-,=$%&)&(%(&$-'\
+npc24905_gossip2:14 #/,=$%*%%-*\
+npc2491_gossip1:16,30,50,66,76 #.&,</%,;('*,B.%',/+,./-\
+npc24926_gossip1:17,24,59,128 '.,?,:($;:'$,K&/$+$=&&*=/''%%(&,C%'<-\
+npc2492_gossip1:0 '&&'=&)%)C%/%+%*\
+npc2492_gossip3:67 %&#>&&$$$+(%&*%)$-&&$%',F$&(%$%$\
+npc24930_gossip1:22 #)(.,@(&@\
+npc24932_gossip1:35,67 #(*%'&&'&''&,<%/*%&+((,;%%(/%)*'*%'&%B%%\
+npc24932_gossip2:36,69 #(-&&&&(&''%,=$/*$(-'),;%%((&)+'*%(&%C%%\
+npc24937_gossip1:38 #'$%+%+)%%*%$,?&$&.).%*%+%$$+:\
+npc24956_gossip1:13,54 %,D'%)%'.)%-.,=)(%$(\
+npc24965_gossip1:25 #&;$)%,?%&.$+<'%&%+'&-\
+npc24967_gossip1:20,47 %''&),<'*$+'-,<''%&$('%%\
+npc2496_gossip1:23,71,117,164 #*%(:,=$%&'$&($;$/+.%$,;&')%)$&<%)%-$',;(.&%&*)$%:.'&,:*+)'&%'&.\
+npc2496_gossip2:21,113,165 #*%(-,<''*$&/&%%)'+$'$*+/$&&(&%)%&*%)),<';&&'-+$&;.'',/)**'&%'(@\
+npc2496_gossip3:31,59 !(%&'%)(&',@%$(%(=%,=%&'A((+()\
+npc24974_gossip1:20 #=,D$%&*&;%+&%.*\
+npc24974_gossip2:22 #@,D%&+(%;)\
+npc24975_gossip1:16,38 #:,@&*%:,;$&&(%&\
+npc24975_gossip2:24,51 #=,L')&:,E%&&)&&\
+npc2497_gossip1:54,96 #&-%E'((.&%,L&&*$';%A',?:(;&&)\
+npc24996_gossip1:30 #&*&$<+,?&(&\
+npc24997_gossip1:30 #%*%%;+,A'*&\
+npc24998_gossip1:0 #%+'+)&*('+\
+npc25007_gossip1:0 $&+$-(&'$$\
+npc25009_gossip1:28 %-$%:,F($'-\
+npc25011_gossip1:0 #$-&%%$($$&($.%*$\
+npc25013_gossip1:46 #()%&%))%*%;%%,A%'(*/*%/*(+\
+npc25014_gossip1:43 !&($%%)'$(%-$$,L%&'*-)$+=')\
+npc25015_gossip1:45 &<;(&&+'',E\
+npc25016_gossip1:58,68,76 %-.-%$&)#%(%()%*$%,D,B,<('%\
+npc25017_gossip1:23 #%()$$(,@+%$&%)%\
+npc25018_gossip1:0 %-+'$+\
+npc25021_gossip1:0 ?&()H(%+&**%&\
+npc25022_gossip1:0 #*&.&$(:%%\
+npc25023_gossip1:24 #'%%($%,F<%$D%+&($'\
+npc25024_gossip1:0 !&'(@&$*%(D%$\
+npc25025_gossip1:22,73,103,136 #))$-,>&))+<$$+.($&($,=%&%%$+*#%$%,@$$&$%;('%$,D&%'&(%(\
+npc25032_gossip1:32 #&((&*/,E$%+%'*.>-$&*-&\
+npc25034_gossip1:0 #/$%*)-'\
+npc25036_gossip1:0 !<(%'+\
+npc25046_gossip1:17,60,99 #.,D&%&)+'*$%+-$,@'$.=%()($%,=&/&:&%&(%#&;&%%%+\
+npc25046_gossip2:16,57,96 #-,A&%&)*()#&*-%,?'$-=%()($%,>'/&.&%')%#&=%%&%+\
+npc25050_gossip1:42,99 !'&')*-,Z&**%%$-%$&/('&%(%-$,=.-+)%<$($$%+%)$*%\
+npc25053_gossip1:66 $%@%(&%*%*&%$=$$-$*%,C*\
+npc25054_gossip1:52 $)&-')/&*%%<%&,?%&)-A\
+npc25055_gossip1:41 $'%(%(+&%%$.%&,?$%((>\
+npc25056_gossip1:0 #*&?$(+%%\
+npc25057_gossip1:28,57 $(.(+,B)')%%+,F&;*(\
+npc25059_gossip1:41 %((&&(**%'(%,@+(*$%)*%$.*$&++%\
+npc25061_gossip1:0 #&&(-$&?&%)$'+%'(\
+npc25069_gossip1:20 $-'(,=*)%$%B$%)&(&%$&\
+npc25070_gossip1:34 $%&(@%:%,<&''\
+npc25074_gossip1:71 ~!%))+)%&,C(*\
+npc25074_gossip2:77 })'$&$'%*$-&',?''&%')$&)**\
+npc25074_gossip3:84 ~#&)$'('(%+))(,A%)$&'''*'$*>&'*$)(*+;.-\
+npc25074_gossip4:46 %$%-&)'+('$-%',?'&%.%))&*&'\
+npc25074_gossip5:33 '%)(&&%(,I%-)('-(\
+npc25074_gossip6:0 !*+'.:((+\
+npc25074_gossip7:0 ~$&*'&&%*%((+;*$@(%+$($$+\
+npc25076_gossip1:29,49,73,79,88,115,145 $&()''$,G%''%&&,>'(&'%%),<,/,@$&''(',F)'%&(&+,D)%)*%&%:%+&%:$-\
+npc25077_gossip1:18,57,77,96,143 #*'%,@'&+$%(%*':%$,;$&)*',=$&&(&,?.%-%$)(%($(-%+,/&)&%(&'\
+npc25081_gossip1:0 $%)'*$%%&>%-'=%>\
+npc25088_gossip1:41,68,130 #((%@$''%#(,E&))%',I$$B&&-&-$/$%+#%-,F'$&&'\
+npc25088_gossip2:42,70,129 #((%<%&'%$),I')'&',M#%=&%/&+$;$%+$%.,@(%&&'\
+npc25093_gossip1:26 $+)%+,C$&&--%%$%\
+npc25099_gossip1:0 $(:&&&*&$)%'.&)=-)*')%$$A)/A%()$'$.\
+npc25102_gossip1:0 %'+(\
+npc25102_gossip2:17 #&(-,:'%\
+npc25102_gossip3:0 %#&')%)'\
+npc25108_gossip1:48,90 %()>$/'-,P$%)$&$*&'&>$&+,-##D')&$\
+npc25108_gossip2:18 #''&,B'+('%;%%%(+''+\
+npc25112_gossip1:23 %'%/,D%$.$+*$$@')<$E'$)%(&&*-*'%$\
+npc25167_gossip1:0 #'<($'$E$(%$''#=$($&&%&+%;\
+npc25169_gossip1:0 #'<*$'%A'*&$(($;&)%&&&(/(?\
+npc25197_gossip1:35,88,124,181,234,317 $$.((&+%/,;;(%$'$(&?$(*$&/,;+')(%=&&,=&.%;*$A(.$.,E&)$.:&**%%=,H%%:)'%<%.(*(B/&($:,E)'<':&=(&'?-&\
+npc25197_gossip2:33,88,123,174,222,304 $$.((&*%:,/<(%$.%'&/%'*$'/,/-'))%/'',='.%:*#='+$+,A'*#./&*(&$;,C'$.('%/%-&+(C/((%<,E*&='/'>'$(?/(\
+npc25198_gossip1:0 '+*&):&)*/\
+npc25198_gossip2:21 $'(<,;$'<\
+npc25198_gossip3:33 !A''%'&)%,:'+/(''$$(\
+npc25198_gossip4:52 F(%-%%;&-%&,?*&(&$$\
+npc25198_gossip5:0 %AV(.$);\
+npc25198_gossip6:0 #'-&;+%+$-&$%)$(\
+npc25198_gossip7:37 '&(&(*&$(&(,?*<\
+npc25198_gossip8:0 !*.*)'):)%('%&)$\
+npc25199_gossip1:50 #%&)$)&)('>&%&',C&'//*%*%(\
+npc25200_gossip1:48,61,96 #.'$$&'%A&.),B-$,<$&%*$)(%&($*,;&&$/&&':%$&&&%%$=&$&&\
+npc25202_gossip1:32 !%%)$&'*%-,@$&\
+npc25202_gossip2:0 !%-?'%&:.&%%\
+npc25202_gossip3:37 #%)&()('&:,?%&&(\
+npc25202_gossip4:0 %&&**%$)$'$)%(%\
+npc25205_gossip1:22 '''-%,<$'&'*%*\
+npc25206_gossip1:28,71 (,`DQ,HG\
+npc25206_gossip2:0 &;&-$%%%+\
+npc25207_gossip1:42 %&&-$&*&-&-,B&/:<):&@/&+(&?-$'L'((%\
+npc25208_gossip1:32 $'*&-&',G%&'$&'&'%$\
+npc25236_gossip1:0 !%:)%%-%$.$$.\
+npc25237_gossip1:n74,103,136,146,183,218 %&.)='''%*/<%&$-%%,I%+)%*,J&*('&'&*%,@,A-*$%:)%-,>+$&-(/,H'--\
+npc25245_gossip1:16 #&$%&,?%/$#(=&)%%B'*\
+npc25248_gossip1:28 #((:*$,A()*'$\
+npc25251_gossip1:51,103 G.+*%*,R'(%&&;*&.,Z&+J%$'$'\
+npc25251_gossip2:30 $%')&%'%,I$(-%%%\
+npc25251_gossip3:24,61 #))'$*,@&($''-)%+,C&+/&$'$'\
+npc25256_gossip1:n32,105,155,175 %*'+'&-,A.@&'>%+'%-:$B%,A'<<(''%-'*(,?;*%,<%&'((%/$F&(%(.%&D*')%\
+npc25257_gossip1:40 #'*'*'&&+)(,?-%&$&*\
+npc25278_gossip1:0 $-'+:'$\
+npc25285_gossip1:46 !*:&%)%'B,I'((;%'-\
+npc25288_gossip1:0 #&'$'\
+npc25291_gossip1:0 #((%'&=\
+npc25314_gossip1:14 !,I)'-\
+npc25319_gossip1:0 $-/%(%&%()%%\
+npc25326_gossip1:43,62 #&'%&'-(%%('.,A&')',>(&$-$(&.&*\
+npc25335_gossip1:44 $%*&%'';:&',C%'*(&-+$'KB'&'.'&:'(*\
+npc25336_gossip1:41 #%&%)%)-&'&%+,?(($%''*+(\
+npc25339_gossip1:21 %$*(%),:%%?\
+npc25342_gossip1:0 &).%+%$$%=/\
+npc25343_gossip1:0 #++$+%%$&C;\
+npc25374_gossip1:15,44 %%&,B$'&(&%/%,?(%%&\
+npc25376_gossip1:31 !()*'(&,HF''(&'*\
+npc25379_gossip1:45,98,125 #(/%)A;*,?&:);&&''.%&,N%&+;&,A'.+\
+npc25381_gossip1:26 #%*''+,B&-%\
+npc25395_gossip1:35 #+'&=%$-,A%$(&'/%;.%$\
+npc25435_gossip1:0 '&&.'/'%+'E*<+*%%\
+npc25450_gossip1:0 #:)*.&&+C)/?)''&'+;'/\
+npc25459_gossip1:47,96,144,208 %'($'(&$(+%-+%%,?%-%.$&-/'+,IA&&%%$+((*&)$$,=*)&A;'%(**)&.%,B*&?C((&(.-\
+npc2545_gossip1:40,71,107 #%)&%+%$+/&,E%%%%+$&()%,@&';$&$%-,H$(($&&%\
+npc2545_gossip2:0 $--\
+npc25475_gossip1:36 $(.*%*&)%&%,:'%'&+'$)(\
+npc25476_gossip1:45,107,136,166,197,214 #&'')%&;%'$+$%,E%.'*%%-+(%'+''%%&$&(,<&.%)%-,C/)(-),='&((%.&&,@&(&',<&(*-*.-&%\
+npc25477_gossip1:0 #&%$-$)*'&/*%&&$$)%$&\
+npc25503_gossip1:122,190,252,285 $*+*$&**&&;)*'.L'*&%+&&'-+%,]('=(&&#'*'.*%;-'%,D(%+%%)%'&'-%%+&$()&%,E&)&('.',E)$'%\
+npc25504_gossip1:n6,17,33 &,+%,@-,B%'(&:\
+npc25580_gossip1:25,54 )/$*,C$%:%&$#',E)$'&%$&$\
+npc25589_gossip1:27,64,88 #*$(&-,E&'&&'%)$'*(%,=/('*,?'%\
+npc25590_gossip1:41 ''('+)($%;,@''%);\
+npc25590_gossip10:92,134,207,327 $%)'''$$*%.'$)(&+)-%(/.'%&.(,A'''(+)'-',I;=+&'?%&+$%A&((',>*)%&+%'%(/%'*-*&(&''.(:(%<%&:%&/&(,?'(*;%*)-(&%\
+npc25590_gossip11:39,118,146,172 %&+''+;*,A():)(%%()A&*?&)$*%$(,@+*')%&,B'(*(',B'**)'(%''%$(:)'/\
+npc25590_gossip2:38 %''(+)($&<,:'(&(;\
+npc25590_gossip3:22,42,178,204,277 !+-(%,>())$,>'&)'$(././)%/**'(%-=%'%.:&/$..&/,I*:%&,D'')+%*-&'&%./%%-/&*,A&'=%&&%-\
+npc25590_gossip4:52,87,150,174,236 %;&)&(&(&-'(%%,F&:-(%&.%,=($&:()%)/?''*,K'+%.,B.(*(%$-)&(%-/*($$,?-%*=/&)%*-)(\
+npc25590_gossip5:49,125,183 #++()%)))$)%'#&,@&'.$&/$%:&'+&$.&'(%,Y%-'-**&*%'$(---,<(%&&)@&&/\
+npc25590_gossip6:56,76,147,215,291 %($)%+%?%)$.+$%$,C*),E%()'%''&%*=$)$(%+:&&+,@%(+$(-+&+;&&+)%-&%,A'*&%%/&-*.%?%%&&'&)&*,A(&'$(*:&)/*\
+npc25590_gossip7:50,145,191,234,282 %'$':'(+&)/,J(*'-&&;'%)+&&@*&?)<))',?%:%((/$&($''<,+&*$'&..')&&),<%'=&-*%&($&/,>-''((:%&%'-%%=\
+npc25590_gossip8:34,90,215,296 !'*:<,G''.&'+?%=(<,<'+%>&-&%&%$%*;'%&-'+%.&;?$+*&(%+':,>?'&%/&&)'>*%&'&>:$),A$(.&(&((&+/()\
+npc25590_gossip9:60,151,228,322 #&=;'&'*=+()',B%:((%/&&)%/&.(.&%&%&&-&-&&,D.'?($<&==&$%@$%,H%'+''=+&%.%(:&).$::))-,CB$\
+npc25602_gossip1:0 $)-A%$'%'/\
+npc25604_gossip1:26 !=&%(',>*%'$'%\
+npc25632_gossip1:54 '&$%:-('*%<&&,G(%@%)@(+'\
+npc25638_gossip1:35,97,115,201 #'-#&;-,F%%#&.))/&'&%%&$/$*+,B&&*$),-.%((@%'$%%')$/::%&%&%')%($,@('(&).(\
+npc25697_gossip1:44 #&-((&+-%'$,I%%%+)%)'-'($?\
+npc25702_gossip1:8,28 #,<'$&&%*,:&'&/$'%)\
+npc25702_gossip2:9,32 $,<(%%&&+,>&&'/$''*\
+npc25705_gossip1:18 !'&),A%($%+&.%(\
+npc25736_gossip1:14 !*,A'->(((\
+npc25754_gossip1:36 #%'.+)%%)&,?&&*$*.'$&(\
+npc25754_gossip1_f:35 #&'-**&%*$,>&'($(-(%'(\
+npc25754_gossip2:0 #%*L'(&\
+npc25754_gossip2_f:0 $+/C(''\
+npc25809_gossip1:25,78 $$%)+$&',>%.%$)&''$+$%-$*+%,?%($%$&('$)'#=&(%)$$($%.'%/E&*)'\
+npc25809_gossip2:72,94,141,167 #&/.%%+$+%%<$$&$'%(($**,A&&*.,?''.&&&&%)/&&'),<%*&+&*,='%>'(\
+npc25816_gossip1:0 &*)%'$'+)%&&(%('$&*F/(**\
+npc25825_gossip1:40 #&)<:-+%,?(%$)&'#)%%)%&$'&+'$%\
+npc25827_gossip1:32 $&%)%&(+,G%':)?(-&&\
+npc25828_gossip1:21 #&++,@(&%'';%%$\
+npc25841_gossip1:0 $<:B*(C'>\
+npc25883_gossip1:27,49,109,141,176 %@,L&%&%((,?I'.-*%()%$-,J'(&*&$*$&,@&--.+#),@&&&+&<-;A&&(\
+npc25884_gossip1:16,38,89,121,157 %-,@&%&&(',@?'.-('()&$(,C')&+'$-$&,=%.;+-$',=&&&*%:':?&''\
+npc25887_gossip1:13,34,84,112,145 #-,=%&'%'&,=B'.+($('%%-,A''%(&$+$&,=&//++$(,:$%&'%/'.?&&'\
+npc25888_gossip1:13,33,81,106,136 $+,=%&&%(&,<<'.+'&'(&$-,@&(%)&%*$&,.%)/++$',/%%&(&:*::&((\
+npc25889_gossip1:16,36,88,118,143 %-,A%%&%(',=>'.+((((&$-,C'(%*&%+$&,;%*)++$',*%&&*':(<C&&'\
+npc25890_gossip1:16,34,89,114,143 %+,@%&&%'&,;C%-*('('%$+,M'&%)&$*$%,.%):))#&,<%%&(%.(-?&%'\
+npc25891_gossip1:13,33,85,114,135 !+,=%%'%(',>B%-*'''(%$*,H&'%(&$.$%,@%))))$&,&&&&(%.*-?&%&\
+npc25892_gossip1:12,33,81,106,132 $),;%&&%(',?=%-+'('(%$-,B(&%*&$&$&,;%))*)$(,-%%&'%/)*(%%'\
+npc25893_gossip1:14,36,86,115,142 $+,>%&'%)',><'-*('()%$-,C&'%*%%*$&,@%-;))$',)%&&>%:*:<%&'\
+npc25894_gossip1:14,33,84,113,140 %+,<%%&&'',;?'-+(''(&$-,D''$)&$.$&,=%).*)$',-%&%(%/).*%&&\
+npc25895_gossip1:19,43,104,140,173 #;,E'')&)(,/G&;/)&))&$.,E()&)'$=$',@&+---$(,=%''*&<(/?''(\
+npc25896_gossip1:16,36,82,107,137 #>,<$%'$'&,>>%-+'&'($$+,A&'$(%$*$%,=$+/+*#',;%%%*%/*:A&''\
+npc25897_gossip1:12,30,74,99,124 %*,:%%%%(',/<%-*(&''&#+,@'&%)%%+$%,.$(+(*#',:$&%'%.(+*$&&\
+npc25898_gossip1:25,47,99,129,164 >=,=%%&%)&,B<%-+'(()%%*,J''$*&$*$&,A&/..-$(,;%%%&%+&*?%%%\
+npc25899_gossip1:13,33,81,113,145 #+,=%%'%'',=>%.+(')(&$+,>&'&*&$:$%,@%*;++$&,;$&%('/).)%%'\
+npc25900_gossip1:16,36,84,113,142 #:,>&$'%(',<?&-*(%&(%%+,D'(%+&$)$&,=%))+*#',>&&%*&.).?%'(\
+npc25901_gossip1:13,34,91,121,156 $.,:%&'&(',;@&.-)())%%-,H))%*'$&$&,?&+:.+%),;&&&*';+;@&'(\
+npc25902_gossip1:24,52,114,151,184 #A,I&&(&((,EG':/)&)*&%.,E))&*&%?$&,>&++-+$),=&&')&<(/;&&(\
+npc25903_gossip1:15,39,100,135,168 $:,<&'(&*(,<@(;.)))*'$/,D*)&.'%/$',<&+*--%(,<'''*&<+:+'''\
+npc25904_gossip1:16,32,77,102,123 #:,?%$&%'&,/<&+)'%&(%$+,B&'$(&$*#%,=$(+))#&,($%%'$.&+(%$&\
+npc25905_gossip1:18,44,106,139,175 #=,?&&(&*(,BF&:.*()+&$:,C()%*'$;$%,>%/=;.%(,(((&)&>)=D'()\
+npc25906_gossip1:13,32,77,105,135 #+,<%%&%'&,==%-))'((&$+,<&(%)&$.$%,=$(;*)$',;$&%'&-(-)%$&\
+npc25907_gossip1:15,36,84,111,133 %+,>&&'%(',==&--)'''%$+,@(&%)&$)%%,>%(())$',*$&'='/+;;%%'\
+npc25908_gossip1:27,55,114,148,182 #J,D''(&*',DG(:.('()&$.,B()%*&$/%&,@%+>./$(,*('%)%;(:C'')\
+npc25909_gossip1:17,34,80,105,127 $=,>$%&$'&,/=&-*(&')%$-,?'&%(&$'$%,<%((**$&,*%&%*%.)->%&&\
+npc25910_gossip1:12,36,90,124,159 %.,.&%&&)(,?@'/+)'))&$-,D'*&+&%/$&,<&</**$',=&&&*&:'<A%&(\
+npc25911_gossip1:19,40,90,119,149 #A,>&%'%'',>=%.+)'(*%$-,A''%)&%/$&,;$-)-+$(,;%&&-%:-.@%''\
+npc25912_gossip1:17,40,95,124,156 #/,B%&(&)',?A&:-)'()&$-,B('%)'$.$%,;%+/-*$(,<%&&)%/(.=&%(\
+npc25913_gossip1:11,29,74,95,116 #*,:%&%%'&,;:&-+''('%$-,?'&$(%$%$%,:%''()#',+$&%($/(+)%%'\
+npc25914_gossip1:12,32,78,105,133 #+,;%&&%(',;;&++''''&$-,A'&%)&%*%%,<%(-)*%(,:&&&('/*/(&&'\
+npc25915_gossip1:17,39,90,116,144 &:,>%''&)&,<@&--')))%%.,?'&&*'$&$&,:&)**)$(,;%&')&/).(%%&\
+npc25916_gossip1:13,31,79,105,133 $-,:%&&%(&,;=%+*((((&$-,@'&&*&%'$&,/&(***$(,;%&'(&.*:)&%'\
+npc25917_gossip1:11,27,70,92,112 $),/%%%$(&,.=%+*''&'%$+,?'&$)&#&$%,.%'')($(,($&&(&.)-)%%&\
+npc25918_gossip1:25,52,119,153,194 $E,D&&'&+(,CD';/.))+&%),M((&-(%-$&,?&;>+.%),>('';(;+:D'&'\
+npc25919_gossip1:17,34,81,106,134 #<,?$%&$(',/=%-*'&''&#(,G'&%)&$-#%,/$-/))#',:$&%'&/(.;%%'\
+npc25920_gossip1:19,40,88,114,146 $?,>&&&&'',>?&-*((((&$(,@((%*&%)$&,-&.:*)$(,;&&&*(;*;-&&&\
+npc25921_gossip1:14,35,88,121,156 $+,>%%&&(',>D&.-('((&#),E&(&)'$;$&,?$/;**$',>%&&'&:'.(&&&\
+npc25922_gossip1:17,42,100,135,169 #;,A%&)&*',?@&:-*)))&%),H(*'-($:$&,;%;;+-$',.(')>&=-=?&''\
+npc25923_gossip1:13,33,83,108,138 #-,<%&&%(',;@'--(&'*&$),A''&(&$)$&,/%-+*+$(,:%%&)%:)/)&%(\
+npc25925_gossip1:15,40,94,119,150 #/,=''(&)',?B'/-((*(&%),A('&)&%%$&,:&.:+-$',*&&')&:*::''(\
+npc25926_gossip1:17,41,96,125,164 #:,A&&(%*',?@(:.(%')'$*,F()%*&$.$%,:&//-.$(,@)('+&;*<=')(\
+npc25927_gossip1:16,40,96,131,164 #-,B'''&*',=A'/.)((*&$*,C()&+'%.$&,@&/-+-$(,;&''*&<+<<&&(\
+npc25928_gossip1:21,49,114,150,183 %=,C&'''*),DC(;/))))'$),N')&+(%@$',:&:..-$),)%&'?'=.>B&&'\
+npc25929_gossip1:15,34,83,109,137 $:,<%%'$'',<?&-+(')(&$),A'($(&$*$&,:%.-+*$&,+%&%)%/'-(&%&\
+npc25930_gossip1:18,39,87,115,143 #@,=%&&%(&,@>%-*(('(&#(,E&'%)&%)$&,=%/)**$(,-'''+):.=:&&&\
+npc25931_gossip1:19,46,106,137,175 $?,>'&)'*),??&..*(**'$),M((&+&$-$&,=&:;++$),>%&&*&;+/<&&'\
+npc25932_gossip1:12,30,74,99,124 !*,>%%&$(&,;<%++''((%$*,=''%)&$*$%,.%-(*+$&,+$&%(%/(/+&%&\
+npc25933_gossip1:14,35,86,121,151 #.,>%%&%)&,>C&.+('((&#),B((&*'%'$%,I&.(**$(,<$&%)%;)/+&%'\
+npc25934_gossip1:14,36,87,113,149 %+,=%&'&(',=?&--)'(*&$(,C((%*&$&$%,;&:.+-$(,>%&%'%:):*&&(\
+npc25935_gossip1:15,35,83,113,144 #-,?%%&%'&,?>&-+('()%$(,B''%)'$-$&,?%-:)*$',;%&%'%.'.)%%&\
+npc25936_gossip1:22,49,112,150,196 $B,C''('+(,>C';;*)**&%-,E()&-'%:%',@&==-=$-,?&'(=(<.<='((\
+npc25937_gossip1:15,34,82,110,143 #+,@%&&%(&,<=&--)'')&#),A''%)'$-$%,:%.;++#(,<%%&)%.).B&&'\
+npc25938_gossip1:20,45,103,134,167 %>,A&'(&*(,=?&/.)()*'$+,I((&+&$*$%,>&;(-+%(,<''&(&<);:&((\
+npc25939_gossip1:18,38,89,115,149 #/,C&&&$)',=@&--)%()'#*,B''%)&%%$%,=%.;*+$',=&&&(':).*%'(\
+npc25940_gossip1:22,46,101,136,174 &A,A&''')',=A'/.*((*&$*,C')'-&%*%&,@&<=-/$+,*&''<(<+=A&()\
+npc25941_gossip1:14,35,88,117,153 $.,<%&(%((,<A'.+)'()&$),C&(&*&%*$&,<%::++$*,<&'&)&:);+&''\
+npc25942_gossip1:17,41,94,128,164 #.,C%&'&(',AA&..('(*&$*,C((&+&%.$&,@%::*.$),<%'&(&<-<<'''\
+npc25943_gossip1:14,34,81,108,139 #.,<&&'&'',;?'-+(%')&#),A''%)&$*$&,/%..**$(,;%&&*%:(::&&(\
+npc25944_gossip1:15,36,89,113,143 $-,>%&'%(',>C'/+)'((&$(,C(&%)&$&$&,/&.:+)$',+&&&*&/*:;&&'\
+npc25945_gossip1:19,45,103,140,175 $<,B'((&*(,=D'/.)()*&$*,E)('-'%:$',>&;=--$),*&'(*';->?'*)\
+npc25946_gossip1:15,35,85,115,153 #+,@%%&%'',@C%-+''((%$(,C''%*&$-$&,?%-=*:%),;%%&.%/(-=&&'\
+npc25947_gossip1:13,34,85,114,149 #-,<%&'&(',=>&..)'')&$(,B((&*&%-$%,:&::*+%(,;%&%.&:)./&%&\
+npc25950_gossip1:20,52 %(((,?*&&%%/(+,<%&'%&(\
+npc25962_gossip1:0 !A&-&\
+npc25962_gossip2:0 #<)(\
+npc25962_gossip3:0 '.&*\
+npc25962_gossip4:12 #,D&%'+')\
+npc25967_gossip1:46 #(*%'-&)*&(&',B&&*&**-\
+npc25975_gossip1:0 !@&.&\
+npc25975_gossip2:0 #?(&\
+npc25975_gossip3:0 $/&*\
+npc25975_gossip4:33 ',j&$&(&(\
+npc25991_gossip1:50 %))'%$)&($%<*-,@*+'\
+npc25991_gossip2:16 %'(,?&'&'%$(%(#$&/)+-\
+npc25994_gossip1:0 %B';%\
+npc25994_gossip2:0 #=)(\
+npc25994_gossip3:0 &<&.\
+npc25994_gossip4:9 #,?%&(*(+\
+npc26007_gossip1:44 #)&'&$&&'$%/)*,A(*&\
+npc26007_gossip2:19 )':,;$&&$&#(%&$$%@*>-\
+npc26044_gossip1:18 #/,C%%*?.$%\
+npc26083_gossip1:54 $+B;%;+*,J&(.&*'&*.$'\
+npc26084_gossip1:22 #&.',D'+%\
+npc26085_gossip1:40,78 #&%*$'/*%&$)%,@(+)+$%(%)$,B&'(%&$)(%\
+npc26085_gossip2:39,75 $%%)$'.*$&%(&,?%+)+$%(&)$,@'&(%&%)($\
+npc26110_gossip1:37 #'(%=$'),K%B$%'(*'(\
+npc26110_gossip2:22 #('%'(,>';&+%*#%\
+npc26113_gossip1:0 #A'/&\
+npc26113_gossip2:0 !>)'\
+npc26113_gossip3:0 %;'+\
+npc26113_gossip4:10 #,@&&(*'-\
+npc26117_gossip1:19,55 #*%*,>'%$)(%$+*&&,A'''+#':$%%$%%(\
+npc26117_gossip2:0 #'*/;'+)\
+npc26117_gossip3:19 .%',A..*$$\
+npc26117_gossip4:20,56 #)&+,?(%%)(%$**%',@''(*#&.$%%$%%(\
+npc26117_gossip5:25,87,138,179,204,259 $$$@,E?+%&);()$$+)$',J-+%&*'>;$+,B$'$)$@+%'&,G%/**,>%*$+&'%>/&&'+(,@%&&-%%-\
+npc26117_gossip6:65,124,217,284,334 $B%F%)%<;%%(,G*$&*.@%$%+.=&,>&$'$%/&$=&&+%D%&*-'%$*%%$-*',A%-$%;%&)&$;)A.',D%%/%:&'*%&<%(,?****;$&(%'*++$&\
+npc26117_gossip7:21 #*)&,C''(E)\
+npc26158_gossip1:27 $&**'*,?+(&\
+npc26169_gossip1:20 #+,L$'*$;&((\
+npc26170_gossip1:39,70 $&%'((%&(&)',D&@)$+,BA$'&%)%&<%+A('+($@%&+$'\
+npc26170_gossip2:31,57 #&$&%+)%(,D')%(%'%,A)'&'\
+npc26170_gossip3:38,66 %&&'('&%(&)',A&:)$*,C?%(&%*%%:&/>'&-($;$&-$'\
+npc26170_gossip4:33,62 #($'$;)%*,?'*%*%(%,C('''\
+npc26179_gossip1:0 &)'/C)&\
+npc26179_gossip2:39 &(.&=.,F'%\
+npc26179_gossip3:0 %&%(')$E&&$&()''\
+npc26179_gossip5:0 %'E&%-E(%((('&'*$'\
+npc26179_gossip6:0 %+&'(-K).+*\
+npc26179_gossip7:0 '*'B**'\
+npc26181_gossip1:0 %$&%=%*';$*%&%(.%&\
+npc26184_gossip1:0 %*&-A(%\
+npc26184_gossip2:36 %(.'=-,A($\
+npc26184_gossip3:0 %&$(('%E'%#&&(&&\
+npc26184_gossip4:0 %(*$A.#@'):$\
+npc26184_gossip5:0 %&?%%-@'&((&'''?$(\
+npc26184_gossip6:0 %+'&)+J)*+?\
+npc26184_gossip7:0 &.&B)*&\
+npc26194_gossip1:23,100,171,237,282 !&)&$*,A&-%)()&$A&/($&'*:$&.$,A'+**$')('(&&%@%':&'$%,;%('('%')&%%*:&&/+%%,H'')&':&%%&#)&,F('<'&(=+%''';\
+npc26206_gossip1:0 #%&*$)%'%*\
+npc26206_gossip10:44 %$%)+%%&*&)%$-&,=$%&\
+npc26206_gossip11:9 %,=''\
+npc26206_gossip2:10,28 $,?%&+&&,.)(\
+npc26206_gossip3:28 %$(&-(,E'%#.>&$().%(&$)%\
+npc26206_gossip4:19 #%'),B/*)'((\
+npc26206_gossip5:32,47 $%*'%)(*$,A&),?&'%&%&$#(&\
+npc26206_gossip6:46 $$%)+&&&*&)%$-&,?$%'\
+npc26206_gossip7:0 #&$*($-($&'$&%*&%%\
+npc26206_gossip8:24 $&+%;,>$%$%%%&$$*%&)*\
+npc26206_gossip9:29 %$('-),F($$-.)$').%)&%)$\
+npc26212_gossip1:36,64,98 $#'#(&%'$$*''$,C%'&$*,N&&'%$.%$)#,G(#'(&'%=%$%'&'J%%%%#/%:\
+npc26212_gossip2:59 !%$)@%&;C$-%%)$,>%'#'(&-$=$$%(%'?%%&%$'%+\
+npc26213_gossip1:22 #>(,@'((('*%&\
+npc26218_gossip1:28,57 !%:$*+,A&$+-),H%%&*%;%+&&-'\
+npc26219_gossip1:0 #)*:+&%'-&/)&\
+npc26221_gossip1:45 %%.)(&-+&(%,E%%&-*%*&:&)%A\
+npc26221_gossip1_m:50 %%:)(%)-&'%,Q%&'-)%(&.''&>\
+npc2627_gossip1:40,59 $('%*%)>*,C+$(,@+(\
+npc2627_gossip2:24,53 #)/&&,B-&&)%('%,;$%((+'&&%(&.>&\
+npc2627_gossip3:22 #(-'',>)$%&&#'\
+npc26377_gossip1:14 $,F..()%<&*(''->)&%($$\
+npc26379_gossip1:52 %$&'(.''-%:%,O(+'=$'*(\
+npc26415_gossip1:22 #''),F&.)+$%%)$%\
+npc26420_gossip1:0 #(*(&C-\
+npc26422_gossip1:33 !()'..%%',<(+%&$&$)*''%\
+npc26422_gossip2:0 $'('%)$&;+*%)&)\
+npc26422_gossip3:26 $+(%&*,A%'+&>\
+npc26422_gossip4:37 #*(D(),D'()(#*\
+npc26423_gossip1:0 %/+%*)'$*%'$&%\
+npc26423_gossip2:0 #*&%&)&)%;(-'%'$'\
+npc26423_gossip3:n13,30,46,63,93,124 (&,<(%&)&,.;,@**%,<'&%+&)',D<);,F$)**(%)*\
+npc26424_gossip1:37,96 #<&/>,F$&-%+&$+&.=(*%'&,@(--'\
+npc26443_gossip1:27,86,140 #+%:-,@'$<-%(&%/(&+$&*,E%-%%<'$&:($-)&$),:'&&>%'%%%'&?)$\
+npc26471_gossip1:11 #,B&&\
+npc26473_gossip1:17,57 #*,F%$+$(&*&%%-&$,A*%*(;&)*%\
+npc26484_gossip1:24 %*;(,?(;\
+npc26485_gossip1:29 #=/*,A)+&C)()&(:.$&B')@':=$)<AC\
+npc26499_gossip1:0 $$&'%&+'%*%*\
+npc26505_gossip1:12 #)&,/(&(''\
+npc26519_gossip1:11,32,46 &&,<&'&&$(,=;,<%&\
+npc26527_gossip1:20 #?,B&'(#%&$\
+npc26527_gossip2:31,63 $&%'*%%%(,F&&$&&%:,K($-$$\
+npc26527_gossip3:49 #(''(((:&%')-%,?)%&%%*$'$'$($\
+npc26537_gossip1:10,46 !',<$$'%%<%%(($$%%,<'&&(%:($$)\
+npc26538_gossip1:17,59 %**,;'+(&'&;$*%,E')*&(&\
+npc26539_gossip1:41,89 #&)+%$;*&%*,@%&(&%:-&+)*,F&'(\
+npc26540_gossip1:11,37 #,A)%&(%'',@)&;*&;%%\
+npc26546_gossip1:0 $$'(&)&C&?C.'*%;$&/\
+npc26547_gossip1:0 #&?:/=+'*%.*$%B*&*%&-\
+npc26548_gossip1:27 $+%'%<%,;&@.C')%F)%.\
+npc26549_gossip1:7,25,70 #&,*&&)-,./%+(&%-$&()%,B%&%*$(\
+npc26556_gossip1:0 #(-*--%=:''+':.&\
+npc26557_gossip1:65 $.:&.(*)'=.&*&),:'+.:'\
+npc26558_gossip1:0 %%-)(-+/.')%-.%\
+npc26564_gossip1:14,52 %,F))'-*-,J**()'\
+npc26581_gossip1:0 $+&:\
+npc26588_gossip1:0 >*-(%'&$+'(%(@%$(.=&&%(-&<$(;K&(%''+$=+'%(-%%++'))#C%$%=%+%'(%%&'\
+npc26588_gossip2:25 %%'&'.,A)/(\
+npc26593_gossip1:0 $%'%(#--D$&&(*%'%$)(#%*;\
+npc26596_gossip1:10 $,@$$'#'%:$&(&\
+npc26596_gossip2:20 $(&%&&,>'%&)%*$)'&&&#%(\
+npc26597_gossip1:20 #@,A%&(-&*&*'$.*\
+npc26597_gossip2:18 $<,@%)*(%;+\
+npc26602_gossip1:0 %%&'*%:%&%%\
+npc26604_gossip1:13 !),@&$$*$*'\
+npc26618_gossip1:42 $'(*&*&/&-,B=(=A(-?-G\
+npc26619_gossip1:12,44,72,96,149,196,250,300,352 !+,<<-$&*$%,@&(&&(:,@(-;,@&(&%%%&&&&.&%&'(%&'%((,(:&'')%%<%%(%&,B&%&%*((&&%*+$&()%&$,?('+;/%/)'%,D%&))*&*=')'&>,.-'-'%\
+npc26619_gossip1_f:12,38,61,81,123,158,206,237,275 %(,;-*%%($%,>&&&$(+,>&*.,>&'&$$$&$$&+$&&%&$%&$'&,*%%&''$$/%%'$%,@%%%$+'(%&%(($%&'$&#,A&&)(*$)&%$,=$%&&(%%/&&%%/,;%&)($\
+npc2663_gossip1:0 !)$=(:\
+npc26647_gossip1:8,15 #,;,<&\
+npc2664_gossip1:28 #=(,N)('-'&'(.\
+npc26653_gossip1:22 #'/,H(&'*&%\
+npc26659_gossip1:22,62 &A',<()&$%+?),D(%$';%%/$/&)&\
+npc26660_gossip1:22 )+'%%,>''))&)'''%)#$.&$($\
+npc26661_gossip1:50 !%$$&$%'=$%#%%$)(&#%$%(,=&$%+-'%;>%%*)%%%/$$$&*$*()'\
+npc26666_gossip1:0 #(&*&&(/B&;'/%&\
+npc26673_gossip1:17 #:,@%'$'\
+npc26680_gossip1:0 $%&)%%?'(.-\
+npc26709_gossip1:30 #&$$$$)%&%)(#,>%=$\
+npc2670_gossip1:29 %.&).,C'%$(;*''%\
+npc26721_gossip1:15 #-,@$%')&/%)&$-)\
+npc26721_gossip2:15 #-,@$%)$$.)\
+npc26810_gossip1:30 !(&';),E$(**'.%\
+npc26814_gossip1:0 #''%&B'%$%&@&$$&\
+npc26853_gossip1:0 #&%$'%\
+npc26854_gossip1:0 $*'E*<B'&%)&(\
+npc26854_gossip2:0 %$('>%&=$'%'+&$%D+''\
+npc26854_gossip3:31 %&*%)-%,F$'<%(%+.(&'?%\
+npc26854_gossip4:42 &'*(&%%/+),E''*').*\
+npc26854_gossip5:44 '$&&.%%+&:',F+(%:)\
+npc26859_gossip1:45 &@'()$')&'$,E((&&).%&'$\
+npc26860_gossip1:53,61,95 #%'(&$*%'*<-%&-,@',/$%((+'(%&&(,/((-)(*-$/)+\
+npc26868_gossip1:24 %*.%%,@.$.&-'%)%\
+npc26875_gossip1:35,63 $%-&.&)(%$,?''(&&%)%,@%$'*+&()%+$%*&)\
+npc26876_gossip1:0 <'%%'%\
+npc26878_gossip1:0 '(&'+'\
+npc26879_gossip1:0 #&'%)\
+npc26883_gossip1:0 %@'%K\
+npc26884_gossip1:29 %/&**,C''((/&**(\
+npc26898_gossip1:0 %+*;$'*&&\
+npc26905_gossip1:0 '(-\
+npc26915_gossip1:0 #/+&*\
+npc26916_gossip1:0 $''$)\
+npc26924_gossip1:9 !,>(-):$(<'\
+npc26935_gossip1:61 %:D.'>)<',E))&)&\
+npc26944_gossip1:0 #-&-\
+npc26949_gossip1:30 %&%'%'(),E%&'&%'%$(?(&-$'&'$\
+npc26953_gossip1:0 A&&'\
+npc26959_gossip1:0 #''%&\
+npc26960_gossip1:0 E('*\
+npc26964_gossip1:0 $%')%&'%%\
+npc26969_gossip1:0 #&&$%)&\
+npc26972_gossip1:0 #*.*;\
+npc26973_gossip1:0 %'C;(\
+npc26977_gossip1:0 $&'$'\
+npc26978_gossip1:0 #*(?'&+%$-\
+npc26979_gossip1:0 !&($*):&-#C\
+npc26982_gossip1:0 %+'(C\
+npc26983_gossip1:19 #:,E'H%&&%)%-?%%+/%(%\
+npc26985_gossip1:27 $%()$%-$&,;)((&<%'''%%$)\
+npc26989_gossip1:0 (=;\
+npc26995_gossip1:0 #%&%'\
+npc26997_gossip1:0 $''%'&\
+npc27001_gossip1:0 $+)$\
+npc2700_gossip1:28 #%)*&),H'>?%\
+npc27010_gossip1:15 #-,?$$')%)%)&$.)\
+npc27010_gossip2:16 #:,?$%(&$-(\
+npc27027_gossip1:0 #*(*C'$\
+npc27037_gossip1:17 #(&$(,<&%'&%\
+npc27040_gossip1:40 $:*(%%)$&(,G).-%%=%<.$%)$%\
+npc27042_gossip1:26,48 #$&&*%.,@$&))$,B&$&$%&$&\
+npc2704_gossip1:14 #(,A'&')&&'($&\
+npc27052_gossip1:0 &%'@$&&?&'')'$(<(&/\
+npc27056_gossip1:17 $=,=$&(*'-%*'%/*\
+npc27056_gossip2:17 $>,<$%+'%:*\
+npc27060_gossip1:23 $.,M(&(($-'\
+npc27065_gossip1:20 !;,F%%'+&=&+/$:+\
+npc27065_gossip2:21 #=,F%&+'%:+\
+npc27066_gossip1:22 #*$''),>%&#'%\
+npc27068_gossip1:21 #=,F$&).':&-'$=.\
+npc27068_gossip2:18 #;,C$&+'%:*\
+npc27069_gossip1:71 $$&%$&(&/=&&'&-')&*+,H'('&%-%(&-$&*\
+npc2708_gossip1:0 #-%'.\
+npc27125_gossip1:63 $*''.&.'&**)-(+*,;'+%%%'(((($.$\
+npc27136_gossip1:98,142,222 #'%=&*$&A)%--%?*%+)):&',G%%$<@+$+$$,B'%:%%%'$$B%+**&:$%()%%&%),?&&-\
+npc27148_gossip1:29 !)%&&+&*,@$&&()%*&\
+npc27148_gossip2:n23,41 #%.&&,D''),A&%&:&;%$''\
+npc27150_gossip1:15 !/,?$&)-':&+&$:*\
+npc27150_gossip2:18 $;,A$&+&%/+\
+npc27155_gossip1:40,89,112 #$&('$($&$&(>,@$''())'&%=-%%&,>%'%&((),:'$D)*C)&&+J%%-(*$$%\
+npc27156_gossip1:0 $/'%<&&$($-\
+npc27159_gossip1:0 $)'()'\
+npc27172_gossip1:22 !&'.%,A$'&/$\
+npc27174_gossip1:34 #&&&%.'.,F$'%((%)&\
+npc27174_gossip2:n27,46 $%/'(,G%'*,C'%':&>'$&*\
+npc2771_gossip1:0 %**$'&\
+npc2785_gossip1:0 #*:A\
+npc2788_gossip1:16 #+,B/&-\
+npc2788_gossip3:22,52 %'(*,B$(&$%'((.,='%&%%%(+%&%'%(&\
+npc2789_gossip1:29 '((&*$',C$'-.<%)))+'$)$$\
+npc2798_gossip1:54 $(%/+-+&-(*,K%%%-%.:%\
+npc2798_gossip2:0 $*+%:*&D()$-%%%'%;$'&*&\
+npc2798_gossip4:0 $$&)'&:\
+npc2804_gossip1:0 $%%*?&&%&*(&''.\
+npc2804_gossip3:27 #$&'&'&%$+,<<*\
+npc2808_gossip1:35 %-&)/-,E''%(&\
+npc2834_gossip1:67 %'**:&&&&&'(%(&&-$&*$,C&$&$&%)&\
+npc2834_gossip2:0 #%&&%(&)%/)$)&(%&&\
+npc2834_gossip3:0 %$&''+\
+npc2835_gossip1:0 #&%%'%\
+npc2836_gossip1:6,22,58,77 #,.%*%%,;(''*%%(&&&(&,==&',/'&#)$(\
+npc2836_gossip2:15,32,66,78,90,103 $%'),:&'&*,:()%&'&$)'&-,/$%%%,/&&$,</',*&'&$*)\
+npc2837_gossip1:55,67 !)&$%$C&(%>%%&',E,E&&*+'&$-)%-G(*%'$*/\
+npc2837_gossip2:0 '&')$(.$%$&$(-%$/?\
+npc2837_gossip3:31,69 #*)%*))(,<&(*('(='&,=)&C%(()&)$%>-$\
+npc2846_gossip1:0 *'(;-%))&\
+npc2846_gossip2:31 %??,DB&\
+npc2846_gossip3:21,47 #'&'%&,@&%%((&+,>%(*?&(\
+npc2851_gossip1:0 -('(((\
+npc2855_gossip1:0 $('***&.%%\
+npc2855_gossip2:29,48,71,105 %$(#'+&%',A)&&.,/(*&%'$%,<&$%&'-%&*&%),.%'(\
+npc2857_gossip1:22 !&+((,@$($&%+%%%\
+npc2857_gossip2:21,30,48,70 #&'*),=,?*&/,:&'')*(,-%%)%&%-*'\
+npc2858_gossip1:0 $**&('\
+npc2859_gossip1:32 #-.&(%(,C'%&$\
+npc2878_gossip1:0 #('&+$&%(%%$&\
+npc2878_gossip3:0 %&<%&'+$&\
+npc2879_gossip1:0 #('&*$'%(%%$&\
+npc2879_gossip2:0 %&:%'&)$&\
+npc2918_gossip1:23,82,122,180,229,303,379,404,428 %))(),=*''(('(%<%)''&%+,D%'%=($&&&$+$&,=()$)%$;&(':%$('$%&%,@&+-+%=(%-&'>,$'-+'$E*('+'%(+&)$)%,@*(&&$;)&%(*$+*$%)<&%%$&'#,>&**/,@%((%&+,>(&((**'%$;&\
+npc2920_gossip1:0 #'%%'%$&\
+npc2941_gossip1:78 #*.%?%$$'*''&%;'(&*$%'#&,FC&&%'(\
+npc2943_gossip1:15,52,99,145 !-,@*&(&.%$<,C&'C%'*')&$*,B%&-&@(*$&($+,<(%'>&$'&'$/.$\
+npc2980_gossip1:46 #EA%.%(,F*$&-)+)$\
+npc2981_gossip1:30 $+%&.$&(,A&+@)('\
+npc2995_gossip1:0 !(-%%(%$*B'-&&='.';%)\
+npc2998_gossip1:30,82,115 #&&$(%#(&*,C-&(%/%$B%%,P.$')&(',G(+<&&/%D&=&'\
+npc2998_gossip1_pf:34,79,111 !&&%&%'''),J*'(%/$%B%$,D/$((&(&,E(*(&&.%E&/&'\
+npc3001_gossip1:24 $$'-'%,B\
+npc3004_gossip1:23 $(%/,D*'+''&\
+npc3004_gossip2:35,65 #'-%.($&),B$&(&'&*',C++:&=%'&)%\
+npc3004_gossip3:44,68 #'&<)&(**$)',=*$';,?&&/&>%&)&&&'$\
+npc3007_gossip1:48,79 %%)&;$&($<%%.%,>%)&-%&(',@&)'&&*&&\
+npc3007_gossip2:44,68,106 $()+'$;&-(-,:E,E(()'&*.&,F%-;:)/&&/&'\
+npc3007_gossip3:54,83 #''(('$%$*+&$'&%%$(*&,<(*$)%)'&,>%#&&%&&'&\
+npc3008_gossip1:35,82 #-=(*',E($&-.$+=%((',:+%&(+&:.\
+npc3008_gossip2:28,85 #)+$*)),<='-:'+$+&)+&,B(*%'++\
+npc3009_gossip1:59,92 #%%((&=$<%$&(*'*%,D&')($&/&($&,-%&(//\
+npc3009_gossip2:45,64,86 #%%''')$%'(%%(-&,@(+,E'*)%,A%'&''%&'&\
+npc3009_gossip3:64 $$+$&-(')-&'+%-%+',C((&'&&A%%&&%\
+npc3011_gossip1:48 $>()&(/(,Q&*%&-:*%()&*\
+npc3011_gossip2:36,59,106 #('&)./),@'%)&(',='&.)/&?,N*A%<'\
+npc3011_gossip3:27,43,82 %-(*(&&,/'+,@&%&'-&<'$&',='((/(./&)-&\
+npc3013_gossip1:28 #$&+:%,E\
+npc3026_gossip1:0 $+%$+)<&%&&)%)\
+npc3026_gossip2:63 $:;$G&%>&&A,>(+@&(((*+\
+npc3026_gossip3:59 #B';>())%<,C&'(;%'%&-\
+npc3026_gossip5:0 )&(((-(\
+npc3026_gossip6:0 #/%%/=''.(*&-\
+npc3028_gossip1:65 #(++<'&'&&()%(&&*#&*$,;&%'$%%*&\
+npc3028_gossip2:0 !%&'%((+%:*%('(%&'\
+npc3028_gossip4:0 %%'((-\
+npc3030_gossip1:31 !'/)-&',A*(&'&\
+npc3030_gossip2:0 %.'B=*\
+npc3031_gossip1:27 #%.&-&%,?'(%&%\
+npc3031_gossip2:0 $+&:+.\
+npc3032_gossip1:27 !%-'+%&,A%'%&$\
+npc3032_gossip2:0 #&&<&+\
+npc3033_gossip1:37 $-%&%.&'+,D/$))-\
+npc3033_gossip2:21,63,114,193 #>&,A$&%'%=&$&&.%(,=%)*%;'-(&%&%(%(,?&=$'B&&-%<)'-;&'),C-*'$'\
+npc3034_gossip1:0 %?&'%*&)$&&$$'\
+npc3034_gossip2:24 %(%$)$%',>%'.(&%\
+npc3036_gossip1:0 $C&'&*'-#('$&'\
+npc3036_gossip2:27 $)%%+$'(,>&)<-''\
+npc3038_gossip1:0 #%)*$%*$:%&\
+npc3038_gossip2:0 %&&('%?(\
+npc3039_gossip1:30,140 !C'(%,D%%-&(&%A&(&(&%)/%E%+*%$E**$%,G):-A&('.\
+npc3039_gossip2:0 %%&')&/\
+npc3040_gossip1:0 !&(:B&\
+npc3040_gossip2:0 )&'))&:*\
+npc3041_gossip1:0 #$(&(&B&%-'$\
+npc3041_gossip2:0 #%'():\
+npc3042_gossip1:0 #'+(+&A((/*&\
+npc3042_gossip2:0 &&()**\
+npc3043_gossip1:0 #%)'-&A&%+)%\
+npc3043_gossip2:0 %$&-*-\
+npc3044_gossip1:51 #&''@-(&>,K.\
+npc3044_gossip2:32,84 *-''%&)$,A)(&+A$D)(,A(-%**&+$&\
+npc3045_gossip1:48 #'(+?*(&;,G-\
+npc3046_gossip1:60 %*))F/*(+,P;\
+npc3046_gossip2:0 )G.)G\
+npc3047_gossip1:13 !,H%'+*>%($\
+npc3047_gossip2:14 #'',?'+%&%>$&*$@&*%:&$&)%\
+npc3048_gossip1:12 !,E%'+*<%'$\
+npc3048_gossip2:17 !'(,D&+$&%>$&)%:%*&*'$&'&\
+npc3049_gossip1:19 #,Q&&..<$($\
+npc3049_gossip2:22 $/),C).%)&>$(-$C'.&.(%'+&\
+npc3052_gossip1:20 !'*+,?($\
+npc3052_gossip2:21 !'/*,=%&)$&(%*%$+*:&&&&+&$%'&*\
+npc3057_gossip1:42,93,133,199 #/):%-'*,E(+):%%+$%),U):$%;%*,L&:$%+$A'-'$&+@',@)A&%*()\
+npc3059_gossip1:0 #&+'*&H'&/)%\
+npc3059_gossip2:0 &$&)+;\
+npc3060_gossip1:0 %D''%+'-$''%%(\
+npc3060_gossip2:31 $+%%.$&),B&)<)'(\
+npc3061_gossip1:0 !&'.:'\
+npc3061_gossip2:0 &%&'&%+'\
+npc3062_gossip1:28 #'.&+&&,>''$&%\
+npc3062_gossip2:0 %&&;'.\
+npc3063_gossip1:0 #$(&(%A&%+($\
+npc3063_gossip2:0 %$'()/\
+npc3064_gossip1:38 #%'$*%+$/-,B($%&%#*&($%(+%$&(*$&)%+'\
+npc3064_gossip2:15,47,95 #*%,>$%%&$*&#%%-$),:&$$.$%<'%:$/&(,/()\
+npc3065_gossip1:0 #:&$.'B%$-'/*''\
+npc3065_gossip2:0 %$&)&%.'\
+npc3066_gossip1:31 !&/(+'%,C()%'&\
+npc3066_gossip2:0 $*'D+<\
+npc3067_gossip1:0 !+&#((D&%(&)%(\
+npc3067_gossip2:52 #-/$F%%-$$:,B&)A$&&$'&\
+npc3067_gossip3:44 !.%.=&(%%.,@%'&/$&%%(\
+npc3067_gossip5:0 $$'(.'&\
+npc3069_gossip1:59,116 #==E$(*(+&%,C)*&*&&=-&;'/,?=&%(%+@&:&+\
+npc3069_gossip2:33,60,116 #(&:':$&,?(&&.$%(,>*&&-*$%<+&+)+,B(;''\
+npc3069_gossip3:97,151,182 $'<%M$%+IJ='&,VF/*-'=,NF%.',=I%.&F&.+&+*'\
+npc3079_gossip1:0 #*(%(\
+npc3084_gossip1:0 #&((/$'.H$&-(>$&)\
+npc3084_gossip10:65,107 #'(''$<%'))&)&>$.,E)'%('*.%&/,@'&&%%-$\
+npc3084_gossip10_f:76,134 $()*(%>$)++%*).(.,K*B&+'--&'<,F)'&%&/%\
+npc3084_gossip11:96 $)-C&$')%:-''(&&%@''?%&),@(&'&&.C%%*-&'&;\
+npc3084_gossip11_f:90 &+-?%$')%/*(((&&%<&'=&&*,;)&)'%-/$%**%'%/\
+npc3084_gossip12:22 #;.,>-A%&'-%'/($&(%A&)\
+npc3084_gossip12_f:19 $:-,:.?$(&-&&/*$&('<')\
+npc3084_gossip13:35,62 $')$&/&#(%,E&--%&&,A$)+%)\
+npc3084_gossip13_f:38,68 %)+$(/%$*%,B'-.&'(,A&)/%+\
+npc3084_gossip14:58 #*+&)&&:);/,M&'-:A:'%-&B'%-\
+npc3084_gossip14_f:56 $+*(+&';).;,D&(.:);(%.%<)&-\
+npc3084_gossip15:51,82 #.'/'.&)'&)&(,@%('%%&%%+%,B(&*)&%+%@'%+\
+npc3084_gossip15_f:54,86 $:':(-'*''()(,=()(&%%&$+&,=)'+*'%-%/(&/\
+npc3084_gossip16:30 #&().%),B&&(%(%>$%+\
+npc3084_gossip16_f:45 #(*+E(:,E%(-&*%B%&/\
+npc3084_gossip17:27,55 %+%:',B%&&(.,J(':'(F$&+\
+npc3084_gossip17_f:29,64 &/&.',C'&'+;,N+(A)+B%&:\
+npc3084_gossip18:53 #%*)%.&&$:+&.&,C$&&%''.$(*<$%(-&)&\
+npc3084_gossip18_f:59 %&+)%-&%%;-(/',F%''&('<%(+)$&)/(*(\
+npc3084_gossip19:48,93 #;$'&:''(%+&,E*.'#++'%*$%),B(&&\
+npc3084_gossip19_f:61,116 %@&*(?()('.',E+?($/-'$-$%*,D*%'\
+npc3084_gossip1_f:0 #(():$'/E$'-)=$'*\
+npc3084_gossip2:42,78 (:(*%%(+$%,E)&*$%(%$**,D%&*'-''\
+npc3084_gossip20:60,84 #()&.$&-&()+&)&&%,H(.'&&,@&'$>$&(\
+npc3084_gossip20_f:65,95 %))&/$)+')-((*('',C):)(',B&'%=$&*\
+npc3084_gossip21:72 !%/%=/%+$>%<&%$&($,H*%%>>%%)A)''\
+npc3084_gossip21_f:75 %%:%<<&-%<&;'&$&*%,B+$%>>$%)=()'\
+npc3084_gossip22:74,121 $(%$B%$*&'&''/'&>%&-,D;+&@&%&&&,I(;%$*<''%(-%-\
+npc3084_gossip22_f:82,139 '-%$B%%+'&(')'(&?&+/,DC/(?'&)%(,L+>$%+<')'(/&:\
+npc3084_gossip23:0 !&:%F'&-$%(?'&&$(&*'-&C(+%&)\
+npc3084_gossip23_f:0 #);&>'<.$%);)'&&'&-(+%@)-&(+\
+npc3084_gossip24:29 #+;&&&,C*%+@$-B$$)\
+npc3084_gossip24_f:29 %-<&&&,?*%+B$:=%$)\
+npc3084_gossip25:61 #&&#.%&=%$)#(+.'&,K'-';=&(/.&))?$%)\
+npc3084_gossip25_f:71 %)%%@%'/%&+$*+:'',I(-(>-')+;'-.?%'*\
+npc3084_gossip26:67 #''+*)?%):''&%.&%,D&'()$%(/$.\
+npc3084_gossip26_f:73 $().-+C&);''&%.'%,@'(*-$'+@&A\
+npc3084_gossip27:60,90 $).))&(C%)%-$&',@:'&&%,L(').&)*;$%(\
+npc3084_gossip27_f:68,94 $+;/*&)B%*&+%&(,C<('%&,?('--&+-.$$)\
+npc3084_gossip28:48,91 !-%/&%:#:&',H&''&=/+*,E&'$.-&%\
+npc3084_gossip28_f:38,76 !.%-%&/$)&(,<&''&./+*,>''%/(&%\
+npc3084_gossip29:0 #(%'+\
+npc3084_gossip29_f:0 &/&*/\
+npc3084_gossip2_f:41,80 )*(+&&+*%%,B('-%&)$&*+,@&&*':((\
+npc3084_gossip3:40,65 #%.&+.&&$.,A)''&%*,?%&'*$&)():=$%)+&%%\
+npc3084_gossip30:0 #&+);&&+$%)\
+npc3084_gossip30_f:0 #(-);&&<%'+\
+npc3084_gossip31:0 !%)*A%*%*<$%*$\
+npc3084_gossip31_f:0 #&)+=%.%-B$&+%\
+npc3084_gossip32:31 !=%$)&$*,A%&%+$%)/%((+\
+npc3084_gossip32_f:33 !=%&/'%*,<&&&-$&)<&++.\
+npc3084_gossip33:0 #'(..$$+(*$&)(@%$)\
+npc3084_gossip33_f:0 $'(/.$&/-/$'+*@%'+\
+npc3084_gossip34:0 #%&)$E(-%)(;$%)\
+npc3084_gossip34_f:0 $('+%F+.&+)=%&*\
+npc3084_gossip35:41,58 #%%-$%+;&+,D*&%,@%%()&\
+npc3084_gossip35_f:50,72 %%&-%'/B'-,E/(%,C%'**'\
+npc3084_gossip36:35 ':'($+&,G&&/$&(-%)(\
+npc3084_gossip36_f:38 &+((':(,I'&)$'*:&+(\
+npc3084_gossip37:35 #%$%:&:%&,F%''&:$%)).*';%%((\
+npc3084_gossip37_f:40 &%&&;';'',D%&)';$&++-*(;%'-)\
+npc3084_gossip38:0 %(&(I&)?'\
+npc3084_gossip38_f:0 $'&.G');(\
+npc3084_gossip39:0 #(D''\
+npc3084_gossip39_f:0 #-?'(\
+npc3084_gossip3_f:53,82 &%<'.?''$<,C-(('&-,>%(**$(+*-<;%'+=)&%\
+npc3084_gossip4:46 #/<'&'(';&,B&')&$%.()$%:%%)\
+npc3084_gossip40:0 #A\
+npc3084_gossip40_f:0 %:\
+npc3084_gossip41:39 #'%$&*B%&(,A'''%%*\
+npc3084_gossip41_f:45 #)%&'+?&(*,G(('$&-\
+npc3084_gossip42:68 #&)*'+--$+%@.%+,G$'*&$'+&+\
+npc3084_gossip42_f:71 $''*'-/+%*%@:%.,G&&**$((&-\
+npc3084_gossip43:0 !.;$%)?-)&'(%%/\
+npc3084_gossip43_f:0 !.<$%*)-*&)&(&<\
+npc3084_gossip44:0 $('@@$%(&-$&'\
+npc3084_gossip44_f:0 $)(.D$&)(>%)-\
+npc3084_gossip45:51 ).%''%''((%&-+,@.)/'(A'%):%%*\
+npc3084_gossip45_f:52 &+(('&'&+)&%+),C.)<))C&')/%&+\
+npc3084_gossip46:27,34 $$.$&/$,@,;*(?%&(%)%+%..$-\
+npc3084_gossip46_f:36,44 &&=%'A%,?,=**?'()'*'/&<:&:\
+npc3084_gossip47:32 #*+&$&%%&$(,?%%&)&%*<%$+%*\
+npc3084_gossip47_f:34 $+)&$'&''&),:%&&-&%+>%%.&-\
+npc3084_gossip48:42,72 !&)$>%(&/),B&&)+$%-,C&)>)+\
+npc3084_gossip48_f:44,74 %&)&@%(&/),?&(+&%%-,D'*>+-\
+npc3084_gossip49:33,67 $;&*%.%,A)?'(&%',B*%%-\
+npc3084_gossip49_f:34,63 &>&*%.&,>*>&&&$',:*$&-\
+npc3084_gossip4_f:49 $<<''()&:&,B%()(%%.+*%$?%'+\
+npc3084_gossip5:53 %$-$+$'+%+(-''',B('$/(+$)(<$%)\
+npc3084_gossip50:60 #(&&%+>$$)>%)%*,H%'%&%'&+&&%:\
+npc3084_gossip50_f:61 %''($/>$%)='(%*,B&&%(%''.))'/\
+npc3084_gossip51:43,69 #*%)&%)'-&B,:):&'&,?&($-(%$%*-&$\
+npc3084_gossip51_f:48,76 &*&-''+(/'?,--;()%,=&'$.(&$&**&%\
+npc3084_gossip52:43,83,118 #(%)+(&))((,D?$&+&&%+&,D'&&%./$%',DC+$&\
+npc3084_gossip52_f:51,91,137 %)&+.)&+))),I>$(+'&%-',?+'&&==$&*,D=.%'\
+npc3084_gossip53:45 !('>E$%)*,@''&&'*%&&$-(&\
+npc3084_gossip53_f:40 #('>>$$)*,='&%'%*%((%+'&\
+npc3084_gossip54:31,64,95 #*'%*$')&,A'$((+&$)&,A*/-$%),A(;&&&%%&$*%'%'%\
+npc3084_gossip54_f:36,72,105 %-'&+%)*%,A)$+)*'%)',@+;+$%-,@*?'&(&''%)&)'*%\
+npc3084_gossip55:29,136 $)()&*%,C/''%)*+%*E%;''*$%'='%$%((&%&-%,A(%?'%'\
+npc3084_gossip55_f:29,136 $+)'&*&,?:'(%)*+%*@%<''+$%(=*%$%*'&%'/%,;)&.&%-\
+npc3084_gossip56:61 !+<%/C&'%%'$(',H%&%-%$)\
+npc3084_gossip56_f:60 !-:$.A%)&'(&)',D%&&+%%)\
+npc3084_gossip57:43 #&-*&**-,N$&&:$%)\
+npc3084_gossip57_f:40 $(+.%++/,A$&&.%&+\
+npc3084_gossip58:0 !(.&&($.:$$(C%''%$*)&-:*%\
+npc3084_gossip58_f:0 #*/&%+%.:%%)@%'(%%+'&-/)&\
+npc3084_gossip59:28 #:%&&(,F&&$))+%()@$%)\
+npc3084_gossip59_f:31 #='('),C&%%**.&**>$&*\
+npc3084_gossip5_f:63 '%:%.$)-&*):((*,B**%?*.&+);$'+\
+npc3084_gossip6:49,80 #'+)&%*%%-.&),C-&%*$%;,A&)>)'\
+npc3084_gossip6_f:52,87 #'*)'&/$&./&+,A-&&+%$=,B(*=.'\
+npc3084_gossip7:40,97 $*&$-$&&%+&,H%%(%%$-%%+$%+-%&*,K'&&$%'=%$&(&%&&$\
+npc3084_gossip7_f:44,113 $.%%-%''&.',F&&(&'&.&%:%'/<&'/,F(''$%)A%%'(*&'($\
+npc3084_gossip8:61,102 !%-%&(%%.$')G&,OD$%)<'&&%,='%&)&:%'\
+npc3084_gossip8_f:61,101 %&:&')&%:$))C%,EB%%*:'&&&,=''&*&/&(\
+npc3084_gossip9:66,99 %&&&&$)%(%*;&(&($&-'-,@$%)-'&),H&&*&%%)'\
+npc3084_gossip9_f:77,124 %()'&&(%)%*/&*')$(-):,E%&.@('-,Q&(:'&%*(\
+npc3087_gossip1:0 $/%'/+A)(((-&:\
+npc3087_gossip2:40 %*&@';,G&')(%<\
+npc3087_gossip3:59 !.;%I&%/%%=,B&*/%(('))\
+npc3087_gossip4:0 $%'*.)&\
+npc3136_gossip1:49,101 %((&-+@#(&&%,E$%(*&%/-&<$$,L%--(->%%)\
+npc3136_gossip4:33 #.)&$&:(,>)+'$-(\
+npc3137_gossip1:29 '%&*)%,J\
+npc3139_gossip1:25 #(((),D(=$()'&\
+npc3142_gossip1:85 $+(%$(%;&+)%-%?%-$%)$&))$,E%%((%'$(\
+npc3143_gossip1:65 #&*&-&=(%.'$<+&*%,>)&+(&&:&&(&)$&:-\
+npc3144_gossip1:0 #K=\
+npc3144_gossip2:54,88,199 %:(%C:.%%.,A$)//((,D$&'$%+:-%'>?)'-D/&;@&:,A$&*'(--A$&=;\
+npc3144_gossip3:72,103,198,239,332 $--.&''/&%(@%:(%&',@(=<&,B'%&<+&+$(+&'?(%')-%';,X*':-<;,@$'%*.&:.*%/;%%-(>'(+&*,B$&)'%:'*($-;&*&&\
+npc3144_gossip4:14,40,82,141 (%,A$''-&%,C=&+%'.&'&%,A$&(+(%=-.<(&,H%(-$%)$F+%$+*\
+npc3144_gossip5:81,119,172,257,287,312 r+.%*'*+($),G$($+*%/&+%,?*++%B'+&',O%&+'+.''=&$(*(&+%'?)%,H*&$/'+,A<.,E\
+npc3144_gossip6:n21,67,106,140,159,226 ('-&,=.%'&&.$.%&')$,B%.&//-,G))%'%#-%%%,D(=,=-&&***%A%:/%%*(,B'.%.%-$&'+%%;())$/>(+*&:'\
+npc3144_gossip7:n12,60,91,143,157 ',AC-%A-%.,=.%'%/$&,C&)&':+')(%+%,J*,BA))-:'%-=*='\
+npc3144_gossip8:17,48,79,113,145,175,196,232,252,303,328,370,398,420 %-,B&*%-%:,A&$(+'(&(,A:)%'(&%/,==*&&)',A&./)'&,>%*'&&,?$((:'&-)),:)*,E'*)))*'+%:'*,>%'&<,E':+)+<&,B()%)&%*$,=)=&,>&)-&&.\
+npc3149_gossip1:49,73,143,202 !&%%&%''**&*'+$'',>'':(,@%&&%)*.)*):'(($'$:&',=(-&*&%@%%(%$'''$)%%,?%$&%$/./&&:%'&%\
+npc3150_gossip1:32,68 #&*.'&)%,A+)')(%$**,?$)(\
+npc3153_gossip1:27 '&')&,J&%'((%)$/\
+npc3153_gossip2:23 &%'(%*,>''%*)&/\
+npc3154_gossip1:0 #''%'&/\
+npc3154_gossip2:0 #&.%%($'%&%'(\
+npc3155_gossip1:0 #'+('&&)%&+@:%&.%%\
+npc3155_gossip2:0 '$(+'.\
+npc3156_gossip1:0 #(&'%&J&&((&$'*&&\
+npc3156_gossip2:0 !+'%')(%/%-&/\
+npc3157_gossip1:30 #&.(.'&,>))$&&\
+npc3157_gossip2:0 $('<*'\
+npc3169_gossip1:20 $%&(&,A%%'()&*$:\
+npc3169_gossip2:23 $$'('),?)&&-(((\
+npc3170_gossip1:0 #%-)'&%+%'-??%%:%$\
+npc3170_gossip2:0 '$)*'.\
+npc3170_gossip3:42 $:'/+&)%&',@%%+&:\
+npc3170_gossip4:0 #&-/('%.%(+\
+npc3171_gossip1:0 %&*&))A%$D*+)\
+npc3171_gossip2:0 #:-)\
+npc3172_gossip1:0 #'''$&@%')'&%'-$&\
+npc3172_gossip2:0 %()%(+'%:%-&;\
+npc3173_gossip1:29 %&/'*&&,?)(%'%\
+npc3173_gossip2:0 %(%/&.\
+npc3174_gossip1:0 '&*&.(H%%&'*'$\
+npc3179_gossip1:67 #(*/;&%'&&')$('&*$&*%,A%%&$%&*&\
+npc3179_gossip2:0 !%&&%)'+$<:$'((%'&\
+npc3179_gossip4:0 %$')/+\
+npc3181_gossip1:47 #':-.<'*&,B&&&*&=+%:$&\
+npc3181_gossip2:0 &')&*'-=+%%C($(&&*%)-(:'\
+npc3181_gossip3:0 &%&*.';\
+npc3184_gossip1:29,67 $&&%&$**,C:%&)$'%%'%*',='%''&%$>%%)'(%)/%\
+npc3184_gossip2:19,30,45 %(&),>&&,;+,C%''($'$-(\
+npc3212_gossip1:25,54,104,145 !%'&'($%,B&+($)((,@''%$($%+;(&'$%'$$,C')&-%%*%*%$,G')>*'\
+npc3212_gossip10:57,76,151 #&.%)%*$%'+'.&('&,C@,@)%-+%%-?*('%&@-$%'%(,;$=)'&'+\
+npc3212_gossip11:30,71 $();(%)&,-*>%%-'&/,A%')($&))$%/*$$\
+npc3212_gossip12:54,118 #(.%*$$-'%'%+&**,A)%*+%%->(&(%$.$%)$$,A)$$%*&'%#%>&*\
+npc3212_gossip13:70,98 %B=%(=)%%.<%)$%,A*/&'%&,B%%)&#%)-$%))&-\
+npc3212_gossip14:41,79,114 !'%)%=&(('$,E)%)&:')'(,@)=&'&'&,G(&-*%.>*&-&.\
+npc3212_gossip15:56,124 #&&(%&(&$;$%''%)))%%,?(&($$%-%&;$$%)$$*(&-%%($%,A&%)=.%&*&\
+npc3212_gossip16:77,109 #%'&$-$%+%'(&)%/%'(%%(:%+$&,?)<&(&$(,@%((&$%*+$%:*%/\
+npc3212_gossip17:43,100 %%'%&&$++%*)%%,@&%(%$$=%%&%'''-%%'%%,E(%%F'&&%'&&\
+npc3212_gossip18:19,63 '&),B'%('+%+$*)&),B&&(%#%(*#%.*$%\
+npc3212_gossip19:16,26,42,76,101 #-&,>,A%)$,A('%''*;&,?&%*$$$*%&,<$&*$$*$%<'%+%$($%-&*&%#%\
+npc3212_gossip2:40,77,115 $-*%-(-'%,C&$($*$%(.)),?%))%$-*')&,A&&(&.%%'+($%$@&&&&*\
+npc3212_gossip20:0 $(%(+\
+npc3212_gossip21:53,85,122 )/&(&$$()%*)%*%$,C)$**%$.,E$%(%$.%&-%''%%$,*&%'A'()='%$$\
+npc3212_gossip22:52 #'%%)+/$%()%+)%%,B(&/&$*%**%$;'(%$$=*'+\
+npc3212_gossip23:30 $/+&'$',B%%%+$%*)$%<&%$$)\
+npc3212_gossip24:37 &%=%%.%%(,D$+%''++&%&$&\
+npc3212_gossip25:0 #(-%&\
+npc3212_gossip26:0 #:\
+npc3212_gossip27:33 #%%*<+&&,?%&)%$%*)$'')$%\
+npc3212_gossip28:38 #):)'$%)&$%,C%'(&%*$%\
+npc3212_gossip29:40 $'%#-*$&(($.,B$'*)=*&\
+npc3212_gossip3:47,116 !'$$-%$)&'/.,L$%)(%-+/</%)*%(&(%,@(''&\
+npc3212_gossip30:0 !*/++%**$%.*$%\
+npc3212_gossip31:75 !)&)*+-($/A'(''*-%%,A)&)-')$%$?%A&%'%$\
+npc3212_gossip32:49 #'%$>+%&()**$%,@%&((.'')'(%$$>%\
+npc3212_gossip33:59 !%&**@+$)*$%.)$%,C%''&&%\
+npc3212_gossip34:55 $+'+($&;$'(*(%(,E&'(&%+%$$%?%&&%:&&)'&\
+npc3212_gossip35:0 $*>)%<-%)>$%*)%%\
+npc3212_gossip36:27 #&$+(+,D%&('*$%A;%:\
+npc3212_gossip37:69,136 $%&/&($+%E&%%(-.%&),?+%*+%%.?%''>&%'%%,B&(($;:'-\
+npc3212_gossip38:60 $+%(*$%/)$%.$');,E$&'%%&&($:&\
+npc3212_gossip39:58,93,124 #E&(&''&(&&.*&*,?(*$%-%%/,E$((($&+&+,:)%+%%:$%'%&((&$%=+(+\
+npc3212_gossip4:44 #/&('%'*-%%&%,A'&&&'#&\
+npc3212_gossip40:0 #-/'%+.%*.$%;*&/\
+npc3212_gossip5:30,64 #%'$$-$+$%,B+;%*%',G(&&$$**$&('%+\
+npc3212_gossip6:59 !%($(%'+$'&$&::&%#)%,D$(*$&'%)%$;%'(&)?$%(%%-\
+npc3212_gossip7:52 #(%$/%$%-&(&%*+,H&&.'+(%(%$\
+npc3212_gossip8:60 $%$&$(%%-&'>&&*)'*,D&')&%%/*$%>$&*<:<''\
+npc3212_gossip9:66,107 %($)$%&*%*.''&$&*+%%.,A%'#($&))&$(*%*,?%&+$$+'%%/%$#$=&'/\
+npc3215_gossip1:32,64,119,163 %&())-$%,C&-)&***,<(*%%*%%/-)&(%%)%%,@(*'.%%-%*&$,D'(<)'\
+npc3215_gossip10:51,67,130 #%+&($*$%()'+%(&&,A>,<)$)+%$+<'%($%/(%%(%),/$=)&'(-\
+npc3215_gossip11:26,65 $').'%)%,++<%%*'%-,B%'($$%'.$&.)%$\
+npc3215_gossip12:51,110 #(+$*$$+&&'%*&)*,@)$*)%%-/(&'%$.$%)$$,B'$%$/&)$$$=')\
+npc3215_gossip13:74,103 $D=&'=*$%/<&+$$,E);&($&,B%&(&#%(*$%))%+\
+npc3215_gossip14:38,72,104 !'#)$=&(&'$,E)$)&;%'&&,?)<''&&%,B''+*%/-(%*$;\
+npc3215_gossip15:67,132 #($-&&))$=$%'(&*/+%%,@)$*%$$*%&;%$%($$*'%+%$'$%,A&%(;+$&)&\
+npc3215_gossip16:83,111 !&((%-$&+&(('*%.%'(%%./%-%&,=*:&'&%(,:$'(&$$(($&.)%-\
+npc3215_gossip17:48,110 %&-%&&$--&)*&%,A&%*%$%>%%%'*(&.%$($%,E(%$D'%'%''&\
+npc3215_gossip18:30,76 &;@,D&%)(+%+$*)&*,B%&)&$$)+$%:*$%\
+npc3215_gossip19:15,30,46,79,104 #.',:,J%+%,?''&'')=&,;'%(&$$.%',-%%+#%(#%+&&-%$'$%;%)'$$$\
+npc3215_gossip2:37,73,109 $*)$:'+&%,A&%'#)$&(+)),?&((%$++''&,@&&(%-%$(;&%$$=%&%&)\
+npc3215_gossip20:0 #(%&*\
+npc3215_gossip21:55,88,122 (;&(&$%)*%**%)%$,C(%).%%-,C$%($$*$&-%%'&$%,.%&'?'(*='%$$\
+npc3215_gossip22:51 #'%$(*;$%)(%*)&$,A(%.&$)%()%%;&'%$%;*'+\
+npc3215_gossip23:34 #:.'($(,D&&&+$%*)#&-'%$%*\
+npc3215_gossip24:36 &%<%%-%%(,C$+%'(*-%%&$'\
+npc3215_gossip25:0 !)+%&\
+npc3215_gossip26:0 #*\
+npc3215_gossip27:34 #%%+=.&&,?%&)'$&*+$'(+$$\
+npc3215_gossip28:37 #*:)'$%)%$%,A%('&%+$%\
+npc3215_gossip29:41 #&%$-+$&((%-,B%&))>*%\
+npc3215_gossip3:46,113 #&%$+$$*''+/,K%%((%-*.;:$)*&(&'%,@%&(%\
+npc3215_gossip30:0 !);+-%+*$%/($%\
+npc3215_gossip31:66 !)&')+-'%-<&'%'))%%,B(%)*'($$%<%:&%&%$\
+npc3215_gossip32:50 #(&$=-$')(*)%%,A%&)(.'(*(($%%;%\
+npc3215_gossip33:63 #%'+-A-$(*$%/)$%,C&''&&&\
+npc3215_gossip34:51 $)&))$%-%&&*(&(,F&'(%&.%$$%A%&&%:'&*&'\
+npc3215_gossip35:0 $*?(&/+%);$%))$$\
+npc3215_gossip36:27 #$%+'-,E$''')$$@+%.\
+npc3215_gossip37:58,114 $$%-%(%($>&%$&+*%&',B)$))%%-=%'&+%$($$,B%'($<)(*\
+npc3215_gossip38:66 $.$)+$$:)%%<%()<,G$'(&&&()%<'\
+npc3215_gossip39:57,91,120 #K&($''$($'**&*,?'+$%*$&-,E$''($&*&+,;)&.%%;$%'&&()'$%>*&+\
+npc3215_gossip4:41 $-'''$')-%%%%,A'&'%'$%\
+npc3215_gossip40:0 #)/%&**%(*$$:*&-\
+npc3215_gossip5:33,70 #%'$%-%-%%,D-<%+&(,G'&&$$*)$&''&-\
+npc3215_gossip6:64 !%)%(&'-$''%&?*)%$(&,E$(*%%)&*$%>&&*&(D$%+'&.\
+npc3215_gossip7:50 #&%$.$%$-&(&%*+,I%%.&+'%)$$\
+npc3215_gossip8:52 $%$%$'$$.%');&&'&),@$')'$%.)$$.$&)<(.%'\
+npc3215_gossip9:62,101 %($)$%'*%(/&&$$&*-$$+,A%'$(%&(*&&()%(,-%%*$%*(%%:%%$$=&&.\
+npc3216_gossip1:64,102 %.:$''%+%%(.@&,L)).(((+,D'):*?$&*&'%/)%*%%'(%.%&.&)/(:$%;'(%)*&-%\
+npc3216_gossip2:23,90,165,176 '-$&',A%%'&'&)%*'=&$&%)((%%-&%,=>***%$+(&*&($?%+&%&,E,C&+*%)&$'.-($+$\
+npc3216_gossip3:20,52,134,212 #:,G&-+$&*,G(&)*%C'%.B)&$'%(;$',H&''%+B(%%-)%)#*%%?%'%&,C($'.F%/'&%-$)-)%/B&&&/&.\
+npc3216_gossip4:27,106,143,202 Y,-*&'=.->M.C'%,;*%)%/'):%,:$(+%-&$%)&&/$%+%'-,A&/%%;D)->%)&-$)$&+:%'$%%+*%<\
+npc3217_gossip1:23,50,99,140 #%'&'($$,?&*(%)(',='(%%'%$-/)%&%$($$,@'(&-%%-%)&#,F&':*'\
+npc3217_gossip10:53,70,138 #&.%(&($&')(+%)&%,B;,A(%)*%$+;(%'$'/(%%($*,C$;(&&&+\
+npc3217_gossip11:28,67 #&)+(&*&,:)>$&+'%+,C%&)$$%)+$&<*$%\
+npc3217_gossip12:56,124 $)-%+$$/%)(%*%*),@)%-(%%-<)&(&&.$%)$%,G($$%:(($$%>'*\
+npc3217_gossip13:74,102 %D>&(>($%;<&($%,D)-&'%',B&&)%$$**$%*)$-\
+npc3217_gossip14:34,64,96 !'$($;&(''$,=($'%(&'&',C*:&(%&%,B'&+)$-/(%)%.\
+npc3217_gossip15:56,126 #'%(&&'%%:$%)(%*)'%%,?*%(%$$+%'-&$%(%%)'&.%%($%,E''):($&*&\
+npc3217_gossip16:82,117 %%(&%*$'*%(((*%;%()&&'+$.%',>*<'(&%(,D%')&$%)/$&:-$.\
+npc3217_gossip17:39,96 $%'%&&$**%)(%%,>'$(%#%>%%&'((%-%$($%,B&$%:'%&&''&\
+npc3217_gossip18:23,71 '$;,F'%)&-%-$*)&*,F%&)%$%*+$%;-%%\
+npc3217_gossip19:15,26,42,70,98 #-&,;,D&)$,@(&%&%*-&,;'%(%$%)%&,A&&)$%($%+'&-%%'$%;&(&%$$\
+npc3217_gossip2:35,74,114 %*(%-'*&%,@&%'$)$%)-)*,C%))%%+*&(&,F&%'%-%%()'$%$=%&&&+\
+npc3217_gossip20:0 %'%&-\
+npc3217_gossip21:46,79,123 '*%'&$%))%*(&)%$,<(%+)%%-,E$%)$%;%'.%&'%%%,>&%')&');'%$%\
+npc3217_gossip22:53 #'%$)):$%*(&*(%%,E'%-%%(%))$%?''%$%;('+\
+npc3217_gossip23:32 $/)''$(,E%&%*$%(($$='%%%)\
+npc3217_gossip24:34 '%:$%+%%(,B%)%&&*-%%'$'\
+npc3217_gossip25:0 $)+%&\
+npc3217_gossip26:0 %*\
+npc3217_gossip27:36 #&%-<.&&,@%')&$$-.$(()$%\
+npc3217_gossip28:35 #(.)%$%)&$$,C$'(&$+$%\
+npc3217_gossip29:43 #&%$-+$'))$.,D%&'(=+%\
+npc3217_gossip3:48,114 #'%$)%$)'&;/,L%$()$-*.:/#)*&(&'%,A%'(&\
+npc3217_gossip30:0 !*:+.&-;$&=*$%\
+npc3217_gossip31:64 #($')-*($-=&'&%)(%%,B)%'.)($%$=&:%%&&$\
+npc3217_gossip32:53 #'%$?-%&*)+*%%,B$'))@)'+((%$%>&\
+npc3217_gossip33:65 %%&)*>+$);$%:+%$,D&'((&&\
+npc3217_gossip34:48 $(&*(%%)%%'*)&',C&'(%&+%$$%D%&'%/'%+'&\
+npc3217_gossip35:0 #*.'&/-$)?$%+*$$\
+npc3217_gossip36:34 #.%*)*,K'()&)%%B+&/\
+npc3217_gossip37:60,117 %$&-&'$'$;/%%&*)%&(,@)%((%$-;%(&-$%($%,D%((#;(&+\
+npc3217_gossip38:66 $.%)*$&/*$%>$(*:,E%'(''&('%=&\
+npc3217_gossip39:53,83,117 #D&'%&'$'$'+)%),A(($%)$%*,F$&'&%%)&*,G(%-%%/$$'%&&)&$%;('*\
+npc3217_gossip4:46 %/&'($)*+%&&&,A((&%($'\
+npc3217_gossip40:0 %).%&)*%)<$%;/&.\
+npc3217_gossip5:36,70 #&'%$;&-%%,D+@$*&(,A('&$%**$(&*%-\
+npc3217_gossip6:63 #&($(%'+$&&$%=<(%$*$,C$'(%%'%)$%)&&*&(>$&)&%.\
+npc3217_gossip7:50 #&$$-$$$=%(&$)*,J%%/&+)$)%$\
+npc3217_gossip8:57 #%%&%&$%*%&;&&*(&),J%&)%$&/*$$*%&+<)/''\
+npc3217_gossip9:68,108 %($)$%'(%*-&&&$%+:%%/,E%'$'%&)(&%)'$),>%&*#%)'%%.%$$%;%'-\
+npc3218_gossip1:24,51,96,137 $%&&('$$,@&*(%)((,<'(%%'%$**'&&$%($$,?'&%+$%:%(&#,K%':(&\
+npc3218_gossip10:46,63,129 #%+%($)#&')')%'&%,>?,<)$)(%$-='&&$&-)%$(&*,C$;'&&&+\
+npc3218_gossip11:24,58 #&()'$(%,;);$%*&%*,@$&'%$$(($$/)$$\
+npc3218_gossip12:46,101 #(*#)$$*%&&%($*(,A($)($%*:(%&%%+$%($$,B($$$(&&$$$;%)\
+npc3218_gossip13:66,90 #B;%(>)$$.;%($$,C(+&&%&,>%&)&$$(*#%'(%+\
+npc3218_gossip14:26,51,77 !&#(#(%'&&#,>'$'$(%&%&,>(.&'%$%,?&%)($-)'$($.\
+npc3218_gossip15:47,104 $%$'%%&%$-$%'&$)('%$,>)$&%#%)$&.$$%'$$('%+$%'#%,>&&(:'$&(&\
+npc3218_gossip16:70,100 #%'%%)$'(%''&)%/$'(%%()$*%&,>(:%(&$',B$&'%#$).$%/)%-\
+npc3218_gossip17:37,90 #%&%%%$*)%)($%,?'$($$$=$$%&'&&+%$($$,D'$%;&%'$'%&\
+npc3218_gossip18:16,56 %$*,@&%&&*$+#*(%(,C$&($$$'($%.)$$\
+npc3218_gossip19:16,25,41,66,91 #*&,?,A$(%,@'%%%%)-&,:&$)%#%(%&,=%%($$'$$*&%+$$'$$.&)&$$$\
+npc3218_gossip2:32,68,100 $)(%)'*'$,?&%'$($&++)),<%()$%*)&(%,=%&'%+$$'(&$$$<$&%&)\
+npc3218_gossip20:0 #'%%-\
+npc3218_gossip21:46,75,112 '/%&%%$()$)(%)$%,?(%*'%%+,A$%($$)%%-$&'%$$,?&$&(&%*.'$$$\
+npc3218_gossip22:44 $&$$'(-#%('%*'%$,B'%+&$($*($%;''%$%;(&*\
+npc3218_gossip23:26 $-(%&$',@%$%(#%)&$%/%$$%(\
+npc3218_gossip24:35 %$?%$+%&',A$*$'%*+%$'#&\
+npc3218_gossip25:0 #(+&&\
+npc3218_gossip26:0 #*\
+npc3218_gossip27:34 $$&+<+'%,@$&'%$$*)$'('$%\
+npc3218_gossip28:31 $'-(%$%(%$$,?%&(%%($$\
+npc3218_gossip29:36 !&$$+($&(&%+,C$&');*&\
+npc3218_gossip3:40,97 #%%$($$(&&;+,E$$('$*)=(-$()%'%&%,?$&($\
+npc3218_gossip30:0 !)-)*&)*$%/)$$\
+npc3218_gossip31:56 #&$&)**&$+=&&&$)($%,=($((&'$$$:%.%%%$%\
+npc3218_gossip32:42 #%%#<)%%(')(%$,?$%'(*'&'&&%$$<%\
+npc3218_gossip33:51 !$&))<)$()$$.)$$,@$&(%%&\
+npc3218_gossip34:44 $'&*($%($%&)(%(,B&''%%*%%$$C%&&&.'%;&&\
+npc3218_gossip35:0 #(.'%@($)*$$)($$\
+npc3218_gossip36:25 #%$('+,F$&'%($$:*$-\
+npc3218_gossip37:53,107 #$%+%($'%:&%$%*+%%',A($))%$-<%&&+%$'$$,B%%&$/&&)\
+npc3218_gossip38:56 %*$('$%-)$$;$&(:,C$&'%%&'($:&\
+npc3218_gossip39:42,69,93 $>$'$%&#&%$)'%',@'(#%'%$*,C#&&%$$(%),=&%+$$.$%&$&%)%$$:&&)\
+npc3218_gossip4:39 #-&&($'()%%%%,B'&&$'$&\
+npc3218_gossip40:0 #(-%$(($(;$%.)%+\
+npc3218_gossip5:29,61 #%'$$*$*%$,B+;$*%(,C'&&$$*)$&''$-\
+npc3218_gossip6:54 #$($($')$&&$%(=&%$(%,D$'($%'$)$%)%&(&(.$&)&%+\
+npc3218_gossip7:40 #%$$*$$$)%'%$'(,I$&-&)(%($$\
+npc3218_gossip8:45 #%$%$&$$*%&*%%%(&),C$%($$%-($%)$%*>(/%'\
+npc3218_gossip9:63,103 $($)#%')%)-&'%%%)/%$.,B%'$($&*)%%''$),>$&)$%(($%.%$$%=%&-\
+npc3219_gossip1:24,51,96,134 !%''()%$,?&*)%)(',;&($%)$$+*)%%$%($$,@''&-%%)&)&#,C&&.)&\
+npc3219_gossip10:54,66,132 !&.%)$+$%'*(+%)'%,B/,/)%*)%$-+*'(%&/+%%)%*,:$;&&&'+\
+npc3219_gossip11:28,67 $&(.'%(%,<)>%%+(%-,B%&)&$%./$%;+%$\
+npc3219_gossip12:50,107 #(*%*$#-%&'$*%+*,A)$*(%$+=(%&%%-$$)$%,<'$%$:&'%$$<&+\
+npc3219_gossip13:76,106 #F>&);*$%:>&*%%,D*.'(&',B%'('$%)*%%)-&:\
+npc3219_gossip14:33,67,97 !&#'$<&)&'$,>)$(%='(&&,<+<&(%&',;('+*%.-)%+%:\
+npc3219_gossip15:55,117 #&%)%''&$;$%)'%*((%%,=)%(%$$*%&.&$&($$)'&-%$'$%,<&%(;+%&*&\
+npc3219_gossip16:82,113 !&''%*$&)%((')%;&(*%&)/%.$',?(<&('$(,>%&)'$&*+$%<+%-\
+npc3219_gossip17:45,100 %%)$&'#+-%*+%&,?'$(%$$>%%%&((&-%$($&,?&$$C&&&%'&&\
+npc3219_gossip18:16,53 %$;,:&%&&+$+$)(&',<$&(%#%()#%-*$%\
+npc3219_gossip19:17,27,40,64,86 #.&,@,A$(%,:'&$'%)*%,.'$*$$$*$&,-$&*$$($$+(%+%$($$*&*'$$%\
+npc3219_gossip2:40,79,117 #++&='-'%,?'%'$*%&(-**,=%)(%%*:&(&,@%&(&-%$)*&$$%=%&&&*\
+npc3219_gossip20:0 %>&&-\
+npc3219_gossip21:47,76,115 '+%&&$$))&)(&)%$,>)$**%$-,?$%($%-%&/%&'%%%,:%%'*'%):'%%$\
+npc3219_gossip22:49 #($$)).$%))%))$&,A(&-&$($*)%$;&(%$%<+'*\
+npc3219_gossip23:31 %/*''$',D%%&*$%+)%%;&$%%)\
+npc3219_gossip24:32 '%<$%+%%(,=$)$'%*-%%'$%\
+npc3219_gossip25:0 $+A&&\
+npc3219_gossip26:0 %;\
+npc3219_gossip27:34 $%%-<-%%,A$&)%$%+.$')'%$\
+npc3219_gossip28:34 $(/(%$%(%%$,A&&'%%*%$\
+npc3219_gossip29:40 #&%$.)$')'%+,B%'((=+%\
+npc3219_gossip3:51,119 #(%$+%%)&&B.,H%$((%.+C(/%)*%(%(%,>&'(&\
+npc3219_gossip30:0 !):*.%*/#&-($$\
+npc3219_gossip31:70 !(%'(+-)%/?()(&))$%,?)&(;')&$%?&B%&%%%\
+npc3219_gossip32:49 #'%$;+%%*)**%&,A$&((+'':&*%%%?&\
+npc3219_gossip33:67 #%'**B-%+<$%;*#%,@&&(&&&\
+npc3219_gossip34:46 %(%(($%($&%*(%),D('(&%-%$$%<&%&%/&&)&%\
+npc3219_gossip35:0 $(-(&+*%))$%'($%\
+npc3219_gossip36:23 #&%('),A$&'%($$;*%-\
+npc3219_gossip37:63,126 &$&-%($+%C'$%'-*%&',=*&**&%.=%((/%%($%,B$&'$;('-\
+npc3219_gossip38:63 #-$(($%.)$$?%'*;,F%&'%&&((%<&\
+npc3219_gossip39:39,64,86 !/$'$&%$%%%((%(,@&($$($$+,<$%&%$%($*,.'%+$$*$$&%%&'%$$:'%)\
+npc3219_gossip4:40 %-&''$((*%%'%,?(&'%'$&\
+npc3219_gossip40:0 $)?%%**&(;$$;*%-\
+npc3219_gossip5:30,64 $%&$%+%*%$,B*=&*&(,B''&$%*)$'))%.\
+npc3219_gossip6:57 !%($(%'*$'&$%:<'%#)%,?$''%%'%($&*&&(').$%)%%+\
+npc3219_gossip7:55 $'$%-%$$;&)&%:),I&&.':)$*$%\
+npc3219_gossip8:50 #%%%%&$%+%&+%&'*&*,C$&(&%$/*$$-$&+=*/&'\
+npc3219_gossip9:66,115 '($($%'(%*-&'%$%-+%%.,E$($/%&*+&&('&*,A%%*$%)(&%/&%$%D%':\
+npc3220_gossip1:24,53,102,140 !%''()$$,?&-(%(((,>')%$)$$+*'&&$%($$,F''&+%$+&)%$,D&(/('\
+npc3220_gossip10:51,65,129 !&-%'%)#&'/()%(&%,@:,<(%)+%$*<'%&$&<)$%'%),<$:+&&&)\
+npc3220_gossip11:22,56 #&'*&$)$,/)=$%*'%*,=$&'%$%'*$$/($$\
+npc3220_gossip12:48,108 #(*$*%$+&&&%)&(*,>)$*(%$+>)%'%%-$%($%,A'$$%)&($$$='*\
+npc3220_gossip13:74,101 $C<%(>)%%/;%)$%,J).&($&,B%&(%$$(<$%'($*\
+npc3220_gossip14:27,55,84 !&$&$)%'%&$,?(#'%*%'%&,>*:''%&%,?'&*($-*(%($.\
+npc3220_gossip15:53,117 !&$(%&&%%@$%''$*(&%%,=)%'%#%:&&.%$%(%$(&&.%$'$%,=&&(;-$&)&\
+npc3220_gossip16:75,104 !&'&&)$&*%''')$:%')$%'/%+%%,=);&(&$(,=%&'&$$(.$&:/&-\
+npc3220_gossip17:75,131 #%'&%&#-*&*'%$,~-'%(%$$?$&%&'(&-%%'$%,?'$%;'%&%'&&\
+npc3220_gossip18:20,62 &%=,>'$&%*$+#*(&(,F%%(%$%(($$.($%\
+npc3220_gossip19:16,24,38,64,88 #-&,>,=%($,?&&$&%).%,:'%)$$$+$&,.%&*$$($$*'&+%$'$%;%)'%$$\
+npc3220_gossip2:35,69,123 #*)%/')'$,A&%&$)$&(*((,>%))%$*)&'$,i&%'%+$%'/&%$$:%&%&(\
+npc3220_gossip20:0 #$%%*\
+npc3220_gossip21:42,71,107 '-%&%$$(($(($)$$,>)$*)%$*,A$$(#%)%%-%&'%%%,:&%&(&&):(%$$\
+npc3220_gossip22:44 !&%$()+$%')%('%%,@'%-&%($(($%<%($$%;-'*\
+npc3220_gossip23:28 $-(&&%',C&%%)$$('$%*%%$%(\
+npc3220_gossip24:35 %$?%%+%%(,A$*$'%'*&$'$%\
+npc3220_gossip25:0 #)/%&\
+npc3220_gossip26:0 #(\
+npc3220_gossip27:35 #%%*<+%&,E$'(&$$+.$&(($$\
+npc3220_gossip28:36 #)/)&$$)&$%,B&&(&%*$%\
+npc3220_gossip29:44 #'%$+*$'&)%+,J%&))>+%\
+npc3220_gossip3:46,104 !&%$*%$)'&<-,I$%''%*)>(.$((%(&'%,<%&(%\
+npc3220_gossip30:0 !)-)+%)*$$-)$$\
+npc3220_gossip31:59 !&%''*+'%*>&'%%)($%,>(%'(&($$%:&:%%&%$\
+npc3220_gossip32:43 #&%$;*%&'')'%%,@$%('<'''%($$$<&\
+npc3220_gossip33:53 !%&((<)$'/$$.)$$,@%&(%&%\
+npc3220_gossip34:55 $)'*'%%>%&'*'&(,G&'(%&*&$$%D%&'&.'%+&&\
+npc3220_gossip35:0 #*A'%-*%)+$%''%$\
+npc3220_gossip36:26 #%%((*,F$'(&($%@:%:\
+npc3220_gossip37:58,110 #$&+%'$)%C&%$&)(&%',A)$'*%%*;%&&+%$'$$,B%%'$/)'*\
+npc3220_gossip38:60 $-%(($$/)$$=%'*.,D$&'%%&&)%;&\
+npc3220_gossip39:43,71,96 !<%'$&'$'$&))%',?')$%)$$+,>$&&%%%)$),>'%+$%.$$'%&&(&$$:+&*\
+npc3220_gossip4:46 $/%''$();&&&$,D''&%($'\
+npc3220_gossip40:0 !).%&)+%(=$%/*$+\
+npc3220_gossip5:28,59 !%&$$+%*%%,@*<%*$(,A'&&$%*)$&')$+\
+npc3220_gossip6:59 !$(%'&'*$('$&'='%#)%,G%(*%$(&)%%:&')&(B$&*%%*\
+npc3220_gossip7:49 !'%%-$$%*&(%%**,J%&-&:($($$\
+npc3220_gossip8:54 #%%$$'$%-%&>&%&)&),F$&)$$%.)$$*$&+>)/%'\
+npc3220_gossip9:67,109 %($($%')%)+'&%%%*=&$/,B%'$.$&*)%&('$),<%&)$%((%&?&%$$B&'.\
+npc3221_gossip1:27,59,113,158 #&''(*$$,C&-*$**),>')%$*%%-;)%)%$($%,@('&.&%-&*&%,J&*>*'\
+npc3221_gossip10:54,74,153 #&.&($*$%()(.%(&&,A@,B*&**%&.@(&'$&D*%%*&*,;$</&&'+\
+npc3221_gossip11:29,72 #(*.'&)%,:+>%&-)%.,B''*'$&*?$%::%$\
+npc3221_gossip12:55,119 #).%+$$+%''&+%**,A*$*)%$.>('(&%.$$)$$,C(#%%)'(%$%E(+\
+npc3221_gossip13:84,114 $G>&(D-%%/=&.%$,G*/'(%',C'')'$%)+$&))&.\
+npc3221_gossip14:29,59,87 !'#($)%'%'#,A)#(%*%(%&,A(:%(%%%,@(&+)&.=*$)&.\
+npc3221_gossip15:73,143 #(%+&&'&%C$&)+&-@-%%,:)%*%$%+$':%$%*$$*'&.%%($%,A&&)=.%%*&\
+npc3221_gossip16:81,112 !&('%*$&+&'(&*%:&'*$&(/%-%&,>(=&(&$(,@%'*'$&)>$&;+%=\
+npc3221_gossip17:46,108 &%)%&&$.+%+(%%,A($*%$%?$&%(((&:%$(%%,D&%$?&&&&'&'\
+npc3221_gossip18:19,63 (%*,A&%''-$-$*)'(,C%')%$&**$%/+%$\
+npc3221_gossip19:15,28,46,78,102 #-&,;,I%*%,A('%'%*;%,@&%)%$%*%&,-%'.$$)$%+)&.%$($%D%='%$%\
+npc3221_gossip2:42,83,128 $.*&-).($,D'%'$*$').+*,>&*-&$.=((&,@&%(&.%%(A&%$%>%&&&*\
+npc3221_gossip20:0 !&%&*\
+npc3221_gossip21:56,90,132 )-&((%&)*&*)%*%%,A*&**%&.,C$&)$%=%&/%'''%%,*&%'?(&*<)$%%\
+npc3221_gossip22:54 #'%$*)>$%*)&*(&$,A(&-%%)&))%%>&(%#%;.'+\
+npc3221_gossip23:32 $/+''%',D%&&+$%+($%=&$%%*\
+npc3221_gossip24:39 (%?%&.%%(,C$-%(&*.%%'$&\
+npc3221_gossip25:0 #)@&'\
+npc3221_gossip26:0 #;\
+npc3221_gossip27:38 %$&-@/%',?$')'$%-+$&)+$%\
+npc3221_gossip28:38 #)/*'$%)%%%,C%(('%*$&\
+npc3221_gossip29:45 #(%$.-$&)(%:,B%'*+F+&\
+npc3221_gossip3:59,138 #(%$.%%*'(D;,N$%(*&:-A->%+*%)')&,@'(*'\
+npc3221_gossip30:0 #*/+-&*?$&:-$%\
+npc3221_gossip31:74 #)&()++)%.@(((&+)%%,B*%*<')%$%?&B&%'&%\
+npc3221_gossip32:51 %'&$>-%%)**)%%,A#')(?((:&*%%%>&\
+npc3221_gossip33:66 !%(-/A-$)+$$;*$%,B%'(.&&\
+npc3221_gossip34:51 &)%*)$%+&'&*(&),C''(%%+&$$%>&&'&E(&*('\
+npc3221_gossip35:0 #*A(&/.%)?$&+*%%\
+npc3221_gossip36:30 #&%*(-,I%&)()$%A.%/\
+npc3221_gossip37:60,115 #$%/%($(%A&%%'*)&%(,@)$)*%%+=&'&/$%($%,;&'($<?'-\
+npc3221_gossip38:62 %/$))$&/)$%+%'*;,E%''&%&**&<'\
+npc3221_gossip39:52,87,117 #D&(%&(&&%&+)%(,?(+%%+%%/,C#'''$&.&*,:*&.%%<%%&&'&)&%&=*'*\
+npc3221_gossip4:44 #:%'($')-%&'%,B('&%($'\
+npc3221_gossip40:0 #.B&&--$+;$%;<&=\
+npc3221_gossip5:34,71 #%)$%.%+%%,D-?%+%(,G'''$%+:#''(%-\
+npc3221_gossip6:63 #$)$(%(*$'&$&'@:%#)&,B$(*$%'%+$$/&')%*?$%)%%-\
+npc3221_gossip7:50 #'%$-$$%-%*%%*+,I%'-(/)%)$%\
+npc3221_gossip8:56 #%%%%'%$-&'>%%()'+,A$')&$%/*$%-$&+@);&&\
+npc3221_gossip9:74,136 %)%*$%'*%+/''%%&+>%$:,B%'%/&'+<'(*<(+,@&&+#%<(%%;%%$%E&(/\
+npc3222_gossip1:28,62,124,182 !&(()+$%,@&.+%+)),>(*$%)%%.>)&(%$*$$,K()&-%%A&+'#,Y&(<)'\
+npc3222_gossip10:48,73,150 #&-&)%*$&(*(+&''%,)M,@(%*-$%-<('&%&.-$%*%*,K$;&&&'+\
+npc3222_gossip11:33,79 #&).(%)%,D*?%%-)%-,L&&)'$%))%%:*$%\
+npc3222_gossip12:68,143 #(-%*%$:&''&*&-+,V(%*+%%.@)&)&&/$%)%$,M(#&%;(($$%G(+\
+npc3222_gossip13:82,117 !A?&)@*%%:>&*%%,O);&(%&,L&&('$$(:$%)*%+\
+npc3222_gossip14:36,79,116 !(#)%:&(''$,B($*&+'(&(,P+>'''&&,F('.*%.B*%*%;\
+npc3222_gossip15:74,164 !'%)&&''$@%%)*%*(*&$,V)&*%$%.&'A&%%)%$<('.&$(%%,Q(&(=<%&-'\
+npc3222_gossip16:101,141 !&''%+$'-&))'+$B&(*%&)/&-%',T)>'(&$),L%'('$%)*$%;>%:\
+npc3222_gossip17:44,108 %$(&%'$-+%*)%%,A($*%#%C%&&&('&.%%'$%,G'$$='%'%''&\
+npc3222_gossip18:19,72 '%+,B'&('+%.$+*'),M%')&%$);%&<*$%\
+npc3222_gossip19:17,28,54,93,125 !+&,B,B*:%,J(&%''*B&,C'%*%#%+$',F&&-$%)$$='&.&$($%D')'&$$\
+npc3222_gossip2:37,80,123 #**%+(-'%,C&$($*$%)*-),G%)(%%*;'(%,H%&'%.$%'<'%$$F%&%')\
+npc3222_gossip20:0 !(%&+\
+npc3222_gossip21:59,92,143 '=&('%$(*%*)&*%$,J)$**%$-,G$%)$%;%&.&&'&$%,J%&&+(&)<'%$$\
+npc3222_gossip22:60 !'%%))/$%*)&++%%,P)&:&%)&*(%%B')%$%=@(-\
+npc3222_gossip23:33 $/*''$',I$&&+%%**$%@&%%$*\
+npc3222_gossip24:45 %$A%%;&%),M$-%(&./&%(%%\
+npc3222_gossip25:0 !).&'\
+npc3222_gossip26:0 #/\
+npc3222_gossip27:41 #&(+>/&',E%')(%%+;$((+%%\
+npc3222_gossip28:43 !*:*'$%*&%%,K%((&%+%%\
+npc3222_gossip29:48 !'%$.+$'))%-,N%'+)G-%\
+npc3222_gossip3:74,160 !'&$=&$+)'D>,e$%-)%.+I*;$+*&*&(&,K%')&\
+npc3222_gossip30:0 !-E:/&+?%&:-$%\
+npc3222_gossip31:71 !'&'(++)%->'(&%*)%%,I(%'=()%$$?&B%&&&$\
+npc3222_gossip32:50 !'&$<+%&()**%%,D$())>'&:)*%%$?'\
+npc3222_gossip33:67 !%'-+?-$(+$%/*$%,L&'''%'\
+npc3222_gossip34:63 $*'*)%%;%''-(&*,P'')&%;%%$%@%&'&?'&-''\
+npc3222_gossip35:0 !*>(%/.$)@$%+-$%\
+npc3222_gossip36:31 #'%*)+,J&&)'+$%E/%;\
+npc3222_gossip37:76,139 #%&.%($)%A&%%'*;&&),T)%)*%%+>&(&/&$)$%,G&&'$;.(+\
+npc3222_gossip38:70 $+%)($%:*$$=%()<,Q$&(*&&(:%:&\
+npc3222_gossip39:49,84,117 !>%'%''%'%&*)&),?(+$%*%$.,H$&&&%%*%+,G(&-%%?$&'&''+'$%>*'+\
+npc3222_gossip4:48 $;&(($)+.&%&%,B'&'%(%&\
+npc3222_gossip40:0 #*:&%-.$)?$%;<%/\
+npc3222_gossip5:37,73 !%'%$+$+$%,Q*<$-%(,I(&($$*:$((+%+\
+npc3222_gossip6:76 !%*$('(+$('%%*L'%$)%,O%')&%'$)$%<%*)'(C%&*&%-\
+npc3222_gossip7:58 !'%$.%$%+&*'%)+,W&':&;(%*$%\
+npc3222_gossip8:65 #%%%$'$$/%'):%))'+,S$')%$%/*$$=$&->);()\
+npc3222_gossip9:87,143 %)%*$&'+&*/'''%&-=&&/,V''$+%'*+&'(*%),N&&.$%*(&&:&%$%H'(/\
+npc3223_gossip1:30,59,112,152 '%''*)%%,A&+)%+(),;)*$%(%%./)'&&$($%,>.(%-%$+&(&$,C&':)'\
+npc3223_gossip10:49,68,137 %&-%'%)#%')'*%&&$,BB,=)$)(%$-=(&'$&-)%%*&*,B$=='%'+\
+npc3223_gossip11:25,62 $'(*'%)$,.*=$&+'%+,?%&)%$$()$&:*$%\
+npc3223_gossip12:51,118 #(*$*$$+&&'&*%)+,A(%))%$-<(''%&;$&-$$,D'$%%:'($%$@'*\
+npc3223_gossip13:66,94 #@=%(=($%.;&($%,A*-&'%',A%&(%$%()$%('%.\
+npc3223_gossip14:33,65,95 !'$($-&'&'$,A(%(%+&(%',@(:''&&&,A('+)&.*(%*%;\
+npc3223_gossip15:62,127 #&%)&&'%%;$%)&%*<)%%,A)%(%#%(%'<%$%($%'&'+%$'$%,D&&(<(%&)'\
+npc3223_gossip16:91,127 %&('%+$&+&'('?$/%%(%%//%-%&,D==%'%$(,B%&(&$$(($$-*$.\
+npc3223_gossip17:41,100 %%(%%&$++%)'%%,@'$(%#%?%%%&(''+$%($%,G&$%D'%&%'&&\
+npc3223_gossip18:19,57 %$=,?&$'&*$*$))%(,>$&($$%*-$%/)$%\
+npc3223_gossip19:17,28,44,73,95 #.&,?,C%(%,A'%$&%*.&,?&%(%#$)$&,.%&*$%'%$+(&-$$($%C&)'$$%\
+npc3223_gossip2:33,69,105 $)(%)()'$,B&%&$($&(**),>&((%$+.&(&,@%%'&+$$(;&$$$?$&%')\
+npc3223_gossip20:0 #*%&-\
+npc3223_gossip21:50,81,120 (*%&&%%()%*(&)%$,C)%)*&$-,C$$($%+%&.%&'&%$,=%%&)&%*A'%$$\
+npc3223_gossip22:42 #&$$((+$$'($)($%,?'%*%$($)($%/&&%$$<'&*\
+npc3223_gossip23:26 %-(&'$&,@$%%($%''$$)%$$$)\
+npc3223_gossip24:35 &%=$&*%%(,B%(%&&--&$'$&\
+npc3223_gossip25:0 #)A%'\
+npc3223_gossip26:0 $)\
+npc3223_gossip27:35 %$&*:+%&,F$&(%$%*)$&%'$%\
+npc3223_gossip28:33 $'-)'$$(%#$,B%&)'$)$$\
+npc3223_gossip29:41 $'$$-*$(((%-,B%&()?+%\
+npc3223_gossip3:51,122 %&%$+%$))';/,M$$'(%-+>*/%*/&)&(&,?&'(&\
+npc3223_gossip30:0 #)/++&*+$&/)$$\
+npc3223_gossip31:60 #&%&'+*'$+<&($&*($%,A(%'.''$$%;%/%%&$%\
+npc3223_gossip32:45 #'%$;+%&(()(%%,@$&'(+''*&($$%=%\
+npc3223_gossip33:53 #%&')<)%'/#%-($$,A$&(&%%\
+npc3223_gossip34:59 $-'-+%%.%').)&),B')(&%-&%$$A%'('<'%+&'\
+npc3223_gossip35:0 #*;'%++$);$%*)#%\
+npc3223_gossip36:27 #&$((-,F%%(%)#%;*%.\
+npc3223_gossip37:62,124 $$&.$($(%B*$%&**%&(,@)%()%$-<%)'/%%*$&,E%&'$;('+\
+npc3223_gossip38:60 %*%'($%/($$;$&(/,J$&'$%&''$:&\
+npc3223_gossip39:57,90,128 #K%'$&'$'$'+)%+,C(*$%)%%-,E$'()%&-(.,C'&+%$:$&(%''+&%$<)&-\
+npc3223_gossip4:42 %/%''$'))&%'$,A'&%%'$&\
+npc3223_gossip40:0 #)/%%)*%);$%/-%-\
+npc3223_gossip5:32,71 #%'$$;%*$%,B+?&)&(,K&(&%$+/$'((%-\
+npc3223_gossip6:51 #%'$&$'($%&#%';'%#)%,C$''$%'%($&*%'(&)-$%)%%+\
+npc3223_gossip7:51 %'%$/$$%+%(%&)*,K&&:'/*$)$%\
+npc3223_gossip8:54 $%%%%'$$+%&<%%')'),D%&)%#&.)$$)%&*=(.&'\
+npc3223_gossip9:73,120 &)$)$%'-%)-'&%$%-<%&.,G%'$+%'+*&%))%*,?%&*$$*'%%:$$$$C&&.\
+npc3224_gossip1:23,52,99,140 #%&&()$$,?&*(%()),<'($$($$-:'''$$($$,?''&+%%/&*&$,E&';)(\
+npc3224_gossip10:54,71,136 $&+&(%*$%(.(+&''%,?<,@($))$%+<(&&%%<+$%(&*,:#;('%'*\
+npc3224_gossip11:22,56 #&'*&%($,.)<$&*&%*,>%&'$$%(($%.)$$\
+npc3224_gossip12:52,116 $(+$+%#.&&'%*&(),@)$*)%$-=*%'%%;$&)$%,A($%$:%)%$%=(*\
+npc3224_gossip13:74,101 %D>&(=)%%:;&)$%,C).&'$',B%&(%$%)*$%)(%-\
+npc3224_gossip14:29,57,87 #&$($*%'&&$,>(#'%)%(%',>)<&'%&%,@'&-(%++)%*$.\
+npc3224_gossip15:59,127 !'$)%&(&$;$$)(&*+(%%,B*%*%$%)%'($%%(%$+(&.%%'$%,E'%(;(%%*&\
+npc3224_gossip16:81,112 #&('%*$&*&&(&*$:%&(%%;+%-$&,?*;&'&$(,@&')&$%)=$%:*%.\
+npc3224_gossip17:41,98 %%(%&&$++%)(%$,@&%'%$%=%%%''(&-%%'$%,B($$B'&&%'&&\
+npc3224_gossip18:18,62 &%*,B&%''+%+$*)&),C%&'%#%()$$:*$%\
+npc3224_gossip19:15,25,41,73,100 #-&,=,@%)%,?(&$'%*:&,@'%)%$%+$',=%&+$$($$*&&-%%&$%?'*(%$%\
+npc3224_gossip2:34,68,107 #+)$+(*'$,@&%&$($&)*)),<%)'%%*<((%,>&&'&-%%(;)%$$F%&%()\
+npc3224_gossip20:0 #&&&+\
+npc3224_gossip21:51,83,125 '-&('%$((%*(&*%$,B(%**%%.,C$&($$;&$/$''&&$,<%%&/(&(:'$$%\
+npc3224_gossip22:44 #&$$((-$$)(%)'%%,@(&+%%($)'%%.'($%$<.'*\
+npc3224_gossip23:29 $.*''%',A%%&+$%)($%;'$%$*\
+npc3224_gossip24:36 %%@%%+%%(,A%-%'%(*&$'$'\
+npc3224_gossip25:0 $(.%'\
+npc3224_gossip26:0 #*\
+npc3224_gossip27:36 #&%+<+%&,E%&(&#%**$&(($$\
+npc3224_gossip28:34 #*/)%$%(%$$,@%''%%($%\
+npc3224_gossip29:38 #&%$+)$'((%-,?%'*(=*%\
+npc3224_gossip3:46,105 #&%#*$$''&>/,I$%'(%*)>(-$)(%'%'%,=%''%\
+npc3224_gossip30:0 !*/*+%+:$%/*$$\
+npc3224_gossip31:67 #&%')++'%-@'('&*(%$,A)%(.((%$%:&B&%(&$\
+npc3224_gossip32:46 #($$<*%%()+'&$,@$&((=&&)'(%$%<&\
+npc3224_gossip33:57 #$&))>*$(:$%.($%,A%&'&&&\
+npc3224_gossip34:48 $*%)'$%:%&&)($',C&&'%%+%$$$@%&'%-'%+&&\
+npc3224_gossip35:0 $)-'%-*$(*$%&($%\
+npc3224_gossip36:29 #&%))+,G%'(&*$$>*$:\
+npc3224_gossip37:57,110 $$%-$'%(%A&%$')(&%(,?(%((%%-;%&&-%$'%$,?&''$:((+\
+npc3224_gossip38:59 %-$(($$/($%;%'*/,C$&'&&&('%:&\
+npc3224_gossip39:56,89,118 !K%($&'$'%'+*&),?()$&*%%-,D$'(&%&+&*,;(&-$%<%%'$&&)&$%;(&+\
+npc3224_gossip4:41 $.&&($'**%%&$,@'&&$)#&\
+npc3224_gossip40:0 $*?%&*+%(/$%/*%-\
+npc3224_gossip5:29,61 #&&$%+%)%%,@*;%)&(,D'&&$$+)$&'(%+\
+npc3224_gossip6:61 !&)$(%'-$('$%(?)%$)&,@%'*$%($)$%)&'('):$&)'%.\
+npc3224_gossip7:53 #'%$/%$&<&(&%)+,G%&/(+(%($%\
+npc3224_gossip8:59 $%%%%'$%-&'+/'))'),C%'(%%%.)%%-$&+@):''\
+npc3224_gossip9:66,110 &(%(%%')%).'&%$&*+$%.,C&&$.$&+)&%()%),>%&*$%)(%%/%%$$='(.\
+npc3230_gossip1:32,104,141 #&(.*(<,:()*;(:&%-$&())%(&),H%%.)((&$*/,:(.&&%+%>)-H%!)(&/.&\
+npc3233_gossip1:0 %)%)<';*%<)(&<%)-';')\
+npc3287_gossip1:0 #%'&%$'%%\
+npc3290_gossip1:15 #*&,>%&'$'\
+npc3290_gossip2:43 $(+/.'<,G&'-)&&))-.'\
+npc3293_gossip1:0 !'$(%/*+#$<%+%)'\
+npc3296_gossip1:0 &)$(-\
+npc3296_gossip10:58 %('/%;$&+%*;(%,D(((*;&=&-%&$*%<&$<'-\
+npc3296_gossip10_f:49 #('+%/$%+%)/'%,?)&))-&-&+$&$(#&%%+%*\
+npc3296_gossip11:34,102 %:).(*,A*($&*$*$&?-&<%&:,F-\
+npc3296_gossip11_f:35,93 %/'/--,?(%$%*%($%/+%?&&.,@*\
+npc3296_gossip12:28,71 $((&+%,G)+)&+%/%%),B$''%-'()/&&&+*&--\
+npc3296_gossip12_f:23,60 #*(&($,A()(%)%-$%),@#''$+&)(*%%&)(&-:\
+npc3296_gossip13:83,177,230 !*&/&*''=A'@%'+:',F(&%-%%;*C+'A'.)/,[('*@*/E,D*>D\
+npc3296_gossip13_f:71,132,171 #&%(%(%%/@&C$&)(%,N&$%*$%)&;+$<&)%+,H%&'''(/,S)'D\
+npc3296_gossip14:58 %((&'%<&'*)%/%-,B?'%%*$&?'=):\
+npc3296_gossip14_f:51 #('%'%/&')(&-$/,=&&$$'$%+%*&)\
+npc3296_gossip15:55 #'<;&+($&/;,F'$)%/('.>(*(.<$%*%%\
+npc3296_gossip15_f:45 #':/%)&$%*.,B%$&&+('+/()&-/$&'$%\
+npc3296_gossip16:40 #*)%%;-$%+%,>+%'*&.\
+npc3296_gossip16_f:39 $)*%%/-$%)%,>)%&*%*\
+npc3296_gossip17:27 #;)*(,?(%%<*'%%($&*%@&@&&&*%%+%\
+npc3296_gossip17_f:22 $:&(),:%%%/*($$($%*%@&+%%'*$%+&\
+npc3296_gossip18:36 $-%'*%--,C/$(=*%&--$$)%%*%E(&)%*&=&%\
+npc3296_gossip18_f:33 #-%%)&.+,@-$&;)%&-)$%)$&+$@&%*&*%+&%\
+npc3296_gossip19:34 %.+(-,I)(+$'+<&:@&&?'\
+npc3296_gossip19_f:26 $)*&*,D'':$'*+&/<%'=(\
+npc3296_gossip1_f:0 #'%)-\
+npc3296_gossip2:55 %&>.;%:%%*%,J&';()&+\
+npc3296_gossip20:29,88 #)'&('.,?'&A%(>:%&;*%,@*%-+**&*%%>&\
+npc3296_gossip20_f:32,86 #*&&)'/,C(&;$&</$&<)&,A)%***&&)$%+%\
+npc3296_gossip21:62,118 #)&))*$%-=&('&*'+,?)&%;/$%:/+%%)%,?))%*((&'%\
+npc3296_gossip21_f:53,104 #(&((($$*:%&'&)&+,<)%%=-$&-*(%&)&,>((%*(($%%\
+npc3296_gossip22:51 $(%($$*$&*%/&(&),D&&*&'$.).(()\
+npc3296_gossip22_f:53 $)&($%+$&+$)%*&+,G''*&&%.)''':\
+npc3296_gossip23:57 #:'?)%(&+&')($&%,>(&'/%&+%%\
+npc3296_gossip23_f:61 #;(='&)'.'((&$'%,C'&()$%($%\
+npc3296_gossip24:55 %+-<&(&$'%)%'%)(,?+&$%:*%%)%)(%<%&)/)/\
+npc3296_gossip24_f:58 %.-C'($$&''&(%*',;*&$$:)$%)%)'%.%%'-(+\
+npc3296_gossip25:30 %*'%-',F(%/;$&()$%='+%/$%;%(*'&+&\
+npc3296_gossip25_f:22 #('%'',@'&;:$&')$$;&(%-$%(%')&%+$\
+npc3296_gossip26:22,40,58 #&&/),='(%,B++,@*.:$&*&$$/*&.&\
+npc3296_gossip26_f:18,32,45 #&&+),.&'$,>*),.).;$%*%$%+&%*&\
+npc3296_gossip27:0 %..(D&**=&'@'\
+npc3296_gossip27_f:0 #))'<%&*.$&*%\
+npc3296_gossip28:46,107,150 '%(*(%.%:''$,C*&*$$:$%*-(&%*)$%)%,@(%-%%%*$%+$-'#,?A&+\
+npc3296_gossip28_f:47,108,152 &%(*('.';&'%,A(')$$:$&+-(%%-*$%*&,=(&-$%&*$&+%.'%,:+'-\
+npc3296_gossip29:43 $.%$*%('%&'.&,A(*.$%)%&+%\
+npc3296_gossip29_f:38 $.%%*%'%%%'+%,<'*-$%-$%+$\
+npc3296_gossip2_f:21\
+npc3296_gossip3:0 #*%%+%C%'&%*)D&'.%&/\
+npc3296_gossip30:41,59,89 &&=)&-:,E(%((,<I$(&,@+$*-<</$%+%>&'&=%(*:=$((\
+npc3296_gossip30_f:31,48,67 #&.&%+:,>'$((,;;$&',<)$))-/*$$)$*$'$:$(+/)%&)\
+npc3296_gossip31:35 #=A%'',@+&%&*%%\
+npc3296_gossip31_f:30 #;>%'&,<*%%&*$&\
+npc3296_gossip32:0 $;&%*)%)&(?+$%*%>+&%\
+npc3296_gossip32_f:0 $/%&)+%)$(-)#&*%/*&&\
+npc3296_gossip33:62 %&&-''(')(:(+(+*,?+>/%;D$%-%%\
+npc3296_gossip33_f:47 $%&(%%'%)&+&(&+),=);/&:;$%($&\
+npc3296_gossip34:14,42 #,H'((&*(,C>$((&'$&$<(*:)*$$\
+npc3296_gossip34_f:10,32 #,?&'&&)),;/#'&$%#%$-((-(($%\
+npc3296_gossip35:51 %&+'K&%&/&,E)(*/%&/.'&\
+npc3296_gossip35_f:35 $%)&;%$%*%,C''%)%%+-%%\
+npc3296_gossip36:53 $+%')+$%'%%*-$&*%,B*'')')&'&%+(\
+npc3296_gossip36_f:49 #*$(*+$$'$%))$%*%,@+&&''(%&%%+(\
+npc3296_gossip37:46 %*)(.=%&*,F+&$%+;$&-&\
+npc3296_gossip37_f:46 $()(:?%%:,B)$%%)+$&+%\
+npc3296_gossip38:68 #/&*.$$*$%*%>-$&+*,D-';\
+npc3296_gossip38_f:64 $+&*+$&*$&*&<*$%**,@*':\
+npc3296_gossip39:0 $)/%%//%)'B%%*$&+%\
+npc3296_gossip39_f:0 $(*$$+/$*)D$&-%&*&\
+npc3296_gossip3_f:0 #&$&)$=%'%%))>&&)$&+\
+npc3296_gossip4:33 $'%&(%))+',=(%%($&*=$'-%\
+npc3296_gossip40:42 $'=)+%%&-%,C((&$)(>*(@\
+npc3296_gossip40_f:47 #)C+.&$&+%,C&&$$'&+''@\
+npc3296_gossip41:43,72 $-/%-(*&$,J$&('+%/,?*&-+;$&)$%\
+npc3296_gossip41_f:37,62 #(-$**)%&,F$''&(%.,<(&+*+$$($$\
+npc3296_gossip42:0 #(%%)%=()'A*&\
+npc3296_gossip42_f:0 #(&%*%:(*)?(&\
+npc3296_gossip43:39,65 $''%(&$$)*%$*%,@)'&'&$'%,=(&-:;\
+npc3296_gossip43_f:31,53 #&'$'%$$'($%(%,;''&'%#&%,;(%-:/\
+npc3296_gossip44:0 $+E&'))?\
+npc3296_gossip44_f:0 #-;%')*=\
+npc3296_gossip45:0 =).&'\
+npc3296_gossip45_f:0 #*:&'\
+npc3296_gossip46:0 %+\
+npc3296_gossip46_f:0 $:\
+npc3296_gossip47:54 &$'%)(/-((*'-,F%(*(/&*$%@%&=%\
+npc3296_gossip47_f:58 %%+$)(.;'**&.,E)'*(.%)$%=%&.$\
+npc3296_gossip48:23 #)%&)%$,A&&*$A).)&+-&)(/\
+npc3296_gossip48_f:18 !&%$'$%,?'&($=*/(%-&$(%-\
+npc3296_gossip49:54 $&*:))%'/.':,?'%&+$%+$&*%:'*(.@%''&%*-*&\
+npc3296_gossip49_f:44 #&(-()$&.+&+,<'$%($%+$%*$/&*'.=$&&&$('&%\
+npc3296_gossip4_f:31 #(%&'&()-&,/($%($%-*$%*&\
+npc3296_gossip5:0 %%*-%%&*$B%%+\
+npc3296_gossip50:56 $*%%.+%%.$?-%%,E(*/?\
+npc3296_gossip50_f:46 #(%&*)$%+$/*$%,B('+:\
+npc3296_gossip51:0 %(&:%$:)$%*$@&<%%%/%%<&\
+npc3296_gossip51_f:0 $*%=$%<($&)%@%;$$%)$%*%\
+npc3296_gossip52:64 %;%'/&%&-=(&%%.%,E)(&$&*&@').%&B(\
+npc3296_gossip52_f:53 $.$&-$$&+:'$%%+%,C'%$$%(%*$&)$%*&\
+npc3296_gossip53:29 $(*:,I*%&)/&%'-.&:@%&>'\
+npc3296_gossip53_f:26 #'*:,F&$&'+%$&*'&-/$%+$\
+npc3296_gossip54:44 %*(:$&?@,<%$)+'.')@('$.**'%*%\
+npc3296_gossip54_f:37 #)&.$&<:,?$%*+':%*>'&$-*)&%*&\
+npc3296_gossip55:40,79 #(*@%$>,E)%$%/.)&)%,@&%'-)('&@&(*$%)%?&%/&%\
+npc3296_gossip55_f:34,74 #&)=%$;,A)&$&;.(&*%,?&&'-))'&=&&*$$*%<$&(&&\
+npc3296_gossip56:55 %)&)<%%)$%>&%%%+%,:)%%()'\
+npc3296_gossip56_f:53 $+&*<$%(%$<&%$&*%,:&%$'(&\
+npc3296_gossip57:32 %(&;+%,E+%$%)$$@+%&:\
+npc3296_gossip57_f:26 #'%<*$,@)$$$'$$;)$%.\
+npc3296_gossip58:37,60 !)&-<$&/,A)%&-$,A)$'&$&-&&-&*/\
+npc3296_gossip58_f:32,51 #)&./$%-,;'%&)$,>'#'&$%+$&.&)-\
+npc3296_gossip59:60 %()B&;<$&(+$%,D)&&/$&;%(*%='&+&\
+npc3296_gossip59_f:48 $**.$//%&)*$%,;)%%/$&;%)'%*&&+%\
+npc3296_gossip5_f:0 #&-@%$&*%=$%+\
+npc3296_gossip6:42 %((<;%%+%,C(:&%((A-%%>+\
+npc3296_gossip60:31 #:>$&),@('%$&+&%%@*(%'+%\
+npc3296_gossip60_f:30 #:<%&(,@'&$$%+&$%>)(%%)%\
+npc3296_gossip61:0 $('-::%%+%-A%)-\
+npc3296_gossip61_f:0 #&%)*)$$*$./&)-\
+npc3296_gossip62:26,116 '-((,G)&$%;$&*)%&*$&:)'+.%&A',J/?%&'-%'A)\
+npc3296_gossip62_f:25,100 '(((,H)%$%;$&*($&)$%/'&/+$%*%,F).%$'*$'+'\
+npc3296_gossip63:41,83 %(?.-*%,D)(&&$()%%($&+$,?)&*(>':.\
+npc3296_gossip63_f:35,72 #(@-+*%,;'(%&$&)$%($&*%,<&'*'(&.'\
+npc3296_gossip64:48,98 %.&&&*'.%&:%%,B&%(*++:+$%+%,A*(&&')$$@$))\
+npc3296_gossip64_f:46,94 #;&&%)'-$':$%,?&%&*++;/%%)%,>*&$%')#%/$&)\
+npc3296_gossip65:40 $)&>C%%,B((\
+npc3296_gossip65_f:31 #(&;:%$,@''\
+npc3296_gossip66:47 #+'.+/%%(%%+%,=+':\
+npc3296_gossip66_f:46 #+(<+.%$($%)%,=*%:\
+npc3296_gossip67:34 $+&(%&')(,D'&(%=E&&\
+npc3296_gossip67_f:33 $+''%%&*',C&%&&:<%%\
+npc3296_gossip69:0 $('%=>*.&+%%\
+npc3296_gossip69_f:0 $(%';;*.%(%%\
+npc3296_gossip6_f:37 $')//$%-%,?)(&$(*>*$&.+\
+npc3296_gossip7:0 %('(%'(:.$<%%+$&/%\
+npc3296_gossip70:48\
+npc3296_gossip71_f:0 '$')%B.-\
+npc3296_gossip72:65 %((-&=$&-%>>)&,A*'();&/'.%'$)$(&&=(/\
+npc3296_gossip72_f:48 #)*&)=(%<%%,D&'+/%\
+npc3296_gossip7_f:0 #&'($&'-+%/$&*$&+%\
+npc3296_gossip8:30 %)+&)&+,>-(@*<%'-&\
+npc3296_gossip8_f:28 #)+%)'*,>('<*.$&+&\
+npc3296_gossip9:0 $)&%:...$&;&(\
+npc3296_gossip9_f:0 #($&-++-$%.%%\
+npc3305_gossip1:51 %(+%*.+(:'((,>)&&)\
+npc3306_gossip1:0 #('%+%&&(&%%(\
+npc3306_gossip2:0 %%<%((/$'\
+npc3309_gossip1:0 #&&+)'*'$\
+npc3309_gossip2:0 %&;')/&('>&/')/\
+npc3310_gossip1:0 $)+-*().$&B'%*&$.\
+npc3314_gossip1:0 #(%'%=%&%\
+npc3314_gossip3:0 $&'($*$Q%*&$&#(\
+npc3318_gossip1:0 #&%*)')'$\
+npc3318_gossip2:0 &%;&(/&&&B$&''&\
+npc3320_gossip1:55 %-%)E&*&%)#%)$,F&'&%)%%:()%\
+npc3320_gossip2:0 '-:'(/%&&B%'((&\
+npc3320_gossip3:0 #%&+('<&#\
+npc3322_gossip1:0 %&)*%+=-)'\
+npc3324_gossip1:0 %&(*&%O&'*('&'.%'\
+npc3324_gossip2:0 $)*&(-@&<%?'?\
+npc3324_gossip3:80 %'-':G)<(&&&++%)(,D+.\
+npc3324_gossip4:35 #(/(.)&&,?)%$'B%%')&/\
+npc3325_gossip1:0 #%''%%G&'+''%'*%%\
+npc3325_gossip2:0 !(+%(+;%<%A':\
+npc3325_gossip3:55 $&*&++'.'%%$*)%'&,?(*\
+npc3325_gossip4:31 !'/(+(&%,>(&$&=$&&)$+\
+npc3326_gossip1:0 %%&'$%E%&(&%%&<%&\
+npc3326_gossip2:0 #&($'(.%/$=&-\
+npc3326_gossip3:32\
+npc3327_gossip1:0 #(/*('')%(-`=&&;%%\
+npc3327_gossip2:0 (&.-)J\
+npc3327_gossip3:37 &%*:)-,K+\
+npc3327_gossip6:0 #&.>))&/&'.\
+npc3328_gossip1:0 #&+*'&&)%'-B<&&/%$\
+npc3328_gossip2:0 '$()(-\
+npc3328_gossip3:47 #;':+')&(',F%%+&=\
+npc3328_gossip4:0 $'-<((%;&'+\
+npc3332_gossip1:55,79,88 VP(,J(+/,@*,.\
+npc3332_gossip2:0 #>%&('$\
+npc3332_gossip3:77 !(*.?&&'&')(%(''-$&+%,I'%)%&'+'\
+npc3337_gossip1:63,100 $&*%&/&;$(;&*%)$',E)$%(%+/,M#'(%%+&&*$%&%$\
+npc3341_gossip1:61 %%(''=*'%)&:&&&($&,@%&$&&-\
+npc3341_gossip2:21,52,91,145,236 #(-',A&($;)'*,>()%<$&)%),D&'*+#F(:(&.,<%%/**%D%.E&/&B&;&,B%)*%*>%$%%\
+npc3344_gossip1:28 #&/'-&&,=')%&%\
+npc3344_gossip2:0 #'&/'&\
+npc3345_gossip1:43 %(@(;),L%(%&%*&%:'*&\
+npc3345_gossip2:85 #'-%&$&<K%/$%+'+$%E,D$&*&&'+&$\
+npc3345_gossip3:36 #&&+&)&;,F)')&%.*'\
+npc3347_gossip1:24,53,94 (&.,G)(%.-',>)))&'>(),D&-(()'?&*)&*\
+npc3347_gossip2:76,141 '&*&(=D&)-&<'-&*,@*(-->+:$%B$&,F&'(&'+\
+npc3347_gossip3:25,43 $(*%%.,>$'(,D'%'(&=').\
+npc3352_gossip1:37 &$'(-&-)(,@&(('('\
+npc3352_gossip2:0 '$'**\
+npc3353_gossip1:19 %%'&',?%%%''%)#/\
+npc3353_gossip2:27 '%()'*,@(''+)()\
+npc3354_gossip1:21 $%&)',A%%&('&*$:\
+npc3354_gossip2:29 &%(*(-,B))(-+*;\
+npc3355_gossip1:30,43,73,97 $)&$')$(,F&$,B%'-(&.$,@'=$%,C+&\
+npc3357_gossip1:28 %&&:(%,E\
+npc3362_gossip1:27,63,126 '(.),F%%&+'''%%$,J''())%$($=$/:%&'),D;*&$\
+npc3362_gossip2:59 %%'&%(+%'$%--&>%%),?&&)&-$&&%));%&\
+npc3363_gossip1:45,64 %&($*$&-((%&,L'%(,F-D*+'=&\
+npc3363_gossip2:56,99 $)'&+(E&*))&,G)(&.=%,SD'&)+-\
+npc3363_gossip3:15,40,91 &,F-%&/,CH%(&)'-$'/,C&(&?&((&'+%'\
+npc3365_gossip1:13,34,75 %'%,=(&+%,@&&'$'**&+)',B%('&*@)%\
+npc3365_gossip2:43,109 #%()*''-&'%(,D$%'(-'%%.(%%:)&))+,E''&:\
+npc3365_gossip3:37 #%)*%.('($,D(&-$%%-%\
+npc3370_gossip1:72 %)%*'%+<&).+**&*%%,G&&(&&'+%)(')\
+npc3373_gossip1:44\
+npc3389_gossip1:26 %&(&:,B.%%\
+npc3391_gossip1:68 $)(%%%)&%($%$:%@&%+%&%$(,>%&($%+')(%)\
+npc3399_gossip1:0 #(;**\
+npc3401_gossip1:0 #(*$&-+/+>%*<+\
+npc3401_gossip2:40,137,155,205,235 %&-*/;(,E&&&*'+A%@%?&/&?);&,N&)'&*,*%&)($%(%&%+%-$%+,E%(&(&'&'%,@%%*%+&&\
+npc3401_gossip3:0 '&*+(=\
+npc3401_gossip4:37 )'*.&;,F)\
+npc3402_gossip1:24,44,53 %=$%+,<&&<',/&,;'\
+npc3403_gossip1:30 #&-&*(',B''')&'\
+npc3403_gossip2:0 %'%=+&\
+npc3404_gossip1:30 &&'.)&,E\
+npc3406_gossip1:0 N..&)*A\
+npc3406_gossip2:0 #+E*(-'+')';.\
+npc3407_gossip1:23 !'($)$%,A/.%\
+npc3407_gossip2:0 #&<&%)%(''%')\
+npc3408_gossip1:17 #'%(,@%(*'\
+npc3408_gossip2:0 #((&'&(\
+npc3412_gossip1:0 $%&?'$&'E$$\
+npc3412_gossip2:33 #&%&%*%)%$*,A&%%(+\
+npc3412_gossip3:38,65 $''(()'(&(',?))*'&$,C'(%%'(\
+npc3413_gossip1:15 #:,=$$&&$#&.+%.$&'\
+npc3418_gossip1:0 #%*;*&&.\
+npc3429_gossip1:32,85,119,189,223 $/%%A,E'(&C($;)$$'%%,F/('%&.$,E&*%'*)D)&&&'+%'+%',G'&*+''.,A$)++:&%(%%@+%&*H&'-&'-\
+npc3430_gossip1:73,85 #+`)?(&$&&>,E),=$(&$*$-(%&'')+%%;?&$&(%'<\
+npc3432_gossip1:111,166 &%(%%;&%++<B&%*'.&''*$?&**-&,B(&$'<&%:%')+&/,>&+')(&F%+'Q$''<*%(\
+npc3432_gossip3:53 '&>()')&%)%'),G$(&\
+npc3433_gossip1:52,163 !%.'.%&=&)%<(,=%&'&(%$($(%:(&C$%.$'%(:%D$&('%@%$,@%*)*%%+&&$':$F'%A&\
+npc3442_gossip1:25 *'%/'%,:'('%>$&$%&%%$\
+npc3442_gossip2:56,90 !.A&&%)$'*+;,F&)$%/%&)%',?$(%&'\
+npc3442_gossip3:82,144,193 %;&*.(-%)&'=&%@*%%:,A')&(&#)*A%')%%('$(,C)&@&%-$.$$',J%';$%*'&-.%%)*)\
+npc3442_gossip7:77,108,158 '&&&+@/<@&**%+&$*,='&&:&?,;?&/*)(*&%+,B$(&&;\
+npc3442_gossip8:27,63 %)(%&(&,B(&%*$++'$,E'\
+npc3443_gossip1:0 $(/''=.\
+npc3448_gossip1:47,87 #%*&(&%&-%%/:,B$-:/%-'&,A&)-F$(:&$.&%\
+npc3467_gossip1:29 $+(/(,D+'.%\
+npc3467_gossip2:n22,41 $%)(%,D)%+,A'*-\
+npc3467_gossip3:5 $,)(%%()'%/((\
+npc3478_gossip1:0 #&-&(&&>'+&*-(\
+npc3483_gossip1:0 #&B'%(.'-I%&-+&)&@&\
+npc3484_gossip1:0 #&>%&$%(&\
+npc3489_gossip1:26 $&$'$(+,C'(($(&'%/*$)*%\
+npc3494_gossip1:14 #,H(/\
+npc3494_gossip2:19,66 %&*),=('')**(%&+(%,D(C'$/@%%'%)(/A'\
+npc3494_gossip3:29 %:''%$(,C)'&&:(':\
+npc3516_gossip1:68 &&'%'%)'<&&&.%)$%;+%$,@%':&&'%&&(+(%%))\
+npc3518_gossip1:0 !)+&=%$&*;#&%&(\
+npc3523_gossip1:34 #>&(&,P)&(\
+npc3523_gossip2:35,54,71,87 $%$@%%%'%,H&'&%'(,-,O)',B'+%&%\
+npc3545_gossip1:0 #-'&?%'&)'$%(\
+npc3545_gossip2:0 &%>%&'.%'\
+npc3549_gossip1:28,58,93,124,159 %@-,E$'&N,=$)*%+&)&,G%'$&$((&,J+'(&%('',I%#>(*\
+npc3549_gossip2:17,85 !&&%'%,<%('&%/&'&':$/%'$$))$%,I&&$(\
+npc3557_gossip1:0 #&<%+&/C'')&\
+npc3557_gossip2:56 $%A*$')&-&)%+%,F%*#&'&\
+npc3571_gossip1:44 $%#(%$&-%&-&%$$&$,D&%&)+%%\
+npc3571_gossip10:33,70 #$%$)$'(+$.,>+%$=$$-$&'%,<'%%$&&$\
+npc3571_gossip11:56 #+*%*$*=$&'#&$-$%%,C%-%-('$&&$\
+npc3571_gossip12:51 !%%+&(''>&%*)$)',<$&$%%$$%'\
+npc3571_gossip13:49 $**'$%&$&*)&%/%,D&%&%&%..$%&$&&%)\
+npc3571_gossip14:45 #-*$+%'+*%+,D$&'%('$&%%.$%'$(&\
+npc3571_gossip15:49 #$.%&$'+%$+%)*(,D%'&%)$(&$\
+npc3571_gossip16:45 #/-$)*'&'%+&,A'%''$&%$\
+npc3571_gossip17:37 #-%'&%/$%(%,C))$$&$/$'&#=$(%%+&$%*'\
+npc3571_gossip18:36,65 #&$%+$*'&%&$,F$%%-%%&(&$,?$$'#%$*%&(&$\
+npc3571_gossip19:31 #%%&+%%&(%,C&%%&\
+npc3571_gossip2:47 $#-((&-%+*$$'$,E%($/&(%%'.\
+npc3571_gossip20:33 #%'%-$$+'$,D%&&&$%&$'%\
+npc3571_gossip21:0 #$'%+?$%&$(%:$&%(%-*$$($\
+npc3571_gossip22:39 #*$'$*+%'*$,G$')&$'%-#&*\
+npc3571_gossip23:0 $$)(%&#%%$$((--(#%%$\
+npc3571_gossip24:23,46 '+),E&)&''$%,>%%'$'(%%$\
+npc3571_gossip25:56 #$&*-+'/((%:%&%),<&%%&%()\
+npc3571_gossip26:35 #$($&$*$-%($,B''%%($\
+npc3571_gossip27:19 !&'%%$#,A&$&&&)$$-''$&%$\
+npc3571_gossip28:40 #$$*$%&*&%$/%%&,@%'*%(()%&$\
+npc3571_gossip29:39 #$+%$&%(/(.,@#)$%%'(($%\
+npc3571_gossip3:0 #.'$)/-%%-%%(+$%($\
+npc3571_gossip30:14,74 %#,D$&#%&$+(%'A$$**%%&$&*,@$&*;$':$\
+npc3571_gossip31:29,52 #(*'%(%),@%&$%$($%%,?'&$$&&$\
+npc3571_gossip32:50 #&)$&)%%/%))$*%(%,?$&'%''#%%$\
+npc3571_gossip33:30,59 #*($%#&*#$*,>$&$&&$$&%%&,C&%)*&&&'$\
+npc3571_gossip34:60 $)/.&$%+$-$%+%%+#&),?$&$&$($&\
+npc3571_gossip35:48 #-&''%-%%-%+$),B%&&$&$%+$(*\
+npc3571_gossip36:43 $%$+&&$.%$)*'(,?$&&(%(%'%\
+npc3571_gossip37:45,70 !+*+%&$&+*(-,?+&$%%%&',>$')'$%%$\
+npc3571_gossip38:43,76 #$/*&-$$&'#%&$,F-$&**$$'%,D%&&%%%'\
+npc3571_gossip39:44 #%%'-+&))%'#$&$,D$&'($%$$&&\
+npc3571_gossip4:51 #%%-)%(%)%-%&&%($&&$,<+.&&&$$%%'(\
+npc3571_gossip5:24,55 !%'(%)',@%$&%%:(&%$,@&$%$%&\
+npc3571_gossip6:43 #$*;)(%($$+$,E$%)$&$&$*$%%)%\
+npc3571_gossip7:34 #-$&''-%%),>%%%'$%$%$$%'\
+npc3571_gossip8:39 #)-(*%&%&),F)$%%&$(%$$'$$\
+npc3571_gossip9:14,38 #%&#,@$((&&%,C$&$%'$%&$&$%\
+npc3593_gossip1:13 !,G&))@(&&\
+npc3593_gossip2:38 %$&&&%.*(),E$''.%&*$-'$\
+npc3594_gossip1:26,35 $%&&.&,D,A\
+npc3595_gossip1:0 $)&'.\
+npc3595_gossip2:36 #&-$=&%',G'&%)%/\
+npc3596_gossip1:0 $.%%>@\
+npc3596_gossip2:0 $$*)$='%\
+npc3597_gossip1:67 #&*(()&%&&'*&;%&)@%,A%-%&((+(-*'+*&'\
+npc3597_gossip2:17,56,100,143 %*%,A$&%&&:&#&%.%(,=%&$$*)&%'$&)(&&(#,<%&-&(*&()%+%,B$%($(&'*)&&\
+npc3598_gossip1:12 #,D%%(/&%$\
+npc3598_gossip2:32 $$%&&$*))(,?$&&.%&*$:'$\
+npc3598_gossip3:11 #,C%(/$%$%\
+npc3599_gossip1:62,84,118 #($)+$&%/(-&.&%%'(,G&$&',K-$)&(),L&&%'&\
+npc3599_gossip2:36,46 #&$&G%,M,A\
+npc3600_gossip1:0 %-'':\
+npc3600_gossip2:34 #&-%>&%',A%'%'&+\
+npc3601_gossip1:49 #(&-<%&(:(,K*+))\
+npc3601_gossip2:0 %$.+%F'%\
+npc3602_gossip1:17,53,107 #/$,?$%$&$/%#&$+%',C$%$-$$<(%@$/'$$,A'(\
+npc3602_gossip2:49 $%*;++$$F,E&$$&%#-&*$&'C$%&()%$*%*&\
+npc3602_gossip3:36 $%(/%+%%*,D%$$&%#)%'%&&:$$&&)$%)$*&\
+npc3603_gossip1:56 #$+(&$%'$'%*()-)%'%,C'..%)*%>')$\
+npc3603_gossip2:11 #(,=&-%.%((\
+npc3605_gossip1:35,72 #%'$&'/?,B))'($$&*)',@>'%($)\
+npc3606_gossip1:0 #++&:%%%&%%)%)\
+npc3606_gossip2:30,60 #$&++#%)%,B&%((%/$%%,>(%=$$:.$\
+npc3607_gossip1:73 !&)*B'%&'%()%(&&*$%<%,G%%&%%%*&\
+npc3607_gossip2:0 !$%&$(')$.=%(&'%&%\
+npc3615_gossip1:0 $))/%*%*-'%*=\
+npc3620_gossip1:0 $+*(D%'&*&%%'\
+npc3620_gossip2:0 &'B&(*:%(\
+npc3622_gossip1:0 $*)(/&(%*'&%*\
+npc3622_gossip2:0 ''@&)(:&(\
+npc3624_gossip1:0 !'&'>%&%)%%%&\
+npc3624_gossip2:0 %%B%((?%&\
+npc3628_gossip1:33 #:%+/.,?&'%'&\
+npc3678_gossip1:16,33,66,84,134,184,205 #%/%,;&(%&,=%.+$(=,@%)%',>$&+%$$.B%$'&&$*,?%-*%/(&%)/'$%',>(&)&)%,/&&%(%).&$=&$''$)%:\
+npc3685_gossip1:24,96 !*<&,A(&#)($($%)*$@()+'''*,G;(%A&&$-&$/&%$*$'/\
+npc3685_gossip3:27,121 #*%()%&,C$:%%*C%%%%+%+&-&&C?&'+(,?)&*&)).'%&F$*('&)%#\
+npc3688_gossip1:0 #)('/&'&*&'%(\
+npc3688_gossip3:0 (';&)):%'\
+npc3690_gossip1:0 $$'((&+)&*B.%&*<')%\
+npc3691_gossip1:0 %$((A%%%&$($;''&&$*($&(&>&(?*\
+npc3691_gossip2:0 $%&-:/%%<%%%;\
+npc3694_gossip1:36,122,190 &')&<(%,H&$%)$$<+)%*G&)%&&*?&('$,@&&/$*(-&'.*;)%(%&*,>$(%%%'%&'&&$$\
+npc3698_gossip1:0 #((&/&(&)(*&*\
+npc3698_gossip2:0 '&D%'(?&*\
+npc3701_gossip1:0 #/F$%<\
+npc3701_gossip2:72 #%$'+*<%$)'+-A&$*%$%'$,<''&(\
+npc3702_gossip1:0 #)>$$$*&&&\
+npc3703_gossip1:0 #&/B&&(A%&'.&<%'\
+npc3703_gossip2:48,101 %$)%&&)A'*&.,@&%&$+'$%<+%*)+,C'*(/\
+npc3703_gossip3:26,79 &$%&).,A'%%*;%$*E+$%,D$&)'&+%\
+npc3703_gossip5:37,123 #(')((*;$,?&>%&%)-(-))=.&-''>&,D&'(\
+npc3704_gossip1:24 $;)(,@+&B\
+npc3704_gossip2:34,72,116 $);&?,D(*)*&'&/+,:*+&'*$&-&.,E&(**)\
+npc3706_gossip1:27 $'%*@,>/'<&$-&%/%\
+npc3706_gossip2:0 %&'(((%*'%'/?%)&''(\
+npc3707_gossip1:28 '&%+/,D+$:%$*&$&$\
+npc3707_gossip2:0 $&%&%(&(&$$+>%&%&%(\
+npc3836_gossip1:21,54,65,82,118,136,155,163,165,196,275 ##&'%'%,@/%'$%&$%&%%),=,D&&%,C$')%$%%'$+$(&&,<%%&+,>$%&'$,C,<,'%$%&&%$&$&.,@''')(&'.''-A&(=&(%%',E%(&&=:%'(&%''$\
+npc3836_gossip2:18,52,99,139,159 #%%,I%%%')%)+',D%(&&)$%&$&)%&*&$,H'*&(.%)),K%%)&,D$%(%'$&*>'%%()\
+npc3836_gossip3:88,113,153,193,214 ##)&%)%;%$$&&$-&%*%-&A&'&&$&%%*,A;%,N(('$(('(+(,E&'$'%''%*&(&,G#.$,G%%&\
+npc3836_gossip4:29,49 !'$)%&(&,H(%%,I%%%*%-'&$\
+npc3836_gossip5:28,74,88,104,145,167,189,211,218,251,323,386 #$'&%(*,HB&&$%&$$&%&+,K,I&'%,B%&)$$&$(%;$'&&,A$%'),H$&&'%,F,X,;%$&&-%%%$(:,;('&)(&*/%'*=%';&(%%',?%((&EB%&(&%''$,J$&&(&\
+npc3838_gossip1:0 !%-%'$%D%&:;**./%\
+npc3841_gossip1:43 #%:$%)<.&,H&%$)%;$&*&'*$(\
+npc3845_gossip1:21,80 #A,A'.+$$&:)$*'$%-.&%,@*%%&'%;&%-\
+npc3845_gossip2:17,69 $<,>%-)%#&.'%)&$$*-%%,?)%&%&%+&%-\
+npc3848_gossip1:44 $('$'%+&(&%*(,G%)$&$&$&$%)$$:&%)&$')(%.&\
+npc3849_gossip1:14,35,125,191,216,238,271,312 &%,A*$'%%',?(/-&%&(:$%:$&$(&%?)/A+%',*%'()***%&/%%%:&%-,I%')$(,H/&'(,?%)*%)&+%',?';$&'%'%%-'%,@+%&(%'(%*&)\
+npc3850_gossip1:14,36,109,144,172,227 $$,D%&-'&&,<%*(&%&.%<+-&&-'%;,K(%%'%%)$(&+%,>%(+''',D%+$:)%'*%..$&.,>&.A*%&*&(\
+npc3881_gossip1:0 #('&(\
+npc3885_gossip1:35,73,117 #$&'$+(.$$',B$%$*=$$%&%&%$),=&%%%($:<)$%%%%&,/&(&$'/%&$$.$&\
+npc3890_gossip1:0 %$&+D&%$'+(=((:\
+npc3890_gossip3:21 $:,H%%(&'%%($;\
+npc3934_gossip1:0 &'%*%%?'(-.\
+npc3934_gossip10:0 #%..'&+$%;/<&=$%\
+npc3934_gossip11:0 #=*&&.D--&;\
+npc3934_gossip12:0 $>*&&*$%+&%.A)&+&\
+npc3934_gossip13:0 #&==&*''+.%\
+npc3934_gossip14:0 $<-&%*$&++)$%E$%--$&\
+npc3934_gossip15:0 %@'&-&/(\
+npc3934_gossip16:0 %.<*%%.:%>\
+npc3934_gossip17:0 #<+&%+#&*.)$&:$(()$%\
+npc3934_gossip18:0 #=%:$%+%%:+%X&&.&\
+npc3934_gossip19:0 &<''-$&+:-%%\
+npc3934_gossip2:46 %.&/'*&*%*&,B'')(*<(&(/&?%+*&\
+npc3934_gossip20:0 #&/%@%/%%??%&<\
+npc3934_gossip21:0 #>.++--%%<'.+%%\
+npc3934_gossip22:0 #&..&&-$%+%$)*$-*%\
+npc3934_gossip23:0 #&:&-@:&/\
+npc3934_gossip24:0 %%/*%F-$'+C%&-$&\
+npc3934_gossip25:0 #&-&@)&I&%&/*%:.$%.\
+npc3934_gossip26:84,179,247 #>.;$$.$;:+'-(.)&,I?.'*&%*+%%:*=(*%/)$:-,B*>-&%/A:&+;&,?*-%('.-%*$%+E%'.&%.%$%(&&.(('*%&-\
+npc3934_gossip27:119,221 %(%.*/-$%)?&).%(:%%-@%&*%+-''+,B%%+%&+&:%*>%((++-$$)$%*-&''&($*,<:*%&%*(&@+(&F@.&\
+npc3934_gossip28:91,186,287 #G$*'-*A:$-&;.*&)$%,F-%(&%-/&/-%%@%*..'.$%/-,;(/:+$;A')&-;/($+&;.,J&%((;-;.-$A..&.$&-\
+npc3934_gossip29:139,242,273 %;&&..'&:*&-)%+B':+-%*&B/&.%+;,B&@.%A*-*$%+<%*+$%($%B.,G&)+&(-%,@*('>*-$-$'-$/%%+)A\
+npc3934_gossip3:0 #%':%@%%(\
+npc3934_gossip30:107,178,271 #=)%:-&H=)('$:.:%%).?,@?&*<+%*-+%*%.$%-,>-%.<!/.'(++/&.&.-&+&,H:*%'*;E'+&=*&;\
+npc3934_gossip31:81,221 #&=&$C+F++&-.%<,><('.E&;%*'+A:C=&$/$%*=;$%,UC&I/(;%$*%>)&<<'&*&'+.%%?/\
+npc3934_gossip32:70,162,207,255 #-%)$&?&=;**&+%+,A%/*&C&')$&*'')<:>..%,?%:''-(>%(',?%+$(.H%&,K<+'.%&?/G&(;&&>(*%%/&';\
+npc3934_gossip33:112,199 $;&)A>''%--*&O(%&-:'+,L%$.+$C*-;(%<-%$->),A(%+*D(+:@$%+'(%(:$%/*&A(%*-);--&('-;'<\
+npc3934_gossip34:44,146,215 $%<)'%*'-&,H%%-$&+.)&)<&-<&/(%=%%;.,I%<%=&(;>>%/&,D'+((''<$::$'.+.&)&\
+npc3934_gossip35:85,179,237 #.&%*-%;?;.$%:.)$&/,@%=;=-%;'%*?&($'(*-'+),>:C$-/'.&&+,E+$'-/;(&%?+'<-&+:&&:+&)%*%<'%.&.\
+npc3934_gossip36:46,146,226,290 #;'%$%*/+*,G%*B%&.+%I%&+.:+%&F,K.+'.$&)/:C-&@+,C%%(&*'@&;/*$&-%),=(-&@%&+*.+(%-)^(&.&&.\
+npc3934_gossip37:73,153,244 &;%'..+&&***&*(%*,I;?$%:':-&;++C%,B.)&%&:)%);$+&(?:$%/%$/,C*+%.%%-+%/:/=&.$&*$'*=;(-=%+\
+npc3934_gossip38:90,219,246 $)B+%*%&;A-%'<>&+,G+.($%:--J%>$-.%/*%?&'%';$,Z*=%*&)%,':-(>&%(+&&+A.>\
+npc3934_gossip39:101,218 %(&.)%%-'D)<?)-%%(&*':%,F='.%*%/('='-%)')%==('&&-%+&:,?/&/<%%:B>&&'):&-.\
+npc3934_gossip4:50,105,155 $$&'&.%B%())&,C(%'('-)B')$+$,A&>%(*$)=%&%*(,;'&%)%='*+\
+npc3934_gossip40:94,153,204,281 $'$-*)#)%++)%&C-&((%)(*(+%,C&%/(.&+&/&-$&)%,B)&*$*&+%*&&<&%-,+&.//)+$%::&+&**$,O&(@%..&-&%+*\
+npc3934_gossip41:202 #%*-))%-*&:<&+%&-+'.'>(:=%-'$%@-+(/$&)=%(*$%-/$%.;,C=%&-&'%&+*@;.<)%('<')%*%;/&\
+npc3934_gossip42:127,217 #+/.)*&%/*&)'F'+)%>(&%/):(-.,F+$'/%%*-$%>*$%-<*:%&>+,;&.+::%(/)'*&.:=&:B.?':\
+npc3934_gossip43:153,185,328 %(%+&+D&*$/$'+**)'@(D&.+$&&C&(+%%:%*%,D*.%%)*),>&-.%(:'&./.*&%:>L&#<&.F*(+:,E&(.&*'A/\
+npc3934_gossip5:62,100 $*-&+/%-%'')+-&),>(*&-&'#*&,F.$&'+-&<'$&*(%'$*%\
+npc3934_gossip6:49,114,147 !%&'(-%;&+**%,C'$((&%(':&)&&*-$(%(+,>+*'?%(&,/)&%)'/>&\
+npc3934_gossip7:52,118,154 !&%')-&;(++*$,D&$('&%((;')&%)-&(%(+,?-)(?&)',;(&%)(;=%\
+npc3934_gossip8:0 %>.'%+*&.+%&+)\
+npc3934_gossip9:0 #&?&'/-C%&-&\
+npc3936_gossip1:46 $%-$$.'(&%'-%%,C'$'.'.$F'*&((=$+'*<%*%*&**\
+npc3963_gossip1:0 &%<-$D'%\
+npc3963_gossip2:0 )&-<%$/%='+\
+npc3964_gossip1:34 %M,O%'('&)&\
+npc3964_gossip2:37 #.%&&:+,K%%(+$''<$&:\
+npc3964_gossip3:59,120 $(=D&%&*(;%,I?)%*B%%<-$,N&'(&*%'+\
+npc3964_gossip4:54,93 %)+C'$'&)%+&,J'))-%))*,D+%-(*F$%@-$\
+npc3967_gossip1:28 $(%)%')(,>$-$$%<%*&/$$+(%$(()'\
+npc3967_gossip2:28,61 $(&)%*&,C'%-$$/)$,E%'*&$'-\
+npc3967_gossip3:34,76 $$'')$&(+$,D%&'%$&&.$%/)$,D&(%$$+-$\
+npc4087_gossip1:13 #,F%()<'%&\
+npc4087_gossip2:38 %%&'&%.+)',C$&&.&&+$+'$\
+npc4087_gossip3:15 %,G'(<%&%&\
+npc4089_gossip1:10 !,B$%(:&&$\
+npc4089_gossip2:37 %$%&($*)':,B$%&)%%($.&$\
+npc4089_gossip3:11 !,B&(.$&&$\
+npc4090_gossip1:0 $-''=\
+npc4090_gossip2:41 #'.$A(&&,K(&%(&*\
+npc4091_gossip1:0 #)&%/\
+npc4091_gossip2:29 #&*%;&%&,>%%$&&+\
+npc4092_gossip1:0 $(%%/\
+npc4092_gossip2:34 $%)$@%%%,G%&$&%(\
+npc4138_gossip1:0 )-+*%?'$\
+npc4138_gossip2:0 #&&%'$&&\
+npc4146_gossip1:0 #*$$:?\
+npc4146_gossip2:0 %%:+%:'$\
+npc4155_gossip1:26,83 #+%$($,K%(/-%+--&:,M%&*&$*%-\
+npc4155_gossip2:26,76 #-$$($,J&(/+%*-+%:,D%()&$)&&\
+npc4156_gossip1:62 #&(+'-&&&%(($'&&+#&*%,C%$'$%%*&\
+npc4156_gossip2:0 #$&%%'')%-/$)&(%%%\
+npc4156_gossip4:0 %$%'&*\
+npc4159_gossip1:21 %''.,>%<&%<%*\
+npc4159_gossip2:17,40,93 #'-,?%(/,F$:'+%<*&..%,C&%)%(>%&''(-'\
+npc4159_gossip3:28 !'&:')&,?=$/B+'(%.%'\
+npc4160_gossip1:62,106 #(-(%)(/')$(*&&&%),D&%(+&D&+%,E$/(:&(\
+npc4160_gossip2:46,108 $%%)&-'&$':,N$&/>%;-&-(-,N&%%->-%&'%\
+npc4160_gossip3:62 #).$*/($&<)%&-$%',D$$B*.@%(<&'=)&\
+npc4161_gossip1:18 $+*(,.%'%\
+npc4163_gossip1:28,37 #&%'>',A,A\
+npc4163_gossip2:21 &;(,>'&&\
+npc4163_gossip3:45 %/'<-'(&&',B%%+&-\
+npc4165_gossip1:0 %$&'G&+&*B&<'<%+\
+npc4165_gossip3:102 &&%A((&&%<:&):%:';((&*+,K$(*($&%\
+npc4193_gossip1:25 $.-$(,?%C(/\
+npc4193_gossip2:34 #$$($$$)%.$'%,A%%&%&'\
+npc4193_gossip3:26 $$%%(%&%&&,?%%\
+npc4200_gossip1:0 #*%)$;%':&($O)/-+\
+npc4204_gossip1:31 &%&.*(,G\
+npc4205_gossip1:0 $%*)%=&%\
+npc4205_gossip2:32 %-$%;<,>('%+\
+npc4210_gossip1:0 !+$$('B%%%&'%(\
+npc4210_gossip2:32 $'&:$/,F%&'&$/\
+npc4210_gossip3:42 #(+$:%$*$$/,D%'*$%&$'&\
+npc4210_gossip4:0 !*%#.F&%&&)%(\
+npc4210_gossip5:0 (%&'&&&\
+npc4211_gossip1:48 #&:-/='(',D%%&)%/)&-$%\
+npc4211_gossip2:0 %&&%'%)+)%$B&$'&%($'*&*%\
+npc4211_gossip4:0 %$')&$:\
+npc4212_gossip1:24,60,116 %%*%+%,?'&'?'%*&,B+'-:&;%$.),P)B%'('$\
+npc4212_gossip2:35,90 #&&.+'+%(,>+(')'$$<&)%%+(,I'(%G*(%(\
+npc4212_gossip3:60,93 %%*%('$+''+:(%('&)&,<)'.$:',C%&(%%+&\
+npc4212_gossip5:33,84,112 #&''&(')(%,A+'&+<+'*%-$&,?+%($+%&,A(&&;)-\
+npc4213_gossip1:39 #%%;$')&)%'&%,>&'%\
+npc4213_gossip2:25,58,89 %($%<,C*&+%$>%,?(&(:#&*$,A'&&/$&.\
+npc4213_gossip3:33,69 $%&''(%>,A&%+%&?-,C+&\
+npc4214_gossip1:0 &$)('-\
+npc4214_gossip2:17 !/(,='&)\
+npc4214_gossip3:50 #/'/+'*&(',O%%+$?\
+npc4214_gossip4:26,37 #%%&;%,E,B\
+npc4215_gossip1:0 %#'(&*\
+npc4215_gossip2:30 #?&,R%$%\
+npc4215_gossip3:39 $-&.)''%%&,E$%)%;\
+npc4215_gossip4:22,32 !%$%:$,C,?\
+npc4217_gossip1:0 #++)%$=B\
+npc4217_gossip2:17,54,130 #-&,?$'%&%*'$&&/&(,/'&-%;(%:=%%(*)*=(,C((=.;*&)%%=&\
+npc4217_gossip3:18,48,98 &-%,A#&$&$)$$%%-%(,+'%$;$%.(%;%.&(,<)*\
+npc4218_gossip1:29 #%.%/%.,;(.)*:*%%&$@&$<\
+npc4218_gossip2:18,53,106 #.%,C#%$%%/%$%%.%(,<%&+$+&$:/%%&'()(&,-?)..@*%+%%:%\
+npc4218_gossip3:0 $%-$;%;\
+npc4218_gossip4:19 #;%,B#&$&%;&$&%+%'\
+npc4219_gossip1:44 $%/&@(@,C'<(+@.*'&$?'$<\
+npc4219_gossip2:46,91,168 i:(,:$&%'%;&$&$;%*,C(%-&-*';=&%(())>+,@*(/;A++)&%B&\
+npc4219_gossip5:0 $.();>\
+npc4241_gossip1:0 '&&*-%.&D&'';%&\
+npc4254_gossip1:21 %$'-&%,<\
+npc4256_gossip1:50 %$((;.(*;&#,E'%'(:+))+&$\
+npc4258_gossip1:59 (&(&()'%)%%)<)&*,C+%D(&'&'$&);\
+npc4258_gossip2:36,86,135,210 $)&%(%$?&,D*(%F;%),O:)*&-$$>$),G(*)(%)*%($+&?+@)%,E*-'%(;\
+npc4258_gossip3:67 ')-@&&')&%='*'%&&,C(-@**&'/@+'(\
+npc4262_gossip1:33 $%&/-&.,A;++$;$%&'&)($%-\
+npc4262_gossip10:62 #%&$'(?%$%&%(%*.$$-,H%%#?$%(&B$&&%$%%+\
+npc4262_gossip11:38,105,121 #%%'(-(&&*,G$&%.(%%&$)'C%<$%.,I$&(',;/$%*%&\
+npc4262_gossip12:45 #%-*#*&%$('$((,G'&$$+$$/A$$&'%&\
+npc4262_gossip13:31 #.%$+$)$&,C'&$&'&'$$/>%&*'$%'*&%*\
+npc4262_gossip14:24,48,61 #%)%*-,<$)%*+,A&,C'&.#%*'$$*$$:#%**$\
+npc4262_gossip15:72 #&$(%)%(%)$$?'&&*'%+-%%,G$&'%&%*='(-$$/\
+npc4262_gossip16:48,86 #/&*($%/%)%+,G$&*%%&#+%#%($,G'&%$$-+&&*&%\
+npc4262_gossip17:16,38,104,133,140 #&,H'*&&,C-%&%)%>&)%(;.$$:,D#&&&($$*%#&,@%$,-'%&\
+npc4262_gossip18:32,76,116 $$)%-)%%$(,A()(-&:&#%/,B%&$($/)+$%&&,B(#%&+$':')&)\
+npc4262_gossip19:29,35,59,74,87,112,124 #&-&*%',E,.%%$%%$&,I)&,@:&,*&&%C'+,&,D<&/&$$:\
+npc4262_gossip2:23 $(+)%,?;$%$+%&+>$$&+&$(&$$.(#%)$%\
+npc4262_gossip20:56 $-')%'..%'(%%),L&&%&''&$%/>%%&'%&%\
+npc4262_gossip21:24,69 $#*/%,C%$&)&/<&$$),I%&%&($%(%*%\
+npc4262_gossip22:18,43,66,86,119,152 #%'$,E&.%(%%,A%)$.%$,@%)$*&,=%'$/%'%$),E'&*)$:$)%',+&%&-$$/+$&@$%%+%%\
+npc4262_gossip23:35,99 #&$+%)$()&$,D%%%)$($=&&%%($%&%/''$,J$%&$&$)&$&$'$$)A'('-$%:\
+npc4262_gossip24:61,116 !&$+%*B%&'%%(%+&',J)%)$'=%(&&#:$($%,I$&)%$$:<$:\
+npc4262_gossip25:0 $%%%-*(H%&%&%(+\
+npc4262_gossip26:29 %$&)$$%.,E#%&%()+%$=$&')%\
+npc4262_gossip27:0 #%&)-$&+($$'$D'($%*$%*\
+npc4262_gossip28:42 #</&'&+$&,I(&&$-A'%*&($$-)$\
+npc4262_gossip29:56 $#&*%'$-&$$%))A$&),@$&(%$$:)$$:)#\
+npc4262_gossip3:24,66 #%$:%&,B%)%$.&'$'%$'$,L$&&%&%(%)@%%'%%-\
+npc4262_gossip30:0 !&%'%'*&(:%&#'%=$(&.($&%%:C%(*%'%$*%\
+npc4262_gossip31:0 #&%#/+$$.&&(#%)$\
+npc4262_gossip32:44 #$&)'(%%$%&)(%&,J$-#$/+&$(\
+npc4262_gossip33:74 !'$>.:%-*@$(($(($(,E$%'%#$+/$%+\
+npc4262_gossip34:31 #%%*:%'&,D$'='%(\
+npc4262_gossip35:79 #'$/%&'**%&+%*$&+)(($*$,Q#&'%&%$%)&F%&%&'&+\
+npc4262_gossip36:62 #&'$-$A&$#.%+$%+#'+,B''B')#%'%'\
+npc4262_gossip37:28 $$''%%%&(%,A%&(%+;#$-\
+npc4262_gossip38:38,72 #%+-(&$%($*,B&%%%&%('%(*,B%*'%*&#$+\
+npc4262_gossip39:17,48 $)%,C%)'$-),H%'%@%%)'$(&'%*\
+npc4262_gossip4:68 #.''%$)D%-#$/+$/,I%&.&*%$)\
+npc4262_gossip40:95 $(.$&.$%-?$+%+)'*-;%+$$.,I$&''%%')+$%**$\
+npc4262_gossip41:60 #$%+$%%$:%%%(&$.(%.&%,D%*%$'&&$$/;&&%\
+npc4262_gossip42:38 #%)$%)&(%%-%,E'$&'/%=%%*$')-$$(%\
+npc4262_gossip43:37 #$$)%&($$%$)%*,C&*#%.-&$/='$.)\
+npc4262_gossip44:0 #$%(-$$-*'$B%)&)%*&)%''%($)\
+npc4262_gossip45:0 $#&)&$+%'&@%#&'%#%+'@$.+$$:*%(\
+npc4262_gossip46:57,100 $.$$:/%%&:&&&-&,D%&+-=&%+%(,@#&)%%@%&)'$$;\
+npc4262_gossip47:67,134 #(%)%'%'+%&'&>$+.'(&,C'$/%?%&&%%$+(/&(&+%,C''%#%:\
+npc4262_gossip48:64 !%%&&#*$'%&=&*%*'%&#,U#&..&$$:+%/$%\
+npc4262_gossip49:29 $$)/&.,A'&.#%/>%'&(+\
+npc4262_gossip5:20,49,77 #%%'),A&$&(()$$,G++&&&'$,?%&(&*%%;&$$:+$.\
+npc4262_gossip50:48 #$-%*%*%$:%.,K'&%$$)-$$=)$\
+npc4262_gossip51:38,82 #%)&&-+'%*,B%%%+$%%&*($$*$+',?'(%''%$$;/$%+-$\
+npc4262_gossip52:58,127 $%<'*$$(-()%/),H$%'%%'&%.-$&C%%*.'(,G'&.$$/+%)E%(\
+npc4262_gossip53:51 $$)$-$%*)&-.$$+,B$%%'%&&$$%)$'&&$#%\
+npc4262_gossip6:13,49,71 #$,C%%$(%B$(%.,/%&&),H($/'*$%($%($\
+npc4262_gossip7:46,91 #%'*$**&'%&(&%),B&&%*%*('%%)(,J$&'&%<&'%&$$/\
+npc4262_gossip8:57 $$)$-$%+((.:$$+,I$&$($'&%#%+$'&&$$%\
+npc4262_gossip9:57,120 !%/(%$'$&.$$((%.),I'%+;#$+>%#%'%'%%&.,F(%\
+npc4265_gossip1:20 $*$.,>'%'$%(';&-*\
+npc4267_gossip1:0 #&&%'%\
+npc4311_gossip1:0 #&+%-'&&\
+npc4314_gossip1:53 '((&*))%)&=-,C)$%')''+&?'&\
+npc4314_gossip2:0 $()&*')\
+npc4314_gossip3:46 ^')%',E&&'\
+npc4314_gossip6:0 #)';)-\
+npc4320_gossip1:0 #('&-$&&)&$%'\
+npc4320_gossip2:0 '%A%'(.%&\
+npc4321_gossip1:0 %(&')'\
+npc4407_gossip1:0 $'&%'%\
+npc4419_gossip1:0 #%**)%'%;&$*&#($&#&\
+npc4419_gossip2:20 #&''-,<&\
+npc4419_gossip3:14 #.,=+%%.$'/\
+npc4419_gossip4:57,82 #)(''$&('$%+/&%')'$,B$&'*)$&,>)'%%$\
+npc4429_gossip1:49 &%(%%($&%(%%*)$%(,F)$.'+)$'(\
+npc4429_gossip2:23 #'+$%,F%$&''/&+&\
+npc4429_gossip3:39 %($&.'($+(,E*%%')$$*$\
+npc4429_gossip4:22 $*)&,D)&)&())*($&':$$%<*)\
+npc4429_gossip5:0 %%%(&';-/()'%\
+npc4429_gossip6:9,57 #,=-'*%&(;&%(&$&,E/\
+npc4429_gossip7:43 '$('.''&/%&*,='(%=%&(&\
+npc4430_gossip1:0 #':@)%%'&$<'*)&%$&(\
+npc4430_gossip1_f:0 %&:@(%%&(%@&(*&%%&)\
+npc4430_gossip2:0 #)*%+#-(&:--)\
+npc4430_gossip2_f:0 $'(')%-&&&+*.\
+npc4430_gossip3:37 %&-$&+%%*+,@(&.%./&%+&''(\
+npc4430_gossip3_f:41 $%-$&-$%++,I&&+%/<'$+%%''\
+npc4430_gossip4:11 #,C$((*;%$'&+'&'\
+npc4430_gossip4_f:14 #,G&().B&$(%+)'+\
+npc4430_gossip5:0 $)?&%-@&*)\
+npc4430_gossip5_f:0 #);%&*=&;(\
+npc4430_gossip6:12 #,C&'()(\
+npc4430_gossip6_f:15 $,J&***)\
+npc4430_gossip7:0 &%$)%%.F(:*-(*+*\
+npc4430_gossip7_f:0 #%%)%$-H':(+((+(\
+npc4488_gossip1:45 %).+'-+&*&,A'&('<\
+npc4489_gossip1:20 #=,C%(+$''&\
+npc4489_gossip4:0 $(.%(%=A'$'--&%?+%;+-(\
+npc4501_gossip1:47 &%*+*G-),?&(<%&(&+%@'.\
+npc4542_gossip1:27 $%<%+%,?(-\
+npc4542_gossip10:n24,56,80,93,111,142,198,227 $$<),B--:($#,C$-:$$*,/%%,A%%)$,B$'*&'&)$$&,?'%)%(%&)*&(A-$%,C$'%%<.,?'%)\
+npc4542_gossip11:n31,38,86,114,128 #*-;)&,>,=%'$$?*$$*$..(,;)-&*&,E$%$'%,:(%%'%&&&%$&'A$&*%@.%$&:$$\
+npc4542_gossip12:43,83,131,148,156,168,184,201,223 #$&&#%&$(($$+$%-*',:%%=&'%**$$)),-%+'+%-&/.-,A%&&&,A%($,&,G<&%,-'$%,C%'&%'$,D%($.\
+npc4542_gossip13:48,83 #$'%'$%:%'$&%*($%(%,>%)'&&$*-%%',<&%%%\
+npc4542_gossip14:25,36,88,132 !%($+%%.,;$%,=''*$.$&$*%;$$''$,D%(&$$.$&*$?$&*,:%&-$)&$'$-%--+$'*$+%*$*\
+npc4542_gossip15:16,62,84,105,165,193 '-%,<'$$*$$';$'%'&$%+,?%:&,D%&$'%'%%,=%#%&*$('%&?($&)'%'+#&,>&(&/&'%,>;&((-\
+npc4542_gossip16:34,50,67,96,132 #&(%%'%%%$&($),=%*(%,.$%%(&,>'$)&.$%%,B'$&+#&)%('%%&,=%%($%$&$&&--).'-*\
+npc4542_gossip2:21 #%;&',;&(%%)#&&+$%('@*'%.\
+npc4542_gossip3:49,126 %-&)=$($$+'#%),B#($.($>+%%*&%&:&(%;+),?%$'$'$\
+npc4542_gossip4:71,107,156 #$&*)?':?%+=&($,G$&<%<&%-,=&>&/:&%'/&&,>$%&(%%($$*A)%$)$>%'$\
+npc4542_gossip5:36,93,188,206,230 #$@%%-$$,J-+%(%;($&=)'*$$),/%(*$<*%&&'-&:%*;(%'$%)&%(.$$$%'&,.%%&,F%&($-),>*-('\
+npc4542_gossip6:33,67,99 #&(&$*%++',<$(.($'%:,A&(&$)%%)$$($,=%'%+$&&$$)$%+%&';%(\
+npc4542_gossip7:n33,107 #./<,G-$(;&%'%%+-'+&$-*$+$$),A$&&)$&)&$)$%\
+npc4542_gossip8:n59,74,99,112,141 #+/:*$&=.++,E)$&,>#%%-'*,A#'$,>%%%(%-'$($$,;&$)%%%$.$'\
+npc4542_gossip9:22,110,152 #-%%.,=$%*($:)/-((%<%;%)*&&&$$($&&,=&-&-&$.%'$'$$',<\
+npc4551_gossip1:0 %/A);-\
+npc4552_gossip1:0 #+%$((A&%'&(%*\
+npc4552_gossip2:48 !-/%>%$.$%=,>')@$('&((\
+npc4552_gossip3:44 !/%.+'(%$<,C&'(*$&%&)\
+npc4552_gossip5:0 &$'(%&&\
+npc4556_gossip1:24 #A&,D%$'&'%*&(<%%)&)\
+npc4563_gossip1:0 $''(%&G&&*'&%'+%&\
+npc4563_gossip2:0 %**%()($;&.&;\
+npc4564_gossip1:0 #&')%&N&&*(&%(;%'\
+npc4564_gossip2:0 %%&(*&-%%*%(\
+npc4565_gossip1:0 #&(($&=&%*'&%(-%&\
+npc4565_gossip2:0 $$&')&)$$)%'\
+npc4567_gossip1:16 #,K&&:.@%($\
+npc4567_gossip2:20 !)-,E&.%(%D%'+$B'-&-'/)-'\
+npc4568_gossip1:17 #,N%&*):$'#\
+npc4568_gossip2:12 #&&,<&)$&$/$%(%/&)$*&$&'%\
+npc4573_gossip1:65 #'*.:(''&&(($(&&)$%(%,@)%(%&%+&\
+npc4573_gossip2:0 #&&%%('.$.<$&&(%%%\
+npc4576_gossip1:22 !/',I?%*%)&-\
+npc4576_gossip2:32 #&-%/%%),C%&*+&-)%.'\
+npc4576_gossip3:50 $$&.%%%)%<()&(,F%'((&*\
+npc4582_gossip1:55 #&&/%(H'>*,C(+&*%%;&&+/\
+npc4582_gossip2:30 '''(*,L''&(%'*\
+npc4582_gossip3:35 '%'-(;,G)\
+npc4583_gossip1:51 #%%+%(E%?*,E(.&*%&*%&(-\
+npc4583_gossip2:16 $$%'),/&&%'%(+\
+npc4583_gossip3:42 #:&:+&(&'',@%%+&:\
+npc4584_gossip1:49 !%%/%'F%>*,A(-%*%&;%&(.\
+npc4584_gossip2:22 $%&'*,C%&%'$'*\
+npc4584_gossip3:52 $;&D+&(&'',H%%+%;\
+npc4586_gossip3:0 !&**'*(L'''/B%'\
+npc4588_gossip1:80,113 #.(@%'$N$)+''(.&,L&.(%/,L%'(C)&(-%)(I(()&<-&\
+npc4591_gossip2:57 ')%:./-'.(+,D&&&+%/A$\
+npc4591_gossip3:0 $-<$>+&J/.&:&&(*'?%(':)\
+npc4591_gossip4:0 )');G(E\
+npc4593_gossip1:31 #%/*&$%,I)%&.&=&?&(**'/$%\
+npc4593_gossip2:0 #&')'A\
+npc4594_gossip1:30 !%/*'%%,F)$&.%<%=&))+':$%\
+npc4594_gossip2:0 !&'+'F\
+npc4595_gossip1:27 #%.*%%$,D(%&+&;&;%')+%.%$\
+npc4595_gossip2:0 #&)-(A\
+npc4596_gossip1:17,45,74 %)%&$,<(&+.%'(,/-(-(,H)%'/&.($&&+%&('\
+npc4598_gossip1:29 &$&.'&,I\
+npc4605_gossip1:0 '&+)'*.G+D'%:%*\
+npc4607_gossip2:41 #'%'>*'&;,A-\
+npc4608_gossip1:47 $)''=*'';,G+\
+npc4609_gossip1:62 #(.%&%@$%(%'(&*+&%-,;%%&&$&&+%+:%''*\
+npc4609_gossip2:31,89 '%'&'+%.(,.)'%.%'$(%%B&)&-(,>&&#=%'(&'.\
+npc4609_gossip3:48,109 )((.&(<%)%&&,@('&.%(%+%&A%)$)-,B+%$<%((&%\
+npc4611_gossip1:64 #&-&%%+%.;%)%+&-$%,F($&+$=$(((+%')%)\
+npc4611_gossip2:13,51,106 %,D'--$+&.',A$)(&:&'$''.$+$%(%,C()%&/\
+npc4611_gossip3:31,102 #&(&&%*%*',<('%*++'=%&%%(%%;%'*,G&%/%%&%%*&\
+npc4613_gossip1:34 #/$';*,G(&)\
+npc4614_gossip1:28 &%&/&%,F\
+npc4616_gossip1:22 %$''(,C')&+B\
+npc4616_gossip2:63,88 #%#)(&'$$(;$%%*$.-%($)$,=>)&$,@&'$-$$+'>#%<\
+npc4616_gossip3:47,82 #/:&'(&*(&&%'&,<''%-+*-,B)&%)%(&\
+npc4618_gossip1:0 `&(&&#(&':*-)\
+npc4624_gossip1:0 !'%:\
+npc4631_gossip1:38,53 '%&'-.'$&&$%,?(-,;()(%%.%&%$&--&*%\
+npc4730_gossip1:86,140,184 !&$*%+$%+''&%-)++%A%.%*'&,D'=&.)%.$%+%(,I&&**$:*'$&,K%%(%&'&\
+npc4731_gossip1:100,217 &&-$&*?L&&-((&(..C&',G*(&+/%@$'&?%('&'+>%&/%(+(&%%&-&,E@-&&;&\
+npc4731_gossip3:71,148 #&-=B)*/&>%+,K-&'(''%*$&B'&%/;&&,Q.\
+npc4732_gossip1:0 %%'(%&*)$(/-&%(.&)%\
+npc4752_gossip1:0 '%''&&+)%)>/%()=(*&\
+npc4752_gossip2:0 %&&%':%'(&D*$&(%%+?\
+npc4753_gossip1:0 %$&'%'*)%-;-%'*:%(%\
+npc4772_gossip1:0 %%''%&**%)>/%&()&($\
+npc4772_gossip2:0 $('%'/%%*&?*$&'&$-?\
+npc4773_gossip1:0 &$''&&+)$.)>/%&))%)%\
+npc4773_gossip2:0 $&'$&/%%/$&@*#'(&$+K\
+npc4885_gossip1:50,83,110 #)$*(+%)$('$%*$)%&,=:&%($%*$$&,>%-$$-%%.,/('*'*&&('\
+npc4885_gossip2:69,125 #/$$$&*$&(%%;$$&*$$$(=$$*$,>(-$%)&'<%%+'&%$$'%%,?&'&$)$>(%%($>$&$%%\
+npc4888_gossip1:24 $$'-%&,C\
+npc4888_gossip2:46 $$&+%%=%'$-%/,?&&$'\
+npc4892_gossip1:28 '%)(%%&,F(&$*\
+npc4894_gossip1:23 :*$&,@$$%(&.%$$&(\
+npc4895_gossip1:0 !'(&<&('($+*(&''()&&&'%)%(&:\
+npc4900_gossip1:24,79 %((%',E%&%&$:'>&&(&$'&#&,G&)@'*(\
+npc4900_gossip2:26,58 #-*($&(,;&&$$*&%'&&&,A&'(;&('$%;+$\
+npc4900_gossip3:50,82 '(-?&$''(%*%,F%'**$''(,B(%)'(A$$;+$\
+npc4926_gossip1:0 !&:+)$%=*%H&%>>(&<''(')(\
+npc4926_gossip2:52,86,125,242,284 #&?+)*$*(%&,O';<'.,?+@%*<,E&=+%'*%/G(*$'*-&G'%./=',I&(('&/&+&(/&,)%'*&=R)&&?$(=.D%@*/(?'\
+npc4941_gossip1:49,66 %('%--*>&($',?'&%/%,+(%/\
+npc4944_gossip1:60 %%*%=%&.(%.:)%,G&&(*&-%)$%C(())(%\
+npc4949_gossip1:38,154,202,266,283 $&*$%)%)$*(,D&'&*(@&$$&&&-$>&%&&'(&%/$'='&(&+%%),I%%&*('&>$%:&&%,>&%%*()%((+%:'%)&*&(,B/',>(%%&A'(@(&)\
+npc4949_gossip2:61 %%+*%'&%).*')-$,N'$;-.%(@&&)=&*&\
+npc4949_gossip3:96 #$&+%$'/$%(:&/*%+$%*>&'%-$;,G'/%(*@(\
+npc4949_gossip4:11,77,135,172,221 %,@%(($%'/&'-%-$.+%$*$$*,=)-%&*-$%)*$@+,E%$%)&'+..$&,;%-$$-/%%(&(%.%,A&'/&%(*&.%*&-//$%\
+npc4949_gossip5:59,103,144,184,258,317 s&(%*+,?&%')%-%-%.%*,?'(%+%*$&**'%,A'-&%.(:&$/,*=%*-('=%'%(.*')&'*%,?%&&')&*'($)%-<&.$(,-%&&&((&'&\
+npc4949_gossip6:23,116,145,158 $'<&&,=$%&'%=%)$$*'')&%$;??'')$).,?+#'%*(&,C(,A>$%#(&:$%&&&\
+npc4967_gossip1:17 #(*,@%'&*(%&(-\
+npc4968_gossip1:24,91,128,191 $$(%$+,D$:%&=$&'#&$(%-B%%(&',@%%((%%%($$+$%,D#&((-'*)$$-$%$)%*))$,D)&%'(%)\
+npc4968_gossip2:39,90,116,151 #*%%$-(A(%,='%.&-%)/$%'&+%,A&;(&,F#&+%:$$%&$%,E(;>**$$($$&&$&$%&'$))$$&$$\
+npc4974_gossip1:33 #-%$:(/,?&&%&%&\
+npc4979_gossip1:27 %:(=,=-(\
+npc4979_gossip1_f:29 &:%>,B+&\
+npc4979_gossip2:26 #:(@,:-$''(\
+npc4979_gossip2_f:27 %:'>,<=$%''\
+npc4981_gossip1:0 #'*&B%$%).#%%&'\
+npc4981_gossip3:39 #()'%$-%.&'%,?-%%$&&\
+npc4984_gossip1:0 #)<*-/':*&%=):%;&$\
+npc5049_gossip1:0 $='%\
+npc5054_gossip1:64 $(<(%&'&;'%>&%-%,E%%'%*%(%)-(.$\
+npc5086_gossip1:0 $.=+<\
+npc5086_gossip1_f:0 %;'/=\
+npc5111_gossip1:28 !)';%(%$,<)/%+%+(\
+npc5111_gossip10:0 !%-.''-$$:<A$;$%\
+npc5111_gossip11:0 #;+&%.D.+&;\
+npc5111_gossip12:0 !<*&%*$%*&$/@)$)&\
+npc5111_gossip13:0 !&=;%(&$)>'\
+npc5111_gossip14:0 #@+&%*$$**&$%A$%*)$$\
+npc5111_gossip15:0 #?'&.&<)\
+npc5111_gossip16:0 #/D.$%.;$=\
+npc5111_gossip17:0 #=-&%($%-+($%<%&('$$\
+npc5111_gossip18:0 #;$/$$'$$+)$@$%)$\
+npc5111_gossip19:0 &:%%($%-<($%\
+npc5111_gossip2:41 #;&/&(%($(%,B&''&';'%'.$/$((&\
+npc5111_gossip20:0 !%.%=$.$$;)$$.\
+npc5111_gossip21:0 !.-(+--$$:'--$%\
+npc5111_gossip22:0 #&-*&%+$%)$$(:%+*$\
+npc5111_gossip23:0 $&/%)--&-\
+npc5111_gossip24:0 !%.)%=*$'-F&%/$%\
+npc5111_gossip25:0 #&+&>)&E&$%.)&-;%$.\
+npc5111_gossip26:79,170,232 #;./%#.$.B('+'-*&,E@+&*&$(*%$-+<'*$=)%/-,A+;*%%-?+%):%,E)-%&--*&*$$-D%(.%%.$$$(&%+&'%*%%)\
+npc5111_gossip27:115,226 %(%.(/)%$)>%)*$&:&$/?&%*%*.&'/,C(&=&%+&;&*=&'&**.$%(%$*.%&&'*%/,B**'%$(&$<('$>;-%\
+npc5111_gossip28:76,165,256 !F$(%+(@.$+%.-)$($$,>+&(&$+-&--%$A%*-.%.$%.+,;)/-+$/@%)%*/.'$(&=*,G&$'&.(.+*$?*)&<$'+\
+npc5111_gossip29:121,214,242 !<&$.+(%.'&*(%(:&>.+%*(A-%-&*/,/%<.%C)-($$*:%(*%$'$%>*,H%*+')+%,--(':--$*$&?$.$%*(B\
+npc5111_gossip3:0 '&':%@$%(\
+npc5111_gossip30:99,161,239 #=(%/+&C=(('$:+:%%(+<,??&*/)%*++%*$+$$+,.+%+-$?*'%*)+&*&-+%(&,?-'%'):=&*%+($*\
+npc5111_gossip31:70,178 !'<%$?)A))%**%<,?/'&*B%:%'&(;/B=%$-$%):.$$,;E$=+&.$$(%;($<*&%)%%*)$%-)\
+npc5111_gossip32:70,156,201,241 #-$($&?%=;)*&*&-,C&.)&A&(*#'+'')?.<--%,-&/)%.'.%'',E&)$(+B%%,G/+'.%%=.@=*<&';&)$%<&'=\
+npc5111_gossip33:83,162 #;%'>;%%%*+(&B&$&+.&(,<%$-)%B(*A(%:-$%+=(,.'%)*B)*.D$%*')%'/$$-'&@&$()'+*)$&&**&+\
+npc5111_gossip34:37,126,189 !%<'&%+%*%,C$%+$&*/($(;&.<%.&$<$%/-,=%?&;$&:>:$.%,E')('%&:$+.#'-+*%''\
+npc5111_gossip35:84,164,210 #.&%*-$<@;*%%/-($%.,C&/:;-#/'%).%&$'(*)&*(,<:?$+*&*&%',?+$&+-$'%%/.$;-%*.%%--$(%)$-'$.%*\
+npc5111_gossip36:40,108,189,256 #;&$$$(-)*,D&(=$&-(%@$%'+*'%$.,?+(':$&(.:D..C.,<&&)')'@%:/*$&+%(,E(*&=$&;+:*(%-++('/&&/\
+npc5111_gossip37:62,126,210 %:%&++(&%'*(%)($*,F.=$%*%-)%-(*B%,>.*&%%.)$*/$*&(?/$%;%&+,;*/%/$%+.$;/+;&($%)$&*</'*=%*\
+npc5111_gossip38:88,191,223 #<B*%)$&;A*%&/@&*,D*-)%$.*)>%>$+-%/*%;&'$':%,@(=%+&*&,;?-(=%%(-&%+-)=\
+npc5111_gossip39:98,203 &'&.)$&-(B);?*-&%'%-&<%,?;(-%+%.''=%)%'%(&;<''&%-%*%-,=-(.:%'/B;'&&&:&**\
+npc5111_gossip4:48,98,141 %$&($.%>&(((*,@*%&'&+(A%)#)%,?%<%')#';&%%*(,-)(%(%B))-\
+npc5111_gossip40:79,130,186,249 %'#+()#(#(*($%.*$&'%((''+%,I&%-'($)&@%-$%(%,:.&-$)%-$-&&.'$-,?&*/+'($$/=&.%-)%,/(*A%.-%+%%*)\
+npc5111_gossip41:171 !&).)(%-*$+=&'%%.-'.%:(/.%+'$%+/*'.#%'=%&)$$++$$+.,.:&$-&'&%**A;#;)%(&;&*$'%.*&\
+npc5111_gossip42:118,194 !.*-)('#.)%('E'-(%C(&$-*/(/.,=)$'.%%*.$%?'$%*(*+%%:(,/%.).<&'.*')$->:%+@*+%+\
+npc5111_gossip43:130,157,275 %'%+%*?%($/$&))((%A(?&/*$&&.%$)$$.$)&,F):%$'((,.---%'.%&+-*(%%./F%#:$*?'&).,B%'*$(%;-\
+npc5111_gossip5:59,92 #(:&-:$-$&&(++%(,=')&*$&$(&,E&$%%**&+)$$''%%#(%\
+npc5111_gossip6:44,101,129 !%%&'+%/'+*)$,@'$''&$'&+&)&$)-$'$&*,>*+%:%(',*A'&)'B@%\
+npc5111_gossip7:51,114,139 !%&('+%>'**)%,F'$('&$('-&)%&*.$'%'*,A)+%/%'',(<&&((>B(\
+npc5111_gossip8:0 #;*%%)*%+*$%*&\
+npc5111_gossip9:0 #%:&%))=%%*%\
+npc5113_gossip1:0 #&'*'&/':&&)&%)&-\
+npc5113_gossip2:18,56,84 $'(,C(&(')%'&&*,F$+&()#,I\
+npc5114_gossip1:0 $'&G$%(G$%:%'&A'@&<''%\
+npc5114_gossip2:13,57 &,C)'%:A&,R')%&-\
+npc5115_gossip1:0 $+=%)/\
+npc5115_gossip2:22 #%*'&&,A&'(($-\
+npc5116_gossip1:0 &%&%$%)$%.%/$=('%%(\
+npc5116_gossip2:22 '%*&%%,@%&'&$-\
+npc5117_gossip1:0 $)<%F?\
+npc5117_gossip2:30 '%+('',H)((+$.\
+npc5118_gossip1:0 '%&+=&&'$%(E*%&/'.\
+npc5118_gossip2:0 '*>$'(&''.>%(&)$-D'((+\
+npc5127_gossip1:15,71,101 %)%,>('')'')<:&$*$($,A/$&-'#,F*>&&$\
+npc5127_gossip2:22,39,87 #))''&,='+&(,*$%%$'('%$(&/$$/)$,@'\
+npc5127_gossip3:13,30,65,94 $.$,/&%',B&+'%)%'$%$#&',=''%*;%&&,:&%%$%(&&\
+npc5130_gossip1:27 '-%&%'$%$,='&-#(%'%%\
+npc5137_gossip1:22 &%%+%$,A\
+npc5141_gossip1:0 #&*:F\
+npc5141_gossip2:37 '$)&*&'.,I$(-$&'&&\
+npc5142_gossip1:0 !%*-:\
+npc5142_gossip2:34 $%'&)%'/,H$)-$&'%&\
+npc5142_gossip3:0 $-&'<\
+npc5143_gossip1:0 %&+:.\
+npc5143_gossip2:39 '&(&-%(;,F%'-$'('%\
+npc5143_gossip4:0 'B(&/\
+npc5144_gossip1:13 #,E'%)*<%($\
+npc5144_gossip2:17,35,52 %*),=%'&,E-%,B%$%($'%%+/\
+npc5144_gossip3:82 $&'E%-%>%'$)'*&-%+$&-&&,=';)(&&-'.&(/%%%?&>%(/$\
+npc5144_gossip4:0 &)'/:')\
+npc5145_gossip1:13 !,F%$(*/%'$\
+npc5145_gossip2:13,29,44 !(',=%'&,@-#,@%&$'#&%%;;\
+npc5145_gossip3:0 $+/%$-%*$*&%&*.&.$.$&(A*%%*+$-$$-$%\
+npc5145_gossip4:0 %'&)-&'\
+npc5146_gossip1:16 #,L&$)+>%'%\
+npc5146_gossip2:14,33,53 #((,<&'&,E/%,G$&$'$&%%+%\
+npc5146_gossip3:0 %+:&#.&*$*(%'+=%.&/%'(/*&$-/$-$$-&%\
+npc5147_gossip1:35 %&--*:,B*)&+\
+npc5147_gossip2:0 %(%')%+%$+'$(%%);%-(+($(\
+npc5148_gossip1:28 $&)''.,D((%(\
+npc5148_gossip2:0 $'%')$)#%(&$(#%*/%%&+&%(\
+npc5149_gossip1:0 #&%(+&'\
+npc5149_gossip2:0 $%&&'$($$+'#'$%):&%&-'$'\
+npc5150_gossip2:49 #%/+/<&(=,@%%%)$;+%*$$\
+npc5150_gossip3:0 %&&%&&*:(%%?&$&&%'$')&*%\
+npc5150_gossip4:0 %$'%;%&+\
+npc5153_gossip1:0 '-)?/%'\
+npc5153_gossip2:23,56,129 #:%%%,D''&'%/%&'&,=(&*$(:&%&'%(:&$(&./%,H(('*(\
+npc5153_gossip3:28 &$(&)&,K'(%'C\
+npc5157_gossip1:11 #%%,=%$%'+\
+npc5157_gossip2:36,66 #%%%(/%*(%,F&)*$)$&,F&((-#%)$\
+npc5157_gossip3:18,54,70 $'-,@%'$'%$&(/+,B*,F'\
+npc5159_gossip1:20 '%&'*,<.)@%&\
+npc5159_gossip2:0 #:&%*(C'&(&*&+\
+npc5159_gossip3:38 &+&<'<,F((('%=\
+npc5159_gossip4:55 #/;%@&%;%&>,=()@%'''()\
+npc5161_gossip2:0 %$&&$((*%.($)&(%&%\
+npc5164_gossip1:15 #(*&&,(($)&-$(*$')%('$*(%)&'%\
+npc5164_gossip2:20,52 %?(,/'%%-)'%'%%,?'''.(%&$)(''(*\
+npc5164_gossip4:33 %+&$%(.,I''&*%&?%&&'&&&%'($&\
+npc5165_gossip1:35,66,106,126 !&)+%&+&'-,<''*$*)'$%,>&&:%&(''%%*$,@++&,?(%'(;%(''*)\
+npc5165_gossip2:27 #*)/,G&(*\
+npc5165_gossip3:34 )%(-';,D+\
+npc5166_gossip1:28 #))<,F&)-\
+npc5166_gossip2:0 $)-$*(D\
+npc5166_gossip3:35 &%)/(.,H-\
+npc5167_gossip1:20 !(&-,@%')\
+npc5167_gossip2:0 $&'$''\
+npc5167_gossip3:27 %&&+'+,A)\
+npc5171_gossip1:28 #&*'+&%$,A(%$&;$&&'$-\
+npc5171_gossip2:56 #&(&-;'+&%$$))#%&,G''\
+npc5172_gossip1:29 %&/&*(&$,<(%$'<$%&($-\
+npc5172_gossip2:60 &&)(-;(.&%%%))$%&,C(*\
+npc5173_gossip1:32 #'-(-(&%,@($$&E$&&)$-\
+npc5173_gossip2:44,87 @%:&&-<,A)'?&-.'',C&\
+npc5174_gossip1:0 $%&:$;&(&'&\
+npc5174_gossip2:25,53 #%%*%#'%$%,?&#(%+$%'%,@((-$\
+npc5174_gossip3:33 #&(#%'%%&%'%,E&%%%'\
+npc5177_gossip1:29 #&&$+&%(((,/*$++$%';&$%%%#&$%%%%&$\
+npc5177_gossip2:32,59,96 %*&*(*$&(,<)&($$%&%*,=&%'(*$%.)$,C)'&(\
+npc5177_gossip3:20,46 #+),D&&*$$%+',=&*'+%\
+npc5188_gossip1:0 %.'%\
+npc5189_gossip1:0 $/(%\
+npc5190_gossip1:0 %-)$\
+npc5191_gossip1:0 #-'$\
+npc5193_gossip1:40 $.%%>+:,C'&%'&'\
+npc5193_gossip2:43,74 $&(*%&)&<$$-,?;%*/'&,>%$&-&'&\
+npc5353_gossip1:35,86,130 '&'''+A,?('(&$**(&(%)**#,@%(&%#)%'=''/),.\
+npc5353_gossip2:22,93,158 %%'&'',?)%+*'%'%%&'$=&$'%$''+%($*,=%%(-$&($$)>&%&%&)($&%-,?-&:&%&&&<&%.\
+npc5388_gossip1:38,88 %'''%$&>-&,?%($-&('%*)'''',F-?//K*(&:\
+npc5392_gossip1:32 (%'/(&,H\
+npc5411_gossip1:22,46 #+%:,>&&%%$)%%,@%&&&$-%.'$&&&&%\
+npc5471_gossip1:0 &;\
+npc5472_gossip2:0 &<\
+npc5472_gossip3:0 %?((\
+npc5473_gossip1:0 (?:\
+npc5474_gossip1:0 &.()\
+npc5475_gossip1:0 %/\
+npc5479_gossip1:0 %C%%)#%(B:'*%<%'/%%/\
+npc5479_gossip2:45 $$'('&%/'+%'&,F&%%%&+B(&$\
+npc5480_gossip1:0 $B$&+$&+@;(*%:$'(%%+\
+npc5480_gossip2:51 %%'/)'%()/&)(,C&(&('.<)(%\
+npc5482_gossip1:0 &$'%&')%')%B'$)$&&&+$(\
+npc5482_gossip2:59 #($&'$&%*')&*(*&*'%,F%%%%;''$\
+npc5482_gossip3:36 %)%=':,G&(((*.\
+npc5482_gossip4:45 #*.%<%$.$%;,?%'-%&'&))\
+npc5483_gossip1:52 '%.*&->>*,B%&/%;&%''$<)-/%\
+npc5484_gossip1:28 %%'%'%&.,@$&-+%&%(%\
+npc5484_gossip2:0 !%('%(%$)?$&%)'(((%'\
+npc5489_gossip1:29 %%)%)$'),B%&*%$%%'&\
+npc5489_gossip2:0 !%&'%(#%';%%%'&&&(%'\
+npc5491_gossip1:0 #'%;-('\
+npc5492_gossip1:0 #&&*-'(\
+npc5493_gossip1:21,56 #-&,I&$()$-&%$%(),/)$%=$%%'%\
+npc5494_gossip2:0 #(*%C$$&)-$%&%(\
+npc5494_gossip3:37 #'($%$+%(''%,E(%%$&%\
+npc5495_gossip2:35,86 #&:'(/),C*(/&//'',R(\
+npc5495_gossip3:28 $%-'-&%%,=($$&>$$&)$*\
+npc5496_gossip2:38,77 $%:').<,B*'>%*+&',>&\
+npc5496_gossip3:32 !&.(/(&%,?'%$'@%$')$-\
+npc5497_gossip1:16 #-,A'$)$&*-&$'&\
+npc5497_gossip2:15 #'',?')$&$<$&(%=&)%*%$&(&\
+npc5498_gossip1:14 !.,>'%+%(+.'$*&\
+npc5498_gossip2:25 )*-,G'-&+&=%'+%;'-&-'&)-(\
+npc5499_gossip1:54 $&)%'?$'%(%)&()$',?='*'%'%)''%&$&D%\
+npc5499_gossip2:26,74,91 #&$(&*,H&&$.'>$$:*$,F%%(%,@%''%$%&&\
+npc5499_gossip3:32 %&)%%'*$&#&,@$%&$'&$='&.'\
+npc5500_gossip1:17,38 #<,>%&&+',@&()&'$\
+npc5500_gossip2:41 &$&)%('*&-,J&%('$\
+npc5501_gossip1:0 $$)'$;&$\
+npc5501_gossip2:32 #*%$<=,@&&%*\
+npc5502_gossip1:0 $$'%';%&&(?$%$%)$&/\
+npc5502_gossip3:26 $*=,G%&'*$'+%&/%*$&)&$$)+\
+npc5503_gossip1:122 #&%%-/&%%D)'(&.'=%$($$)-*$*$$(;$%+$&,L#&%(%@&(%(\
+npc5504_gossip1:71 $'*-**&$%&&*&:%&(?',D%.%&'(-':)')*%'\
+npc5504_gossip2:17,54,99,139 $-&,>$&$'%.&$&$:%(,:&%%#+)%%)$&)*&'($,/%%-&(*$'(%+$,A$%)%/%)+)&'\
+npc5505_gossip1:71 %&)@)*&%%&&*&<$&(:%,A%:%&'(*(/*&++%'\
+npc5505_gossip2:15,49,91,134 $)&,>$%%&%*&$%%-$(,<%%$$*'%%'$&)(%'($,<$%+&)+%')%-$,C$&($(&'+*&'\
+npc5506_gossip1:66 %&(<(*&$$&%)&.$%(;%,F$=$%&%)&>:&)(%'\
+npc5506_gossip2:30,67,105,148 /@%,G#&$&$:%$%$-$',A%%$$)'%$(#&('%&'$,:%%+$';%&($)$,H%$($/$&*)%%\
+npc5509_gossip1:107 #*'%-%$/.&=&%.)-?)+%%''%/(),G%&($*%++((&&'(')'\
+npc5510_gossip1:95 #(%%+%$--%-&%-'-)'*%%''%/)),M$''$)&-<''&''('):\
+npc5511_gossip1:37 %:%&&*&?,>((/&%*E)&&(\
+npc5511_gossip2:34 %':'%%%>,=)%/%%)B('&'\
+npc5512_gossip1:107 !(&%-$$.)'H&&-(.**-&&('%;((,H%&'%)&+)('')(((*'\
+npc5513_gossip1:44 )%'(/%)$%%:),='$''($&'*;)$&'#%(&'*(\
+npc5513_gossip2:8 %,;.=..''&$='+%&\
+npc5514_gossip1:88 #(&$+$$-($@%%+'+(+*%%''%.'(,A$%'$($+:'&%%&''(%\
+npc5515_gossip1:50 #($%-%-$$;&)'',F+$&&<).%%A+$*-%%\
+npc5515_gossip2:27 '%+('',B'())$-\
+npc5516_gossip1:58 #)$'/&.$%@&&((,K/$('A-:'&H/%..$%\
+npc5516_gossip2:36 (%*('',T+(()$/\
+npc5517_gossip1:63 $)%';&;%&A&((',J/%()A*.'&G.&..%&\
+npc5517_gossip2:32 '%.)'',I(('+%;\
+npc5518_gossip1:0 $)=<+<*%?+\
+npc5518_gossip2:28,83,109 #*((-',@$('%)%')**?;(,A&%):&,@(\
+npc5518_gossip3:31,76 $&((&&%*'',=&&&)&&*$*:%)(,=&((%%'''(&'\
+npc5519_gossip1:52 )%(+-&())&$(&&$+,:-&%&$&%+&&$&&*'%#&#;&%)*\
+npc5520_gossip1:0 %D&&:%&%'$\
+npc5520_gossip2:25,50 #.&$$&-,=+'&&#'+,:&$=$&)&$%:$$)-&%%&*%/'\
+npc5564_gossip1:92 $/#&$$;'<H(&(*%(+&$($%.%*,A:&*%)*'&+#&$\
+npc5564_gossip2:44,102 %?%)*&)$($',D$%'$(/)';$%@+%,E+*?(%\
+npc5564_gossip3:26 #('%&%&&(,=.(&)'(%&\
+npc5565_gossip1:51 %&-*&/?;',D$&.'@%$&(&<(**#\
+npc5566_gossip1:0 &&;%&;$&$'K%/%$-&*;\
+npc5566_gossip3:37 -.J,F&:)*&&;%*/(.$&)%$$(*\
+npc5567_gossip1:0 #('+\
+npc5594_gossip1:35 %&)$(+A&,;$&%''+'\
+npc5595_gossip1:0 B((()A\
+npc5595_gossip10:73 ((%%)&(&'*%:/A:,N(((()%;&+*'.*\
+npc5595_gossip10_f:57 %($$'%($&)%+*A-,E&&*&)'(&)(%+(\
+npc5595_gossip11:41,112 %+)&(&(&$'.&,=-&'%+&/&;($&>)*)&,E(''+(.E<\
+npc5595_gossip11_f:31,89 $((%&%%&$&)%,;.&%%(%-%;'#$.')'(,?&&&)(+@+\
+npc5595_gossip12:75,129 ).:>%(+/%(,m?%-)<'&'.(&,B&()'%*&*';D$&((.-'\
+npc5595_gossip12_f:52,87 %--/$%)*$&,W/$)')%%%)%%,=%%('$&%'$--#%&%'%%\
+npc5595_gossip13:75 %%+&-%*%/(</%--&$,M%('&&>)%+-$%''\
+npc5595_gossip13_f:58 #%(%-$)$-&--$*+%$,E$$(%&:'%).$$'&\
+npc5595_gossip14:74,120,163 ))*'))&?@?&$(*$'(,;))*&*%;?&',=*%(%$('.&*(,C-&($'\
+npc5595_gossip14_f:53,87,116 %'(%&($;::$#&'$%',=&&)%($+.%%,;&%%$$&&($'%,B('/$&\
+npc5595_gossip15:37,69 #(''$<%&$/,A)@+*&,>)(&(-%+*->')-&.&$%'&\
+npc5595_gossip15_f:28,51 #&&%$+$$$*,@'/''&,<'&%&)%)(*+&&*%)*$$&&\
+npc5595_gossip16:92 $+(&)%*(-$&:*'$%(%F-%&+',H;=(.&*:'(-%&\
+npc5595_gossip16_f:69 $/&%&$'%*#%+'&$$&%?)$#(%,E)/')%'*%%)$#\
+npc5595_gossip17:35,85 *;-&:,A+()'-%%&-(;,E+*%$%)%@+$%)&\
+npc5595_gossip17_f:25,63 (+&$+,@)&'&(%$%)&',G('$$$'%:(#$'&\
+npc5595_gossip18:44,128 ):*)&$)'*(),;&/%++;.$&$''&<'$''-;+,?%))&'*&(+A)%%)&I\
+npc5595_gossip18_f:32,98 &+(&&#(%(&&,;$*$((**$&$%'&<&#&&*:),=#'&%%'%&(*&$$&%.\
+npc5595_gossip19:61,118,146 '&&.*(&%$/>)%$)&,E&+((-.'(*%)$*(,C)))%$),D%%D&&*&$&%=\
+npc5595_gossip19_f:51,101,122 '&$+)(%#%+/'$#(%,D&('&):'((%($((,D&(%%$&,A#%<&%'%#%%'\
+npc5595_gossip1_f:0 #/&'&>\
+npc5595_gossip20:29,104,147,159,210 '$M,?*$(&%)$&)'(%'*(&(+''+%$*,D%((B'%()+(&,-+&,/)'))&(%''*%$:,G.&(*'C\
+npc5595_gossip20_f:24,86,115,123,160 &$G,=-$%&#($$'&&$&('%')'&*%#),A$%&/%$''*&$,-&&,*&%&&%'$&%)$$+,C'%&'%.\
+npc5595_gossip21:89,162 #>%%<%$D&%))))+%$$(+.((,D%(?&(+%&*$%(%$=:'&'%-,:()%&%-($%)'=<%(.)\
+npc5595_gossip21_f:73,128 %-%$.$$C$%&(/()$$$%)+&&,@%'+$&($%($$'$$:)&%&$*,;&($%%)&$$'&/-$$(%\
+npc5595_gossip22:38,71,117 %(-''.:&,@+*(B&,?)*'<(&*/&%-,->./(*%(%*\
+npc5595_gossip22_f:28,47,79 #*(&$*)%,='&&($,>''&-&$('%$),/=((%&$&$&\
+npc5595_gossip23:40,70,118 (&(.-&'%=,;(&(($%),G'&*A*'&)'.',;-+.$%)(J&/'(-$&%+;H;\
+npc5595_gossip23_f:28,49,84 %%%*)$%$.,:&$&&$$',B%%(/'&%)&*%,.(()$$'%A$(&&($%$'-G<\
+npc5595_gossip24:12,49,97,158 (,?(*?%%<,A()%-))&(--(,B$''(&&%A'*;(&&*$*,:+*&$&/>&%&?<$'-\
+npc5595_gossip24_f:12,38,70,110 &,A&(.$$+,?%&$(&&$%()&,?$%%&&%$:%%+&$$'#&,;''%$$))>$%:($$(\
+npc5595_gossip25:14,57,131,152,189 %,G''%-&%'<,O%'&(I'#)*#L'(%()(,>(%,N(%(%)&:&'(,=(%$&>+&%+B$&+\
+npc5595_gossip25_f:10,40,86,100,129 %,>%&$*%%&+,D$%%&-%#''$=&'$''',;&$,B%%&%'%+&&',;'%$%?(%%)@$$*\
+npc5595_gossip26:51,83,177 -/(+'E>,A)()*%&,H&&)=$((%&)%*<'')%=&*-&$'<,@?/?(&(*+)$\
+npc5595_gossip26_f:34,56,118 %+%(%<;,<'%''$$,C%$&/$%'$$($(-&$'%*%&(%#%-,/.-=&%&'(&$\
+npc5595_gossip27:15,36,98 &.,<(%'''&,<$(*-%)-/'*<%&%%(,?*'&''$)*$'=);\
+npc5595_gossip27_f:13,30,81 #*,=&&%&($,/#((+$)+)%(:#&$$(,@&%&&%$()%%/%.\
+npc5595_gossip28:48,72,138 (''+&.)'+&&,H((&&,I+(>++'*)<%*.(',;>''&''''$%.@%'&)&&%\
+npc5595_gossip28_f:32,50,93 %&%(%*&%'%$,A%&$$,E(%;'(&'&-$&*%%,./%&$&&%&$$*<$&%'%&$\
+npc5595_gossip29:46,56,79,141 +<(($(%'(;',<,A&*-&,A%+/&:&*;)(+)),B()$)/?$'+*#%(\
+npc5595_gossip29_f:33,38,56,98 '-%%$&$&&*',>,+%'*%,=$(+&(%':&'&%',=%'#%++#%(&#%&\
+npc5595_gossip30:29 &)'(&$%$,E*%'*$(%B&'))%+D($&+$$/($%(\
+npc5595_gossip30_f:25 $(&&%$$$,F/$&&$&$>%%''$);'$%($%+'$$(\
+npc5595_gossip31:14,54,112 %*,=*)%&**&*;,>@<>;$&>+,A(/''%+;&\
+npc5595_gossip31_f:11,40,78 %(,;'&$$&'$(),A/--+#$.(,='*&%$'+%\
+npc5595_gossip32:17,62,68,143 %,L'))&('&(.%*',?,;<&&&').G&%((&%&;+(,;)*(%B)A%&/*$&*\
+npc5595_gossip32_f:11,45,54,103 $,A%'&%&%%&($'&,C,>'%&%&&+:%$%'$%$-'&,<&($%:'($$*'$$'\
+npc5595_gossip33:85,151 #)'((;($.%)$.B:&+$-&,F(&'&-$'%$-A%%+&&+)(&,:*(('$*$'+$%)($$(A&($'(&%\
+npc5595_gossip33_f:62,113 #%'&'-%%)%'$*;*%'$)%,C&%%&*$&%%*+%$)%&()(%,.%&%%#($$($$'&#$'A%&#&&&%\
+npc5595_gossip34:23,68 $*%'*,@)((&%(%;$&*&+,<))%(*&%\
+npc5595_gossip34_f:20,64 #*$&),?(((%%(&/$&(%*,?()$(-%$\
+npc5595_gossip35:54,105 #()(('>'&(&)+&,A>*%*&)'%%*%%,L-)%/(%-*>(&=(\
+npc5595_gossip35_f:40,75 #&(&&&+%&'$'(%,@&'$*$($$%(%$,G''$('#*(;&%:&\
+npc5595_gossip36:57 +'-)&)&=(%-*&$,A@%('%)%;';'%-(*(%%*&\
+npc5595_gossip36_f:43 &.)'$'%;'$('%#,;:#%&$&%)'+'$)')'#$(%\
+npc5595_gossip37:42,82 %+&($*%$>.&,=)-%'%)'$'+(,=(')%$'+($%)+$$('\
+npc5595_gossip37_f:33,64 $)$&$($$<(%,;)+%%%'%$$((,<%&(%$&+&$$(*#$&&\
+npc5595_gossip38:101 '%).*-$='*'%'&+;J'$);:,?:-<&%+'A()\
+npc5595_gossip38_f:67 #$')')$:%&%$%$)*=%#&.*,=''-&#'&-%&\
+npc5595_gossip39:16,70,108 $),E-))&+('$%-+.'&,<&@@%')&&,-.-%*%&+$'.)=%'&M&'%@%(%\
+npc5595_gossip39_f:13,57,81 #&,A<&($((%$$('+%%,>$:)$&(&$,*'(%'%$(#%+&/$%%B%&$/$%%\
+npc5595_gossip4:16,38,76 %&,F:&'%,A(+)&*';'%,<()$(/$&+(\
+npc5595_gossip40:56 $)(-$=+&''B,E+==%&.)\
+npc5595_gossip40_f:42 %%%($/'+%%:,B'(($$(&\
+npc5595_gossip41:60 #-)&.$-(/:+*,H(+-&%%.$%)(?%&)%%()$)%\
+npc5595_gossip41_f:45 #)'%*$(%(.((,F&*(%%$($$&&.$%&$$&(#&$\
+npc5595_gossip42:90 %/;%D()*@&)&%-%;&/%',=&((&-&$&=)*>%')(\
+npc5595_gossip42_f:68 $)*$?&&'?%'%$*$.%+%&,<%%&&)$$$/&)'%&&&\
+npc5595_gossip43:0 )E&+@'(*\
+npc5595_gossip43_f:0 &<$':%')\
+npc5595_gossip44:0 %<-:)((.\
+npc5595_gossip44_f:0 #(()'&%(\
+npc5595_gossip45:69,142 $(A'(''&$)%+%.*%(&-,A+(=%''&*'&+';>*',C))(K(%*<$&+(\
+npc5595_gossip45_f:53,107 #&;&%%&%$($)$+($'%+,?(&;$&%%'%%)%.:&&,?''%;&$':$$'&\
+npc5595_gossip46:67 %&/%%(%'>%(+)$=%.,B*%%('*'-&&O.\
+npc5595_gossip46_f:51 #%+%$'$%.$&('$.$+,B&$$'%+%(%$A)\
+npc5595_gossip47:26 %=*&,B(<(&+%*(*G)$%)'\
+npc5595_gossip47_f:22 #-)%,C'-&$($(&'=&#$'%\
+npc5595_gossip48:78 *'/.=%$('*.)#(+'')%',C%(*'-'$-@@%&&&\
+npc5595_gossip48_f:59 %%+*:$$&%(+&$%+%&'%%,@$''&)%$)/+$%$%\
+npc5595_gossip49:95 #*)/A>'$%($@'.&&&''&&&/(&,>%(%;$))%$)'\
+npc5595_gossip49_f:72 $')+/;&#$&%+%-%&$&&$&&*(%,=$&%;$'($$'%\
+npc5595_gossip4_f:11,30,57 #%,>;%%$,?'('$(&+%$,.&'$'+$%)&\
+npc5595_gossip5:58,152,159 */'='B.(&(&,?(*%%*')%+%$(%$=+&+'*.$')%)$%*,C,/(((%+=*)&-:&%+$'.\
+npc5595_gossip50:44 $>:'&(&)(&,B)'+'%&*&G<%%+'\
+npc5595_gossip50_f:33 #-.%$&$&'$,B%%'%#%&$@'$$'&\
+npc5595_gossip51:27,58,99,157 )/*,H')+?+,<:%'&'(-:,C+'&-)&&*(A%%(&,D.&)*\
+npc5595_gossip51_f:22,42,72,114 (.(,A&&*((,:+$%%%&'-,B(%%+(%$'&.%$'%,A-'))\
+npc5595_gossip52:47 #*(''&)&=&%%*,B&'(<&$';<B'$%/B&%'$&)(%%'%\
+npc5595_gossip52_f:36 #''%&%($.%$$',B%%'*%$:/-?&$$+:&#&$$((%%&$\
+npc5595_gossip53:94 $))&)&$-&-;&%--'G-)%:,H>%'%%);/-'+$*=&&(\
+npc5595_gossip53_f:68 $'&$&&#(%*.%$')%A()$-,C.$&#%'-)*%)#)*%%%\
+npc5595_gossip54:12,52,91 ',@))-%$'$$?(,?<=&''(',C**/'$%(&;)$%)'\
+npc5595_gossip54_f:11,42,72 ',='')$$%$$<&,=-/&&&'%,?((-&$%&&*&$$(%\
+npc5595_gossip55:30,59 $':.%&',>*$('&;%,<(('/'$*)%%.\
+npc5595_gossip55_f:23,47 %%)*$&%,=/$&&%-$,.(&&-&$)&&$)\
+npc5595_gossip56:31,76 $)(&%)),F+('+(&%*&)%%$,B((-A/*%'*$$)$'+.%%(*\
+npc5595_gossip56_f:22,60 #(&$$&),>(&&''&$+&)$$$,B''):+($%($$'$%))%%(*\
+npc5595_gossip57:23,85 &%-.&,:):';&&$-)$%=*$$),?*<&('$&$+);*)$&%((%\
+npc5595_gossip57_f:18,68 %$)*%,:'/&+'$$)($$.'$$',@)-&&%$&$)(('&$%%'&$\
+npc5595_gossip58:81 *>%+.>%&)&.$()%(&<,F))+$'>>C(&%*<%%)\
+npc5595_gossip58_f:54 %-%().$%&%)$&'$&$-,A'()%%;->&%$)*#$(\
+npc5595_gossip59:27,77 %%;)&&&,=()'&$''A?%*,>)(('$)'E'*%+$%\
+npc5595_gossip59_f:24,65 #$-)%(%,=&''%#%&<.%),A''&%$'%>$($'$$\
+npc5595_gossip5_f:40,107,111 &%%;%>*'%'$,;%)#$&%'%)$$&$#:)%(%''$%($&$$(,?,*&&'$*=''%('%%'$$*\
+npc5595_gossip6:46,105 ):-('$*%$?%,=%)(&&(+$>('%#;$&(%%,/(?%'(&'='(&&(+$&'($%(?%'&'%)\
+npc5595_gossip60:93 %.<''&(.(&%&(@%)/&%&+.,M+'%+(%$&:@)%/\
+npc5595_gossip60_f:71 #*.&&%'-&%%%%?%'+'%%'*,B'&$(&%$$.+&%+\
+npc5595_gossip61:28,69 %;'.&,@'&&*B)%,J(((&*&&-'#(:A%&+)#%(\
+npc5595_gossip61_f:21,53 #-%)%,?&%$(<($,F&%'%)$%*&$'+-#%)($$(\
+npc5595_gossip62:60 #/B'%+'%$%/)#%(,H%.$'(;(%'*<\
+npc5595_gossip62_f:42 #).&#(&$$$+'#$',C$)#&&%$$&&)\
+npc5595_gossip63:27,46,138 #(&(--,=(%''),:('.&$&-.%''@$&@+)$&/($$*,B+:/&'&&.'&\
+npc5595_gossip63_f:21,39,106 $%$&)+,<&%&'(,:%'*%%$))&&&)#%.)<$%*'$$(,;/-+&'&%*&$\
+npc5595_gossip64:45,82 #;A$(%&(*,F&$*'=%((%,B+):''C*=$%.*$%)\
+npc5595_gossip64_f:31,58 #+/$%$%&',B%#&%:%%'%,>''+&$;((#%*'#$'\
+npc5595_gossip6_f:43,97 '<)'&%($$>%,>%*'&''*$=&'%$/$$($%,.&;#('%&:&'&$(*$%('$$(/$&&%%&\
+npc5595_gossip7:80 $)<)'.&($<':;&&$'+&$,D'&&+&$':-:&)(&&\
+npc5595_gossip7_f:55 #&/&%)$&#/%)-$&$%(%$,>%$$(%$%*))%&&$%\
+npc5595_gossip8:54,133 (%)%)%&-&A&%('(,=*)%'%%(%%+(C$'&?%%%)$&&,G/&$()(-)('%&$/('\
+npc5595_gossip8_f:37,86 #$($&$$+%:$$&%&,;'&$%%$&$$)%-#%$<$%$&$%$,:<%$(''/&&&$%$+('\
+npc5595_gossip9:10,50,124,154,181 #,?I'%(&+(,B.%*$;/&*$@((%&)(%,K%%%)&.((',..&)($((,/&(*&&E*+@'E\
+npc5595_gossip9_f:8,40,101,129,152 #,;F&%&%(',;+%($;.$($>''$&('$,C%$%'%+(&&,=-%('$'(,+$%'$$-&**$/\
+npc5612_gossip1:36 $'<).('&,?*'$&?+&(+%<\
+npc5612_gossip2:32,66 &%-&&+:,?(&:%*+%',>%\
+npc5624_gossip1:0 G&%&+\
+npc5636_gossip1:44 #/+):)%%>,>()*<&%A(%*'\
+npc5637_gossip1:0 $()-&*&+?(&:>\
+npc5688_gossip2:18,52,112,154 #'%&%%%,;&%&($%+%'(,C)$=$&).>'&*$%%$$,F%%%(@&('&,N$&((&&+$%$E$%)&$.%&%)*$'\
+npc5688_gossip3:40 #:&:%(%'$(%,A%&'%';&%&*$>$&'&\
+npc5688_gossip4:42,88,140 ##&&%*%>&'&&&,C'$&%&*(?%($'%,D%>$&)$'=&&%-*,?&&%'$?&))\
+npc5688_gossip5:47,78 #')%(+%*%%&&((%',?&(&)%%$'%,G*$%%*(&;%$%:&%%$'%\
+npc5688_gossip6:44,100,130 #$%%'*%=&((($,D&#&&%$(&.&(%%(+%'$&*,@)(/.%'&,::%$(&=<%\
+npc5688_gossip7:0 $'&):'#\
+npc5690_gossip2:69 #)+/B'&&&&')$(&&*#%($,@(%($&%+&\
+npc5690_gossip3:0 #%&'&)(-%;/$'&)&&&\
+npc5690_gossip4:0 &%'('-\
+npc5695_gossip1:32,79 #C,U-)/'';%',O\
+npc5695_gossip2:27 %*%'&,K((%.;&>$&'&+(\
+npc5698_gossip1:12 $(,>#%'(%$($\
+npc5725_gossip1:28,73,113 !&&%-&$*,A(.&&#&&&)%-%%)%,?$%*%$'&:*(&%,?%&'=.'$(+A%&%'$.<''$&)\
+npc5725_gossip10:60 %)-:-+&($&+$%:&%,?%'%()%%&'\
+npc5725_gossip11:14,60,98,136,204 %,G>&*%(''%$)-,A.%$&.'$%'%*,A.%+$)$>)(,//(%:($%($$>%&%&'&%#&-,D''&&%)-$%(\
+npc5725_gossip12:37,58,133 %*(&+())#',?$&'%)(,<)-'$%.($.%'$-+'%)<%'*,?%'>%&'&-:&%*%%/%\
+npc5725_gossip13:90 $.$(-;')%.*?$%/&-%&:&%,F&)..'&+\
+npc5725_gossip14:58,138,170 %=??;<*(&,<%(%%')$''-*#%('$%>'$*$/$%*%,A(%/($%'$$,D&&<)&$$%//('%-&\
+npc5725_gossip15:17,35,46 $*&,@+*&,=(,=$&')*-*-%+&)$%-'$'&&\
+npc5725_gossip16:67,105 %=*+)**+$%(%:')'&,?)*%&.)*&'%,=&&%('$((((\
+npc5725_gossip17:74,94 &+%+;AA<D)'$,>)''),>'&*'&-<<B/&)&%:%\
+npc5725_gossip18:43,112 &.('%(%*))%),<&(---&).$%'%$:$'*)#&,C*$$(('%&)($\
+npc5725_gossip19:69,86,105,184 (%**-=%)%''*))+%&,G;(,;;,F%&$&/'%&+$%.$:*$?')&:,D:%$&:;)(/\
+npc5725_gossip2:23,52,105 '.&*,?('&($&/&,=)*$$(%$<(/%%+%,E((*&.*$&;&$(%$?*()&':>(+;\
+npc5725_gossip20:30,76,83,92,126 !'(%&$,U#'')%'%')&'&(&'',>,<,>&&(.$$)%%/%,/&&&&'$)/&$B&+%+$%\
+npc5725_gossip21:43,93,127 $+*&+-$%>,D''$%&)-&%.)%-*,?.;&(&'%(,<()&/())$$''$$-%&:$\
+npc5725_gossip22:0 %=%*:\
+npc5725_gossip23:53,124 %((&$((%;(&%&%%:%,=%%)$&-$;%%<'/&&'&*'&,G-*)$$&.?').\
+npc5725_gossip24:35,87,120,157 #+$)/.&,E)+'%)&&<)+$&,I&.%;&&$',?(*)&+*(&,D*((*<..+;\
+npc5725_gossip25:0 #*-:+-$.&@$&;&$%<-'\
+npc5725_gossip26:0 %A&-.%%+%%(%%>=\
+npc5725_gossip27:0 H-;&(\
+npc5725_gossip28:0 %/\
+npc5725_gossip29:80 %''%)+)A:$%)$$+&/'$$$/%%,@$'%)%''#&$\
+npc5725_gossip3:34,46,80,107 $(&$'-*')%,<,F++*%/&,C:**&)$,/'%.%%/'$')\
+npc5725_gossip30:44 &#&>&%+%&/',C(*$'C$))*/+-%)\
+npc5725_gossip31:30 #%)-*%+,?%'(%<$%)'$%.(+$$+;\
+npc5725_gossip32:27 &.+%',B%(%):%%#%*$%.&=$%<&%\
+npc5725_gossip33:53 %)-%-&.*+('-%,?%/%$'='&\
+npc5725_gossip34:38 '(;.(=,>)(&$$*$&='&\
+npc5725_gossip35:44,74,129 &-<&()%$))%,@(&'(%&;&,=&<&=':&<%'-%,/'%)$$-'&-/%()'%#&-@&(&'\
+npc5725_gossip36:21,56,104 #+.%,?'$&;(&)%',@%&)&.))$&)$%-%,E(&$%(.-.'+<(&\
+npc5725_gossip37:0 &('--;=$%*%%:'=%&=*&\
+npc5725_gossip38:54,124 $(+*<+%)&'&)$&,C%'''%%($%-&;$&(&:%((/,C'&'.'%/.%(;\
+npc5725_gossip39:0 &-)+%$'*?$('%/&:$&<&%\
+npc5725_gossip4:21,81 $('-$,>=&$&$+++$'$$$.%/&,C'$:&\
+npc5725_gossip40:0 #.=&-*<'(-+**(%.%;\
+npc5725_gossip41:15 $'&,@)%'%&+'((%.$%($%.&$\
+npc5725_gossip42:22,62 %'&&.,?'$):%$(''($%,A*$$)($($$\
+npc5725_gossip43:42,109 '&)%&&%/+$&,H&&&%&$'(%')%%:&)%%*$%-%,G-'&-)&%/='(';.(-\
+npc5725_gossip44:40,81 $(+%)(%*.%$,A&&(&$$*(%'%%-%,A'$(/&$)$&)'$%\
+npc5725_gossip5:36,126 #'%(%')%-,JD%'(').%)%#&.+#%+&<$&<&%,D&'%'./-%-('\
+npc5725_gossip6:32,73 --'**+,;+;$%('$%.',B-;')%(%+%$'('\
+npc5725_gossip7:81 $.*%+(+*-$$(&/$$-&*$%:&$,B%(*%&&+(/\
+npc5725_gossip8:42 &>/@*-,;($)@'$*D$&.&*$&;&'\
+npc5725_gossip9:33,76 %/(&'/&,@**+&%%-$%:&$,?'*'/&>&-(\
+npc5749_gossip1:27 !'%'&+',D()-&((%%)\
+npc5749_gossip2:0 %R''L)<)/'\
+npc5749_gossip3:26,53 #*&$$&+,C*(%&#'-,>'$=#&)%$&:%$*=%&%&)%:)\
+npc5750_gossip1:41 #+%)(<*,N*+<')*%&*\
+npc5750_gossip3:0 $>&&<%*((&\
+npc5750_gossip4:41,80 #.%&$(=,T-)%($(;,K'%H$'-*$'A$%.?&''(-&B-\
+npc5753_gossip1:26 !'$&&*&,E'*;&()$%'\
+npc5759_gossip2:52 %($-).;&+&*,G$&$(%++$\
+npc5759_gossip3:0 !)+$.(%/:($+%$%&%;$'%*'\
+npc5759_gossip4:0 $$%(%%.\
+npc5769_gossip1:0 !'))*DB$&&*&/&*&(+$>%%+&'.%\
+npc5770_gossip1:0 %C%'($$(%H&;&\
+npc5784_gossip1:105 #&/-*&%*'>&/E&'('-$'/''=,DB&()@'.)\
+npc5811_gossip1:15,41 #&&%,?%*%)$(,C&%%+(%\
+npc5811_gossip2:24 &#&(&$(,B'$/$$'$)&:\
+npc5814_gossip1:64 &%%%%'(&.)&%'&+&(&+*,D')(%&+%(&/$'*\
+npc5814_gossip10:0 #%+-'&+$%/.:&:$%\
+npc5814_gossip11:0 $:)%&+<()%/\
+npc5814_gossip12:0 #;*%&)$&)%%..'%*&\
+npc5814_gossip13:0 #%:;%)'%*+%\
+npc5814_gossip14:0 #;)&%*$%)+'%%/$$+)$%\
+npc5814_gossip15:0 $;&&+%:(\
+npc5814_gossip16:0 %/>*$%+.%<\
+npc5814_gossip17:0 #/+%&*$&*+'$&.$&))$%\
+npc5814_gossip18:0 #<%.$%($%/)%A%&*&\
+npc5814_gossip19:0 %.%&*$&-.&%$\
+npc5814_gossip2:41 #<&-&)%)$+',<&''&)>'%'/%A%()&\
+npc5814_gossip20:0 #&-%>%/$%>-$%/\
+npc5814_gossip21:0 #.+(+-+$$/%-+%%\
+npc5814_gossip22:0 #&-*&%*$%+$$*)&--&\
+npc5814_gossip23:0 #%-%))+&-\
+npc5814_gossip24:0 $%*)$;*$&+?$&($%\
+npc5814_gossip25:0 #%+&;(%C%$%-($-+$$-\
+npc5814_gossip26:70,152,204 $:--$$+%/+)&*&-(&,F@)&)&$))%$+*+&)%:'%.-,A(+(%%-/*%*.$,D'+%'&-)%)$$+C%&-&%-%#%(%&*''&)%$*\
+npc5814_gossip27:93,181 %&%+'-)$$(/%')$&.%$.<$%($(*%&),A$%)&$(&-%)-$&%'**$%($$*;%&'&*$(,?)($%%''%<)&%/;*$\
+npc5814_gossip28:75,163,251 #A%)%+):-$-%.-(%'$$,E.$(&$+.%--$%?%**.&-$%-*,>(/-*$.=%(%+/.'%)&;-,D&$(&.(.+*%;))'*$'*\
+npc5814_gossip29:122,207,234 $:%%++'%-(&-'%(>&;-+%*&A*%+&*:,?&:*%A(*)$$*;%)*$%($%.-,B%)*''+&,:)('-*-$-$'*%-$%*(A\
+npc5814_gossip3:0 %%(/%>$%'\
+npc5814_gossip30:95,157,242 $:(%-+&?;)('$/*/$%)-=,A=%*.*%*+*$(%+$$*,?;$/:+-*&&**)%.&*+%)%,E+(%&)-=&*%-)$+\
+npc5814_gossip31:65,168 #&=%$?*>))$*-%:,.:'&+@&:%(%*:.</%$+$$(/-$%,>>$G-&-%#)$<($;-&&*&%*'$$/+\
+npc5814_gossip32:57,139,178,223 #'%(#&<$::)(&)%*,=%-(&>%')#&)&&);.:+.%,B%/'&-'.$'(,<&'$)-I$&,I:*&*%$;-?'&/%%<')$%:&';\
+npc5814_gossip33:80,152 #/$'<:%&$*+(%@&#&+.&),>$$+($A)*:'$:)$%);(,>'$*)B'*.>$$*&(%'-$$+(&A&%(*(.+*%'%;/&.\
+npc5814_gossip34:39,124,186 $%;&&%)&+%,E%%+#'*-($).&+/%-'$;$$:+,C%=$:'';</%-%,B&+'((':$/.$'+*.&(&\
+npc5814_gossip35:78,165,208 $*%%)-%/>:-%$/-)$%/,>&:;.+%;(%*>&'%'(-.&*(,-/=$**&*&$),=*$&*-'(&%:+&:)&).&$.-%(%)%+&%+(-\
+npc5814_gossip36:38,119,192,247 #:&$$%'-)*,A&*?$%-)%B$&).-)%%=,E+)&/$&)..D-$=/,=$%&&('>%.-($&*&(,<'*&=$&/*.+'%+*)'&-%'-\
+npc5814_gossip37:60,124,200 %.%&**)%&(*(&''%*,D+=$%)&-+%+*)@%,A-(%%%+'%)/%*&);.$$-$%+,<)+%+#&+*%.'..&'#&($&);/'-<%-\
+npc5814_gossip38:72,175,210 #'=)%(%%:-(%&:<%*,E*-(%$.)*<%<%+-%:+%.%'$(:%,F(-%)&*$,MA.';&%'*&%*.*=\
+npc5814_gossip39:80,181 %&$-(#%)'<'/.'*%%'%*&/&,C/'+%*%-''+%-$(%'%;=''&%.%($:,>-'-:%%/>:&%'&.&+*\
+npc5814_gossip4:43,90,144 &$&'%+&:%((&',@)$'&&+(/%)#*%,B'=%')$(:&&&-*,B)'%(&?(*+\
+npc5814_gossip40:82,135,184,262 $'$+()#'&).($&++$''%)'('-%,E&%.('%*%.&+$%)%,D(&+$*$+$+%&-'%+,<%;+;)+$%:/&-&++&,I&(;&--&-&&--\
+npc5814_gossip41:173 #%)/*'%--&/-&)%%/*(+&.(:+%*'$$=.''-$%(-%'($%*+$$+/,>/%$+&'%%*(/:*;)%(&+%)%'%/+&\
+npc5814_gossip42:105,179 #***()&$+(%(&@&*(%;''$*'/)+-,B'$&.&$(+$%;'$$*))/%%;+,;%-).:%&;('*$..;&/?**&+\
+npc5814_gossip43:140,172,287 %&&-&+;%(%<$'*+()&>*@&.+$&'=$&*%&/&)&,B*.$%(+),?&-)$'.&&--)'%&/*E%$/&+@''*.,D%(*&(&>.\
+npc5814_gossip5:54,87 #(-&*-%-%&('*)&),:'('+%&$(%,B*$%%*+&/%$%('%&#(%\
+npc5814_gossip6:51,111,139 #%%((-%:(-*-$,A&%('&%('-((&$*-%'$'*,=+('/%'(,-(%&('@>&\
+npc5814_gossip7:50,111,141 #&&('+%>'+**$,?&%(''%''-&(&%).%(%'-,<**&;%(',/(%&)'><&\
+npc5814_gossip8:0 $<+%%()&+($&*(\
+npc5814_gossip9:0 #&:%&*).$&)%\
+npc5815_gossip1:30 #(%&'-(,E(*.%()%&(\
+npc5815_gossip2:0 $?&'=&)(''\
+npc5815_gossip3:31,63 #/&%%'-,E-)%&$(/,A&$>$&*&$%=%$+>&'%(>%=*\
+npc5843_gossip1:0 !*&$:+&.-\
+npc5843_gossip1_f:0 $'$$/*%-'\
+npc5843_gossip2:0 $%='&/\
+npc5843_gossip2_f:0 #&;'%:\
+npc5843_gossip3:0 $@?\
+npc5843_gossip3_f:0 #'%\
+npc5880_gossip1:17 $/,A%%'%($$-\
+npc5880_gossip2:18 $;,@%)&?%%-%'/$*\
+npc5882_gossip1:17 !>,>%''%)$%.\
+npc5882_gossip2:19 #<,B'*'<&%+&*.%.\
+npc5882_gossip4:18 #;,B%&+&/%&*&'-%+\
+npc5883_gossip1:15 #:,=%%(%'%%*\
+npc5883_gossip2:15 #/,?%*&/&%.%(-$+\
+npc5883_gossip5:16 #.,A%'*&;&&+&(-$-\
+npc5884_gossip1:23 $>,G&')'+$%.\
+npc5884_gossip2:22 #=,H&+(@'&.&):%.\
+npc5884_gossip3:26 #=,P%&+'>'&.&)-&:\
+npc5885_gossip1:16 $;,>$&&%(%%*\
+npc5885_gossip2:14 #:,:&)'+&%+&'*%*\
+npc5885_gossip5:16 #.,A%&*&:&&-%'*%*\
+npc5885_gossip6:56,95,121 '(*A()%$%%+%(&%,D(:&.(*&'%,A%(;&&&,='&%+\
+npc5901_gossip1:25 #(()'),?-&+*'%&()**&\
+npc5938_gossip1:74 $)-.<'&'&&)(%)''-$(+%,>.&)$&%.'\
+npc5938_gossip2:0 $'('&+(/%=:%)(*&&'\
+npc5938_gossip4:0 *&+*-;\
+npc5939_gossip1:60 %+%<-//';(/,?+'(:%=C%\
+npc5939_gossip2:0 $+;%<>&;=*%.'%&(%<'('-'\
+npc5939_gossip4:0 )%(+*'?\
+npc5941_gossip1:66 #&(+>&&'&&()%(&&+$%*%,@%$&$%$)&\
+npc5941_gossip2:0 %%&&%((*%:@%%&(%%&\
+npc5941_gossip4:0 %$%(&(\
+npc5943_gossip1:50 %(%-+/+'-'+,@%&%*%-/$\
+npc5943_gossip2:0 #(*%:)%.=)$*&$%&%;%'%.&\
+npc5943_gossip4:0 %$((&%;\
+npc5953_gossip1:40 $B$'%(&'*,D)%')*$%((C%+*%%%+\
+npc5953_gossip10:50 #--%**%+$'(($,G*''+%$(&)&&/\
+npc5953_gossip10_f:46 #-.%**%-$&&($,B('&*%%'$(%&-\
+npc5953_gossip11:55 #./<+%-$'))%*,>*-&*&&+\
+npc5953_gossip11_f:47 #)/:)$+$'&'$),>(<'(%%(\
+npc5953_gossip12:63 (&)&%.&<*($-*/,G(\
+npc5953_gossip12_f:63 &%)%&+&;>'$-*(,K)\
+npc5953_gossip13:0 &%'(&&&.&+'*(-*/'%+'':)&%+;$&<.'-\
+npc5953_gossip13_f:0 %&&(&&&/%-(+(.(+&%C&';(%%).$%/+$*\
+npc5953_gossip14:37 %^,D(''($%:&&&%'*(B)*&$&+\
+npc5953_gossip14_f:16 '*,A'(&'%#.&$&$)((A&'%$$+\
+npc5953_gossip15:31 )$)'%%$(*,?)*($&')A%&.'*(%$'\
+npc5953_gossip15_f:30 &%((%%$'*,A)**$%&)<%%;&*(%$'\
+npc5953_gossip16:32,94 #>..,D>&')&)%*:&(('%),F('=''%\
+npc5953_gossip16_f:32,84 #B)-,G=%&''($*'%&(%%(,E'&.'%%\
+npc5953_gossip17:71 $;($'-')%*&'&;)/&-,A+*-&-$')*%\
+npc5953_gossip17_f:59 %*&$%*&'%?&&$-&*$+,=)(+%-$'((%\
+npc5953_gossip18:25 #**(,G*)(&=.&-;+%&\
+npc5953_gossip18_f:24 $)*',G((&&;@&-;-%&\
+npc5953_gossip19:16,39 $,K'*,M&/()&&&+:$)'=+&<:&'\
+npc5953_gossip19_f:12,31 #,D%(,K(+'(&%&)-$'$:)%<+%&\
+npc5953_gossip1_f:35 #<%&%)&&(,D)$&()$%''?%(($$%+\
+npc5953_gossip2:24,67 $(&'&),@&($%&'@%)%$$*,@&+(\
+npc5953_gossip20:61 #&*&**&(&<()>&%,D&$(=:'&'%(-&+%'?\
+npc5953_gossip20_f:50 #&)%(.%&&(&'<%%,B%$(:)%%&%'%%'%&<\
+npc5953_gossip21:55,105 $.%)-%&(&E&)&,A))%''%&%..((%+,?**+'%%+;$%:+&\
+npc5953_gossip21_f:41,80 #-$'($%&$?%'%,?(%%&%%%$)*&&%),@('(&%$*:$%.(%\
+npc5953_gossip22:31 #>'),M*;')($%(\
+npc5953_gossip22_f:24 #.&(,F'/'(&%$&\
+npc5953_gossip23:36,56 %'')&*&*,I/&&,A/%$)=+')\
+npc5953_gossip23_f:33,56 $'&(&)%(,I?&&,B/%$)<.&/\
+npc5953_gossip24:0 $/&'+\
+npc5953_gossip25:8,36 #,<)(%)',I))%%(%'.&)(&%$(\
+npc5953_gossip25_f:8,34 #,<(($((,H')$%'%&*%'(&$$'\
+npc5953_gossip26:45 #*-'++.*,K)*%%-''/*();-(-\
+npc5953_gossip26_f:45 $)*%**>),L(*$%*&':''(=<(+\
+npc5953_gossip27:36,80 (&)&$-$(*,E*)&)$%;-%-,@)-);.+\
+npc5953_gossip27_f:37,76 '%+'$+&(*,D(*&*#%/)%*,?()&.-*\
+npc5953_gossip28:34 &=')')$(,=+)>+\
+npc5953_gossip28_f:28 %=%'%'$&,=)(@'\
+npc5953_gossip29:0 $-;&'\
+npc5953_gossip29_f:0 @;+%'\
+npc5953_gossip2_f:22,66 !)&(%),>))%%'';%'$$%),B'*(\
+npc5953_gossip3:44,73 &'$(-%-/('%,C)(%-/,@'\
+npc5953_gossip30:0 %-\
+npc5953_gossip30_f:0 $-\
+npc5953_gossip31:30 #'+-+&,D(&'+%:%&<+&.\
+npc5953_gossip31_f:30 $&*-(&,F(%&*%+$%/*%*\
+npc5953_gossip32:0 &;-=&'/(>\
+npc5953_gossip32_f:0 %-*:%%/&/\
+npc5953_gossip33:25 $(*',J*'$%.$'(*%\
+npc5953_gossip33_f:21 %((%,D)$$$+$'&($\
+npc5953_gossip34:0 %;;&(%%=%&>.&\
+npc5953_gossip34_f:0 #)-$'$%;$%:*$\
+npc5953_gossip35:22 $((%*,@(''-&-%')+&/\
+npc5953_gossip35_f:22 %''%*,B&%&*$+$&()%*\
+npc5953_gossip36:0 %%))/%-:/%=&)%(<;\
+npc5953_gossip36_f:0 %$())&*@-%;%'''*.\
+npc5953_gossip37:0 $+)=F&%;%)(+&\
+npc5953_gossip37_f:0 %(&/<$%A%'((%\
+npc5953_gossip38:0 $-)=&<:''\
+npc5953_gossip38_f:0 %*&/&.+%&\
+npc5953_gossip39:20 $*)(,?*()&&-:%&<+%\
+npc5953_gossip39_f:17 %(&&,?(&'%%)/#&:)%\
+npc5953_gossip3_f:48,78 &)(*.$-'+(&,E)((:*,B'\
+npc5953_gossip4:23,51 #*&(/,;*('&*'),:((=&($'\
+npc5953_gossip40:32 #*+%%)&,J')*%%&+)'>'&-\
+npc5953_gossip40_f:35 #)+&%)(,M%)(%$%*)&;%%+\
+npc5953_gossip41:33,76 $<((,Q&-&*(((>&(,>**.&&*/(.*\
+npc5953_gossip41_f:28,63 %/&(,L$*%&''&:&(,<)(*$%(?(+*\
+npc5953_gossip42:38 #)&'>/%+,?'%+>&*-&;;**%\
+npc5953_gossip42_f:32 #'%':-$+,>&$)>%(+%:.'&%\
+npc5953_gossip43:66 #:%%.=%?%(*-'.,B+(\
+npc5953_gossip43_f:56 %:%%+.$-$))-&-,@)'\
+npc5953_gossip44:60 '(($-)@+*)%&<,@/+$'<&<\
+npc5953_gossip44_f:52 '&(#*'=*)(%$:,A+*$'/$-\
+npc5953_gossip45:21 #*)',B&(%'&&.';\
+npc5953_gossip45_f:19 %()%,A%(#&%%)$.\
+npc5953_gossip46:34,101 #)'&&(=&,A+)&))'%.'&%.)%<%)(',/''')*%$'-)+\
+npc5953_gossip46_f:33,93 $)'%&)<%,B()&((%%*'%%(&$?%''(,=&&&(($$'*'+\
+npc5953_gossip47:19,52 $=,@&'$--')&,A(&;($&<:<'\
+npc5953_gossip47_f:19,51 $>,A%&&.+(&%,?&&)&$%.+-'\
+npc5953_gossip48:37,77 #.%-/(,K'')()%%*&&*,A)'=-&<%'\
+npc5953_gossip48_f:33,70 #*%.-',J%'''*%%)%%+,A'(=*&/&&\
+npc5953_gossip4_f:23,53 #+&+-,:)'('-(*,:)&>&)$'\
+npc5953_gossip5:16 #)%,A*<))/-&%)+%(%%:+&\
+npc5953_gossip5_f:19 $*$,G)<()/*&%)+$+$&/*%\
+npc5953_gossip6:23 $:-,C'*@':+-\
+npc5953_gossip6_f:20 $+*,A'&.$+:(\
+npc5953_gossip7:72,103 #=&';%))'.&-$&()&-,D)(&&-&,H)+%((%&*.$\
+npc5953_gossip7_f:62,100 #<%')$()(+&.$&')$+,A<((%:&,I'+&'(%&+>%\
+npc5953_gossip8:30,43,89 #-(%'%'%,D,G(&&%'%%+$&/*%+,>+((&&'')$''\
+npc5953_gossip8_f:27,41,95 $('%&%'%,E,I(&&&($%:%%;*&*,F(''&&'&)$&&\
+npc5953_gossip9:42 %&.*+&''&*,D('-*%-$'((%\
+npc5953_gossip9_f:47 #&;-<&&*%*,D'&+-%-$(()%\
+npc5957_gossip1:73 %%#>%%%$$-)&&+$+&/&'%'),F$&('$%%\
+npc5957_gossip3:0 %$%&+&+%(E%+%-%*\
+npc5958_gossip1:0 '$%&*'+&*E&-%E'.\
+npc5994_gossip1:25 #'%*;,@:'?&$+'%-%\
+npc5994_gossip2:0 %%''')')&$%/A%)'('(\
+npc6014_gossip1:25 %)&*.,=.%/&$*&%'$\
+npc6014_gossip2:0 #&%&%)%)&$%-=%'&&&&\
+npc6018_gossip1:24 %'%*.,?.&<%%(&%*%\
+npc6018_gossip2:0 %&''&(&('%%-?&(&&&(\
+npc6026_gossip1:0 #*'')(\
+npc6027_gossip1:29 $'%&'-',E'+:%((%%(\
+npc6027_gossip2:0 %I&&=(*)(%\
+npc6027_gossip3:33,64 #<&%#&.,G*)&'#(/,A'%D$%+&$%>%$-B%%&'/%=*\
+npc6091_gossip1:15,39 %)',;))(%',A'\
+npc6094_gossip1:35 $%*(-/&'&,>$%%(%+)$)#$\
+npc6094_gossip2:0 #%&%&&)*($$=%$%%&&$&)%)%\
+npc6094_gossip3:0 %$&)%&.\
+npc6251_gossip1:29 !'+'*'%%,@($$&?$%'(#*\
+npc6252_gossip1:34 #-&(=,L%&&+%.%E'%(.'-\
+npc6252_gossip2:77,145,247 #&A%%$%)::$A')&+%&+&,?&/&@F&;=--',:$%%&*%%&+$%/''?$')'$(L-$E%%,@%&'%'(*F&%()%;-&\
+npc6254_gossip1:41 #&&+$)%.;,H&$%$(&&C&&%\
+npc6254_gossip2:35,148,226,289 #&?$*+,I%$($+*%$>&#*+'&(($(*&@$.%%%*%($$+?(,=&;+'&*%&A+.%'='/,D'-+&'=')*-;&)*,<$%'$%'(?%%&)%**%\
+npc6266_gossip1:30,88,156,232 #-;,Q%&%$%.?&&)&(-$),I)'%&)/%+;$(/()(',H''(.'$&F&%&(%/&+$&)+,C:(%%G&&+$'(&\
+npc6266_gossip2:49,76,121,204,234 &-%*/%'*&*&(,D%%+%'',H'(%-B&'*(,B&(<&:(((;(-:&%-%'/,H%'&(()$&,C&-'.'&&%'$$*$&&&\
+npc6266_gossip3:45,84 #%&*'($(/*$)',C&*+)&(&($$&,B(%&-%&\
+npc6272_gossip1:35 &/%+/-,A*'%(&\
+npc6272_gossip10:0 $%-+&(-$%:@;%<$$\
+npc6272_gossip11:0 #/(%$):)(%+\
+npc6272_gossip12:0 #=)%%)#%+%$+?'%*%\
+npc6272_gossip13:0 $%:=$(&%)=%\
+npc6272_gossip14:0 $.)%%)$%**'$$?$%)($$\
+npc6272_gossip15:0 $;&&+%;)\
+npc6272_gossip16:0 $*>($$+>$.\
+npc6272_gossip17:0 #:-&%+$$+*($%?$')($$\
+npc6272_gossip18:0 #/$:$$($%-)%@$%*%\
+npc6272_gossip19:0 %+&%($'+.*$$\
+npc6272_gossip2:39 #-&=''%(%(%,=%&'&(<'$&+$<$&(&\
+npc6272_gossip20:0 $%+#C%;$%>.%$:\
+npc6272_gossip21:0 #;;'*+)$$/'.*$%\
+npc6272_gossip22:0 $&-+%&+$%=%$*:&.+%\
+npc6272_gossip23:0 $%*%);.%-\
+npc6272_gossip24:0 $%+(%.)$'*>$&)$$\
+npc6272_gossip25:0 %&*&='$C%$%-($*:$$+\
+npc6272_gossip26:71,147,207 $:*-$%.$/+)'-'+(',C>*%*%$))$$+);&)$-'%+-,:*=)%&*>/&+/$,@'*$&&-)$)$$*C$%*%%+$$%'&%*&'%*$$*\
+npc6272_gossip27:107,199 &'%-)-)$%(=%(+$';%$+=%%)%(-''-,A%&*%%)%.$(-$'%(*-$$'$$+-&%&'*$/,A)('%%&'$=('%=:)$\
+npc6272_gossip28:72,157,239 $@%)&**/-$*'.+'%)$$,=+$'&$*-$--%$<%*-/&-$%/),?(+*)$:?&($+.+'$'&;*,C%$'&.(-+*%<)'&+$'*\
+npc6272_gossip29:107,187,214 %/%%+*'$-'%+'$(.&.)*%(%>+%+&(.,?%;-$@'*'$$(:$()$$'$%:*,A$))&'+$,>+)'>.-%.$';%/%&)(@\
+npc6272_gossip3:0 %%%;&=$$'\
+npc6272_gossip30:84,136,212 #/&$*(%@/*&&$///$%)(/,>+$(.*$)*+%(%*$$*,-)$+-)+)&'**)&*&*+%)%,C+(%%):<'*%.'%-\
+npc6272_gossip31:67,168 %$/%%>)B()%+*%:,=/''*@%.%'%*//<<%$($%(.-$$,A?$:*%.%#)$<)$:)&$'%%)*$$;)\
+npc6272_gossip32:66,152,195,234 #*$)$&<&;:))&+%+,D$.(%@)'*$')&&*>-:+.%,?&.'&.&:%'',A&)$(+C%%,D/*'.&%<+D&(=$&<'*$%=%':\
+npc6272_gossip33:78,163 #/&(<:$&$(-($?&$%*+&),@$$-(%A()C(%;=$%.>),/&$()A'(/=%%(&($&-$$*(%;%$'(&+)+$&&**%-\
+npc6272_gossip34:37,129,199 !%-''$)&-%,G%%*$'--'%(/%-<&.&$<$%;.,D%;&:)(=B.$:%,F&)(&%&;$.-$'---&(&\
+npc6272_gossip35:77,157,205 $.%%)*%.;-+$$..:$%.,>%//:*$:($):$&$&).*%)&,?/=%-*'+&%),@+$'+-(&&$;/%:&%):%%-:%(%(%+'%:'.\
+npc6272_gossip36:38,116,200,262 #-&$$$(-)*,E%)>$$+(%A%%*..*$%/,G+*':%&*:>D<%C/,:%%)&('C$/-($&.&),=&*%A%%<*//)$-*:''/%(/\
+npc6272_gossip37:60,122,199 %-$&+++%%()(&)'%*,C-;$%-%**$-*)>%,@+(%&$/)$):%*&';.$$-$$+,?)<%.$&++%.:+=&*$$)$%*:.&+;$)\
+npc6272_gossip38:73,168,200 %(<)%'$$:>($&.<%*,E)*($$.**>%@$)*%.(&-$&$(.$,B(=%)&)%,?<)';%%()&%)*(<\
+npc6272_gossip39:91,193 &'%-)$%+&A(;<)*$%(%)&A&,=/&-%)%-&'=%*%'('%:<'&%&.$(%.,A:&.A%%/A:%%)';&:-\
+npc6272_gossip4:41,87,135 %#&'%+%;%&&&(,A'$'&%-(:'($($,C$>%')$'.%%%*),@(&%($>'*)\
+npc6272_gossip40:98,156,207,273 &'#+(:#(%++($'=-$)'(*))/-&,E'$-()%*%>'.$%)$,D.&*$)%+$)%%.&$+,@%*/;(($$-=&+%)'%,B%(<%-+$+&&.*\
+npc6272_gossip41:188 $'*.)(&-(%/>&)%&--'*&/)/-'++%%/.*'-#%'<%(-$%*<$%.:,;;%%*%'%%-)@<):($(&/%'$'%.-%\
+npc6272_gossip42:109,192 #*++'(&$+(&)'@')(%;&%$*'/*;/,B'$'/%%+-%$?)$&-/).$&<*,:%-+-=%(.)&($..:$/B*.%:\
+npc6272_gossip43:123,147,264 $'$(%)?$($-$&()((&@'A&-+$&&-$%($%.%*%,@(+$$(((,/%+*%'-&&--('%%.-E%$/%+?'&+;,H%'+&-&@:\
+npc6272_gossip5:53,85 #(+%(.$-%&(&*)%(,=((&*%%$'$,G%$%%))&;-$%''&%#)$\
+npc6272_gossip6:50,111,137 $%%'(+%>&)**%,B'$''&$'&.')&&)-%'%&-,@)('/%(&,*(%%('?:%\
+npc6272_gossip7:50,111,136 $%%'(+%>&)**%,B&$&'%%'(+'*%%*/%($'+,?))&/$(&,*(%%')<@&\
+npc6272_gossip8:0 %/<%%((%*/$$-'\
+npc6272_gossip9:0 #$<%%**@$%)$\
+npc6286_gossip1:14 #+,?$&&$'#'$&(*((%%&\
+npc6294_gossip1:0 #./'*\
+npc6299_gossip1:43 #*))>)*(,F((%'.\
+npc6299_gossip2:79 k%&'&$%;($*)$/'%,?%'*$<($%%%\
+npc6299_gossip4:11 &,@$&&)&;&''%''''.\
+npc6299_gossip5:26,54 #)'$).$,>($(&$'+%,@''&$&')'\
+npc6301_gossip1:36 '%+-+%$=,<)'+\
+npc6328_gossip1:25 %%$%&*',B&)-$'&$%'\
+npc6328_gossip2:0 %<%&.%'&&%\
+npc6328_gossip3:26,50 %+%$$%+,B)&%%$&+,<&$<#&*$$%:%$)*$%%%(%/'\
+npc6373_gossip2:32,62 $/'$$'-,G+(%&$)/,?&%B%&-)$%?%$.<&&&'+%<)\
+npc6374_gossip1:26 #'%%'*',C&*.%''$%'\
+npc6374_gossip2:0 $<&&-'(&&%\
+npc6374_gossip3:25,52 #*%$$%-,B*($&#'-,>&$<$&($$%:$$)*%%%'*$:)\
+npc6376_gossip1:24 #'$%&*&,C&))%'&%$'\
+npc6382_gossip1:25 #%%%&+&,D(*)&''$%'\
+npc6491_gossip1:22 $$%(&(,B$)%'*'$%'$%.'$\
+npc6497_gossip1:17 $%%%),=')/%%.('-%\
+npc6513_gossip1:12 #(%,<&&&((&\
+npc6513_gossip2:49,74,97,124,194 #%.%%)'%+=(*%,A($;'%%,=&=&%,B&/%;%,>&:)*+'$=&'(&<%)%)',?'%'&)%+'\
+npc6514_gossip1:0 &HF*&\
+npc6514_gossip2:67 %A;&F):/&*,D(.'(%:&&;\
+npc6516_gossip1:25 #(')',G&&'%\
+npc6516_gossip2:38,110 &$(%&-&+%*%,B(($%-/+@)A=',H(--&=&\
+npc6546_gossip1:0 #))((.<%'&')'$\
+npc6566_gossip1:0 #%&$':\
+npc6566_gossip1_pf:0 #&&$&;\
+npc6568_gossip1:46 $%-$&-+&'/&&,C&$%/<&&$&$$'%*\
+npc6568_gossip2:23,85 !'&;,D&%(&&(+$$(-%%.$&%.$$&#$,A'()$$(/%&$'\
+npc6586_gossip1:0 $/%+.()(/&)/=\
+npc6669_gossip1:19 #$*-%(,*$$'#%+$&<)/(&$-&.>%++\
+npc6669_gossip2:0 !/'+&$+\
+npc6706_gossip1:0 $(''=&\
+npc6707_gossip1:0 %(&/&&B\
+npc6707_gossip2:24 #&$''$+%,=('))$'%((''A%(\
+npc6707_gossip3:46 %:':-')&)',B%%-%*\
+npc6726_gossip1:0 !'&%.%\
+npc6727_gossip1:30 $+%).-,@&'$(&\
+npc6727_gossip10:0 $%-+''*$&/.;&:$$\
+npc6727_gossip11:0 #:(%&+@))%.\
+npc6727_gossip12:0 $:)%%'$%*%%*=(%('\
+npc6727_gossip13:0 $%::&'&%)*&\
+npc6727_gossip14:0 $:*%&)$%*)'$%=$$('$%\
+npc6727_gossip15:0 %;%&*%.(\
+npc6727_gossip16:0 %-C)$%*.&<\
+npc6727_gossip17:0 #/*$%($%**'$$-#&&'$$\
+npc6727_gossip18:0 $.&/$$)%$.)$?%%*&\
+npc6727_gossip19:0 $+&$($'*/$$%\
+npc6727_gossip2:38 $.&.'(%($)&,=%''&'=&%'-$;$')%\
+npc6727_gossip20:0 #&*$=%:$$<+$$.\
+npc6727_gossip21:0 #:)(**)$$/%**$%\
+npc6727_gossip22:0 #&++%&)$&(%$((&+*$\
+npc6727_gossip23:0 #&*%*;+'+\
+npc6727_gossip24:0 #&)'%?($&+?$%'$$\
+npc6727_gossip25:0 #&(&:'%=%$%-(%(-$$+\
+npc6727_gossip26:72,149,194 $;+-$$+$-.*&*&*(&,M=)&(%$((%$.)*%*%:($.+,='-'%%).*&*-$,;()$&&+)%($$*@$&+&$-$$%'&%+&'&(%$*\
+npc6727_gossip27:103,197 '&&-(.)$%*;%((%%.%$-=%%)%).&&+,?%&)%&)&/%).%&&)*-$%($%*:%%&&($(,C)(%%%'&%/'&%=/*$\
+npc6727_gossip28:67,151,236 $=%'%)&<-%*'.+(%&$%,=+%&&$++%-.%%?%)*-'+#&.),;(-+*%-=&'%+.-'$(&.-,J%$&'.(-*-%>+)(($')\
+npc6727_gossip29:125,205,233 #:%$-+'%.('*'%'>'/+*&('@:'.&)<,A%/*&='*($%*;$(*%%'%$/*,A&(*&(*%,=*''/*+$*%&:%-%$)';\
+npc6727_gossip3:0 $$'.%;%$*\
+npc6727_gossip30:93,151,225 $:(%++&A;)(&$/+/%%'+=,?;%*/)%).)%)%)$%*,.($*.**+&'))+%*%+*$(%,C+(%&);>&)%-'%*\
+npc6727_gossip31:61,167 #%:%$<*?')$**$/,=-'&)@%/%(%(;.?<&$-%%*/-$$,@@%<:&.%$)%=(&<)&%*%&-+$%:*\
+npc6727_gossip32:59,135,179,214 #($)$&<&:.()&)%+,?$/(&?%'($&)&&);-/*+&,+.-'%-'.$((,@%'$(+?$$,E.)&+$%/+?')/%%=()$%;&&.\
+npc6727_gossip33:81,163 $.$';/%&$(-'%C&#&+/&),A%$+)%@)*A(%;*$%+=(,A%%*)@'(:<$%)&($(+$$-''?%%'*&-*)$&&:-&-\
+npc6727_gossip34:38,134,198 #%<(&$*&*$,D&%*$&--'&)@%-:&/($<$$<-,C%;%:(&;<:$:%,F&)''%&/$-.$'**)'(%\
+npc6727_gossip35:74,156,200 $-%&(*%.<.*$$;+'$&/,=&=:-*$.($*<%&$'(++&)',=.=$+*&)&%(,?)$'*-)'%%;+%/(&(-&$.-%($(%+'$.'+\
+npc6727_gossip36:36,115,195,248 #/$%$$'-)),B&(=%$-(%C%%'-+(%%@,F**&=%%*:>D<%?-,-%%&&(&=$.+($&*$),<')%?%&-++)($+**&'+&&-\
+npc6727_gossip37:67,135,214 %/%'-*:%&)*)')'%*,C/=$%.'.+$.**@%,>-'%%%-)$*:$*&(;-$%.$$.,?(-%.$%**%:--.&'$%)$&*:/');%)\
+npc6727_gossip38:74,169,198 #'=(%($%:<'%&:=%*,F*+'$$/)(:%=$*-$/(&;$&$(/&,A(/$)&)%,>:)&:%%'*%%)*(=\
+npc6727_gossip39:87,181 %'$-($$-'?(:<(*$&&&)'>%,=/&-%*%+''*%+%'&'$;='&%$+%'$-,>-&+.%%/<:&$&&-%+)\
+npc6727_gossip4:46,96,150 $$&'&-%?%&''(,A(%&%&-(=(($)$,F&=%')%(:'&%-+,B'&&($>'()\
+npc6727_gossip40:83,135,186,246 $(%+'*$(%);'$&++$''&)'('*%,D&$.('%)&;(*$$)$,B(&*$)$-$*%&-&%+,?%+*-((#%-;'+%((%,?&':%+*%)&%)(\
+npc6727_gossip41:163 #&)-)(%+*$/:&(%&-*'+'>(.)%*'$$/+)&*$%'/%''$%**$$).,./%%*%'%%**?.)/(%(':%(%(%.)%\
+npc6727_gossip42:106,181 #()*'(&$+(%'&@&*(%A'%%-'/(/.,A&$'/&$*-$%;'$%+*).%%:*,.%-*--$(-*')%-/<$-=(;&.\
+npc6727_gossip43:125,152,260 %'%(%)>%($:$'))')&=)>&++$%&:$%*$%.%(%,A)+$%'(',?%+)$'.%&++)'%%..C%#:%)?&&(.,C%()$(%>+\
+npc6727_gossip5:52,84 $)*%)+%+%&&(*(%(,=()%*%%$'%,E+$%&**&<%$&(&%&$'$\
+npc6727_gossip6:56,124,151 #&%')+%@(-+)$,H'$('&%((-((&&*.%)%'+,D+*%.$'',-(%%''>/%\
+npc6727_gossip7:53,119,149 #%&()+%?'*+*%,C&$&'&%(&.()&&*<%(%'*,A;-%.%(&,+-&%(':=&\
+npc6727_gossip8:0 $;+%%)(%+)$&)'\
+npc6727_gossip9:0 #&/%%'*.$%($\
+npc6729_gossip1:30,107,154,183,216,275 $&&)$(%$.,@-&+&&;$+('&($'$)*&$*=,D(.%:%+>%'%&,>$':&)%&,A'()&%.%),@)B%&&-%$'-($-%*,A$%:$&(&%%)$\
+npc6734_gossip1:29 #*&/%'%#,A*.&)%*(\
+npc6734_gossip10:0 #%-/)'/$&<E<&>$%\
+npc6734_gossip11:0 #?-%'-M./'<\
+npc6734_gossip12:0 !=)'%-%$+(%/F)%+'\
+npc6734_gossip13:0 #&@?&+'%-C&\
+npc6734_gossip14:0 $?+'&-$%.-($&<$&**$&\
+npc6734_gossip15:0 #?''/&=/\
+npc6734_gossip16:0 #:>+%&:=&?\
+npc6734_gossip17:0 #=.&&+$%-+($%/%&(*$%\
+npc6734_gossip18:0 #>%;$$*$$.*$H%%:%\
+npc6734_gossip19:0 %:%&+$'-:)$&\
+npc6734_gossip2:42 #/&/')%)%)&,?&''''B(%'.&B%*)'\
+npc6734_gossip20:0 #&.%@%;%%?-%%;\
+npc6734_gossip21:0 !.+)+++%$*%.+$&\
+npc6734_gossip22:0 #&-+&&+$%-$$*)%-+%\
+npc6734_gossip23:0 !%-%*:-&.\
+npc6734_gossip24:0 #%/*%>+$'-C&%-%&\
+npc6734_gossip25:0 #'.'?*&E&$&.)&/B$%;\
+npc6734_gossip26:76,167,234 #=+/%#.$/-)'-&-)%,IC*&*&#)+%$/*>&*%.)$/.,B*;*%%.C.%-;%,C*.%&%**%*$%+F$&.&%.%$$)%&?''&)$%+\
+npc6734_gossip27:104,201 %&$-)-*$$)=%'*$&:%$.C%$($(*&&*,B$%*&%*&:$)-$'&(++$$)#%*.&''')$-,D-)$&$)'%>+'%B>.'\
+npc6734_gossip28:80,175,274 #?$*&-*;;$.%..)%'$%,D-&(%%+.%//$%D%+*/&-%%/-,=):/*$/D&+&-:/)$)%:-,G%%)':+;:-%@.-*:$(/\
+npc6734_gossip29:132,230,261 !<&$--'%.(&-(%)?&;-+&*&E.'/&+:,?&</$?)+*%$+=$*+%$($%@.,H%+*'(+%,?*(&+--%+%'-%.%%*)J\
+npc6734_gossip3:0 &%':%>'%.\
+npc6734_gossip30:111,179,272 $=*%-+&B?))'$:+:&%))L,C/%*/+$--/$+&-$&.,?*%:;+B*'&)+.%-&+-$*%,D--%'*=?&*%.(%+\
+npc6734_gossip31:73,183 #&<%$B+C))%+-$;,>/'&+D%:$(%)<.F?%$-$%)/.$%,*G%=-&/$$)%?)%?-'%*%&..%%;-\
+npc6734_gossip32:73,170,229,279 #+$)$'@&>;**&+%/,C&;-'G'(*$'-''+?/<-/&,+:;+(:*<&)*,C&-%-/G&%,G>.'/'%A:E+)<&'@(+%%B')A\
+npc6734_gossip33:102,186 #;%)A=&'%+.*%J'%&/:&+,B%%-*%B**>(%<+$$+<),@(%)*F'*:B$%*&)%(*$$.('C(%*/*;./%''?<);\
+npc6734_gossip34:39,137,200 #%:''$*&+&,E%%+$&-/(%*?%.;&.'$=$$=-,B%<%:&&:A.%-%,F'+&(&&:$/.$%+*.%'%\
+npc6734_gossip35:84,182,235 #.%%*.%:@:-%$:-*$%:,?(.<?+$;)%*C$'$'(-.'/),=>;%/-'+'%*,B*%&-:+('%@/%;.(+/&%:=%)%*%.(%:&-\
+npc6734_gossip36:41,130,213,273 #;%%$%(-)+,F$(?$%-*%G%$(.+)%%G,J**'/$&'/@G-$?/,C%%('('@%:.)$'*%),=(*%B$&?*/*(%++-'&-%&/\
+npc6734_gossip37:68,146,231 %/&%+-/%'**(&('%*,G-=$%;'/*$/*+H(,D.)&%%-)%*/%-&)>/$$/$$-,A).$.$%-*%:./;&)$%*$'+:=(/@'-\
+npc6734_gossip38:91,211,242 #)B+%)%%>@+%(;@&+,H/.*%$:-+>%A%+/%<.%@&'%*=%,A)-%)&*%,@;-)=&%(+'&+++?\
+npc6734_gossip39:86,192 %&$-($%+'A(:;')$%'%)&;%,C;&-%+%-('.%*$)'(%<?(&%%-%*&:,=/';>%&;E=&''(C&./\
+npc6734_gossip4:54,111,170 %$')&/%B')(&',D+$(('+)G'*#*%,A'A%(*$(>(&&.+,>)'&)%J))-\
+npc6734_gossip40:80,130,175,249 $'#+')#'$*+)$&/*$(&%)')'*%,E&$.((%)&-&*%$($,A(%*$)%*%*$&+&$+,:&/-;*+$%;.&/%+*%,C&(@%/.&-''.*\
+npc6734_gossip41:202 !&/:*)%..$;-&)&%.-(.&<+;/&/-%%;.:'.$%'=$')$$*/$$.:,B<%%-'(%&-+D<.>)&*'@%)%)&<-&\
+npc6734_gossip42:131,223 #+--)*'$.*&)'F'+)&>(&&.*</<;,A*$':&%(/$%B($%..*/%&=+,A%-)..%':('*%.;:%.E+/&-\
+npc6734_gossip43:151,179,318 $'%)$+F%)%:$')*)*'C)E%.*$&(C%&+%%/%+%,D*-&$(*),.&+>%':&&.//(&&-=O%$:$-G''*/,D%'.$)%B.\
+npc6734_gossip5:60,99 #*/&*/%-%&'(+)&),?()'-&'#)&,I&%&&--(@)%&+)'&$(%\
+npc6734_gossip6:59,131,166 #&&))-&A(---$,D(%((&%)'<(*&%+:%(%(+,A*((D&(&,/*'&*(=@&\
+npc6734_gossip7:61,133,167 #%&()/%D(.+-%,D)$)(&&)'>(*&&+.$)$'-,?-*)<%(',:*&&+(A>&\
+npc6734_gossip8:0 #@/(&++%/+$&-+\
+npc6734_gossip9:0 #&?'&*-:%%+%\
+npc6735_gossip1:32 #%('<%%+,?(+)%:%((%'&\
+npc6735_gossip10:0 #$+.'&+$$<-/$B$%\
+npc6735_gossip11:0 #:+%&*E)(%.\
+npc6735_gossip12:0 !;(&$($$)&%+C($($\
+npc6735_gossip13:0 #%//%*%$(:%\
+npc6735_gossip14:0 #:=%%)$%*+(%%B%$+)$$\
+npc6735_gossip15:0 #B&&+%><\
+npc6735_gossip16:0 $-C*$$-.%:\
+npc6735_gossip17:0 #:=%%)$%**'$$?$')($$\
+npc6735_gossip18:0 #:%.$$($%-*%D%%*$\
+npc6735_gossip19:0 $+%%)$&*/&$$\
+npc6735_gossip2:43 &=%;%($)$)&,>%'('':'%&-%;%&(&\
+npc6735_gossip20:0 #%-$E%.$%=+$%/\
+npc6735_gossip21:0 !:-(**)$%?%+*$$\
+npc6735_gossip22:0 #$-*&%($%*$$)='+*%\
+npc6735_gossip23:0 #%-%*;:&-\
+npc6735_gossip24:0 #%-(%D-$%*C%&*%$\
+npc6735_gossip25:0 #&-%=(%F$%%--&*:$$+\
+npc6735_gossip26:67,148,206 #;+-$%+$--(&+&*(&,C@)%(%$))%$+)<&*%.($++,A(=($%+=.%)/%,C(+%&)+)$)$$*E%&+&%-$$%(&&*'&&)%$)\
+npc6735_gossip27:104,199 %&%+).($$)=%')$&/%%+?%%*%)/&&+,@%%*&$)&:$).$&&)*-$$)$$)-&&&&-$-,B*'$%%(&%:)&$@:+%\
+npc6735_gossip28:72,156,237 #>%(&))@+$+%.+'%'$$,@+%&&$*-%--$$@%**.%-$%+*,?&**)$-<&($*/-'$+&=*,C$$'&.(.+*$?))')$&)\
+npc6735_gossip29:128,219,249 !/&$.-&&-(&-($(=&;;+%)'A<%;&)/,?%;+%?'*)$$*@%)+%%'$%=+,D%*+&(-%,?*)'<-+%-%&>&.$%)/<\
+npc6735_gossip3:0 #%'<&;$%(\
+npc6735_gossip30:87,148,223 #:(%+*%>;)'&$/;/$%'(D,(=%*-*$*-*$(%+$$*,=($-.'**&&))+%+&+-%(&,A-(%&*<?&)$.(%+\
+npc6735_gossip31:63,167 #$/%$?)?(*$*+$/,=/'&*B%/%($*>.B>%#)$$(/-$$,.B$;+&.$$($=($;-'$*$&*/%$/)\
+npc6735_gossip32:58,140,179,216 #($'$&<$.:()%+%*,?$.)&<%'*#')&&(=.::-$,?%+'%*';%&',@%($(+A$%,D/*&*$%;*A&):%&<(*$%@&*;\
+npc6735_gossip33:101,181 $:&'@C&%%+-*&I&$'./'+,A$$+*%B()A(%/+$$*=(,@&$*)C'*:B$%*&(%'+$%*)%@&$(*&.*<%&&)-&-\
+npc6735_gossip34:40,144,207 #%/('$-&-%,E%%*$'+/($*>%.:&@($B%$>.,B$<%;'':?/$.%,D%*.)&'?$-.$&+*-&*%\
+npc6735_gossip35:71,154,196 #+%%'-$/<-+$%/+)$$-,=$/:>+$:'$)>$&$&&+-%)',>/-$+*%+&%(,?+#'++('&$<+$:+&)/%%.<%'%(%/'$:'+\
+npc6735_gossip36:40,126,209,266 #<%%$$(-**,B&(@$%+(%E%%)-/+%$D,F+)&B$')//B>%C-,;%$'&''?%/+)$&+&),<'*%;$&:*-+'%+*.'&-%'-\
+npc6735_gossip37:66,136,221 $;%&+*<%'(*(&(($*,C.=$%=&-:%-))D%,;-'&%%/+$):%+&(@/$%.$%+,?(.$.$%++%//*:&($%)$%*?-&-;%)\
+npc6735_gossip38:78,191,221 #(?*$($%/?)$&.A&*,E*.'$$-*/F%A$++%/<%.%&%(<%,B'<%)&)%,==*&:%$(*&%)-)=\
+npc6735_gossip39:85,194 %'%+($$*'@'/?(*$%($)%/%,B:&+&-$-''@%-$(&($<>(&&$-%*%.,A.&-@$&.A:&%&'.%**\
+npc6735_gossip4:44,88,143 #$&&%-%?%'''',@&$&&&-(?%(#)$,@%A%')%(>&%&-),>-&$)%@'*+\
+npc6735_gossip40:91,152,202,263 #'$-(*$(%).(%&D+$'&&*(((*%,E&%.).%*&>';$%)$,B(&+$*%+%*$&+&%+,>%++.')#&+<%*%))$,A$(<%-+$*%%+)\
+npc6735_gossip41:176 #$*/*'%++$/?&*&%.+'.%:)/.%*&%$.-(&+#%'<%'($$*=$$-.,/:%$+&'%$+)A:#:)%(&>&(%)%.+&\
+npc6735_gossip42:119,197 #+)*('&$-)%*&D&*)$D'&%+*?*:+,A'#&.$%(+#%?'$$-;(/$&/*,=%/)-=$&/&&)%-//%+=+/&-\
+npc6735_gossip43:136,162,274 %(%*%*>%($/$&**)*%@)B&-+#&&?$%+$$:%(%,A)-%$(*),-%+)$'/$'---&%%.:E$$.%*>&&).,B$')&(&=+\
+npc6735_gossip5:54,87 $(-%)-$-%&''+)%(,=')&*%%$(%,F)%$&*+'?($&.&%&#($\
+npc6735_gossip6:49,109,134 !%&')+%>'*)+$,@&$''%%''.%(%%*:%($&*,?*''<%&&,'(&%+(D>%\
+npc6735_gossip7:56,122,148 #&'((+&A(+++%,B&$('&$'(/((&%*>$($'+,>+*$=%'&,()%%''><$\
+npc6735_gossip8:0 $;+&%()%)C$%+'\
+npc6735_gossip9:0 #$;%%)*<$$(%\
+npc6736_gossip1:39 #&((;$(-,I&-*&/$)(%(&\
+npc6736_gossip2:17,47,102,134 %%%&%%%,/%%%($&%%((,B($;$&))+''*%%&$%,F%%%(*&'&&,F%%)'&&/$%$>%&*&$/%'&**$'\
+npc6736_gossip3:37 #'%>&'%($(&,>%&'&'>'$&/&>$')&\
+npc6736_gossip4:46,97,148 ##&&%+%?%')&(,E'$&&&-(?()$)$,F%>$')$'=&&%**,>('%)%?'-*\
+npc6736_gossip5:50,81 #'*%)+$+%%&')(%(,@((&*%%$'%,C-$$&*)%<%$%''%%$'%\
+npc6736_gossip6:50,114,142 $%&&'*&?&+))$,C&$''%%''/''&%):%(%'+,B)(&.$'',=(%%''>/&\
+npc6737_gossip1:38 $()*+$(;,C(:.&A%:.'-'\
+npc6737_gossip10:0 $;+&%)$&-*'$%.$&+($%\
+npc6737_gossip11:0 $<%&)&:*\
+npc6737_gossip12:0 %/;*$%*.%=\
+npc6737_gossip13:0 $<-&%+$$++)%%B%(++$%\
+npc6737_gossip14:0 #;%.$&)$%/*&A$$-&\
+npc6737_gossip15:0 &.&&-$%.;'%%\
+npc6737_gossip16:0 #&/%D%<$$@-%$;\
+npc6737_gossip17:0 #:-)+.+$%>(/.%&\
+npc6737_gossip18:0 #&.+&%+$&+$$.=':-'\
+npc6737_gossip19:0 #%/%-+;';\
+npc6737_gossip2:0 %$(/$;%%-\
+npc6737_gossip20:0 #%-*%E+$&-@%%.%%\
+npc6737_gossip21:0 $%*&;'%;$%%-(%)*$%+\
+npc6737_gossip22:61,124,201 $$&'%<&I%())),J)$(&';+F()%/%,E&B%)+%)?(('A?,G-(%)&B)).\
+npc6737_gossip23:62,102 $)-%*-%-$&'+*/'),?)*&+'&$*&,K'$&&-:(A($&='%&$)%\
+npc6737_gossip24:52,123,154 !&%((*%:&+--%,F'$''&%))((*%&+=%(%(.,D*)(:&)&,:*%&-'?A%\
+npc6737_gossip25:57,127,164 #&&').&C'**+%,D'$''&%))-''&%*>%(%(-,B<*)=&)',/*&&+)=B(\
+npc6737_gossip26:90,198,271 $A.;%%:$<:-'-(.*(,JF-'-&%+*$$:+/'+'@)$=;,F):;%&.@;'+=&,I).&''-+%-$$-C$&-&%/%$&*&%+''(;$%+\
+npc6737_gossip27:111,224 %&$-(.*$%*?%(+$&:%$/A%&*$)+&&+,D%%+%&*&:%*/$&')-/$&*$%+:%&(':%:,I.*%%&-'&A-'%A=/&\
+npc6737_gossip28:110,215,317 #B&:*=/E<&<(=:)%*%$,J.%)'$/;$/.$%C%.+-':$&:.,D(/.+$=C')%-;/'&+';.,H%%''/).-:$C-)'-$'+\
+npc6737_gossip29:158,245,278 #;&%:.)&:('.(%)A'>?+&+*H?(;&+;,F%:*%.'+)$$)/%))%%)$%>/,K%)+''-',B++'?>/%+%(?%/%%*)>\
+npc6737_gossip3:42 #<&-&(%($*',A%&'')?&$&.%C%(*%\
+npc6737_gossip30:102,170,261 $<(%/-'B>)'&$;-.$&+*=,A<&+/-$+.+$(&-$%-,@*%.:%=+'(-++%-%-.&)&,H/(%&+?@')&.(%.\
+npc6737_gossip31:72,193 #%<%$B+=**%*.%<,@.('/G%<%*&*.:>B%%*$%);.%$,DA$;:'/$$*&>)%=/&%*&&-;%%<.\
+npc6737_gossip32:65,157,209,252 #)$)$';%;:)-%*%+,B%:)&A&'+$&)&&*?->+:&,@&:*(:'<%((,G%*%)/B$&,H=+'-&%B:KA/<%'>(+$&A'*=\
+npc6737_gossip33:94,182 $/%(><&&%+.(%H'$%+-'+,D$%++&G)*<(%/+$%+@*,D'$-.E();@%$*')$(.$$-)'F&%(+&..+%&&*/&-\
+npc6737_gossip34:46,157,214 #%<('$-&:%,J'%.%&/:)&*B%::';(%@$$=:,E$:$/&&;-.$.$,F%((('(/$.-$'.+/&(%\
+npc6737_gossip35:92,211,270 !.&%+-&=?=/%%:.+$%;,D'CBA/%=*&+?&($(*.<&<(,D<<%:/'/'&+,F-$'.-.(&&@;&>-&+;&%.?%)$*&:)$;(/\
+npc6737_gossip36:41,126,213,275 #;&$$$*.)*,C%)=$'+)$D%%)..+%$B,I+)':$&)./F-'F:,E%%(%)'<%::*$&-&*,>(*(G$&=-;-(&/+.)'/&(;\
+npc6737_gossip37:61,131,229 $-%&-**&%(*(&('%),G.=$%)%++%+*)D%,G/)'&%/-&+=&-'*=/#&;&$/,C*:%<$';/(==;='*$&+$(-?:(-<&-\
+npc6737_gossip38:84,204,240 %'@)%*%%=?(%&:>%+,J*-)$$/++B%A$*-%;.&?('$)=',F)<%)'-&,B?+';%$(-&&+-)>\
+npc6737_gossip39:113,226 &($.($%-'A.:F+*$&/&.(D&,F<'.%.$/*(?&/%('(%<-&&%%-&(&:,B:&;;$&;D<&%('B&</\
+npc6737_gossip4:0 $<.&&-+'-)$&-'\
+npc6737_gossip40:83,139,194,264 %&#+')$&%)-'$&.*$(&'*)('+%,F&$-('%)&?(-$%)$,D+%+$*%+$+%&.&&.,A%-+:))$%./'/%+)$,F&(.&/:&+&&..\
+npc6737_gossip41:221 #&-;+(&.+$;.&)%'/.*;'=)<:';)$$D/+(<%&*?$*-$%.:$%.;,A;$%-''%%-+:<:=)&)'@%)%-&;-&\
+npc6737_gossip42:130,220 #*+-(('$.)&*(G'+)&>('&++=*::,G)%&/&$*/$&?+$%-++/$&<-,@&-+./%):+'*%//=%/C*.':\
+npc6737_gossip43:152,186,323 %&%)$*/%(%;$'+*(*&C*G'/-$((.%%<%%<&.(,G)/$%')*,E$-*%)/%'/.-'&%::U%$:%-D'&*;,H%()%'&B/\
+npc6737_gossip5:0 $%=%&)*;$&.%\
+npc6737_gossip6:0 #&.:''/$&?:=&?$&\
+npc6737_gossip7:0 #=*%'.B<<';\
+npc6737_gossip8:0 #<*%%($%-'$::(%+'\
+npc6737_gossip9:0 #&=<%*'%+>&\
+npc6738_gossip1:35 $&)).$(/,@)/+&?&-)%*&\
+npc6738_gossip10:0 #=+&&-$%++(%%?%%+)%%\
+npc6738_gossip11:0 $>''.%<-\
+npc6738_gossip12:0 %/>+%%-=%?\
+npc6738_gossip13:0 $=/&'.$%+-)%%?%()*%%\
+npc6738_gossip14:0 #=%<%$+%&/.%D$&-&\
+npc6738_gossip15:0 &;&&-$'.=)%%\
+npc6738_gossip16:0 #%.%@%/%%>>%%=\
+npc6738_gossip17:0 #;.*--/%%<%.-%&\
+npc6738_gossip18:0 #'/>&&+%%/$$-+(/:&\
+npc6738_gossip19:0 #&/&-:/&;\
+npc6738_gossip2:0 %$(<%A&%-\
+npc6738_gossip20:0 #%-*$B*$'-@&%*%%\
+npc6738_gossip21:0 #&+&@+&D&%%/+%'-$%/\
+npc6738_gossip22:56,116,181 $%')%:&C&())',D)%(('/*C'*%.%,D&?%)-$*>&(&//,B+(&*&B(+;\
+npc6738_gossip23:71,113 $+/&-;$:&'(*--&+,@*+'.%'$*&,K'$&&--(A)$&.'&'$*%\
+npc6738_gossip24:65,146,179 #&&():&E(./.%,E)%)('&*(/()'&.;&+%(/,C.+(=&)(,)*&&*(B?%\
+npc6738_gossip25:61,139,176 #&&().'B'/.+$,F(%)('&*(;(*'%-.%*%(/,B-+*@&)',/+&&:)AG&\
+npc6738_gossip26:87,184,250 %=-/%$/$:=*(/(/*',HA-&-&$++%%/*?'+&=)%:.,=)/+$&.>:%+=%,G*+%(':-&*%$-D%(.(%;&$%:&&.(('-&%-\
+npc6738_gossip27:144,260 %'&<-<.$&+?').%)=&%<B%(.&-A));,@%&-%'*'<%+;&(&*-/$%*%$-+&'((+$-,I-)%&&((%@*(&?@/&\
+npc6738_gossip28:81,181,281 $?%)&**</$-&;;*%)$$,A-&(&$.:%//&$@%++;&/$&/-,?&--+%:A&)&->:(%+&;/,H%%()<+;..%D-+'+%'/\
+npc6738_gossip29:143,242,280 #=&&//(&:*'-)&)<';--&*(F=&/'+=,:&>.&?'-+%$->%)*&%(%%>.,E%+-()>',?+)'<-.%-%'?%;%&+)C\
+npc6738_gossip3:40 %;&-&($($(&,?%&(%(<'$'.%=$&)&\
+npc6738_gossip30:105,172,264 $;)%--%B=))'$:.<%%))G,?-%):-%+*+%+%>$%+,=)%:/*--'(++)&/'/-&)',F:*&'->@(-'<*%/\
+npc6738_gossip31:75,202 #%=%$B+A*+%+.%;,@;(&-D%;&)%+<;EB&$-%%)=?$&,/=$=-&/%$+%@)%=*'%*%&+'%$:+\
+npc6738_gossip32:74,181,227,270 #*$*$&A%:=*.'.%.,B&;*'C')+%'+(&-=/I@<&,-&:)&.(/%((,B%)%(/D%%,F:+'-&%=.G');&(?'-$%>&(<\
+npc6738_gossip33:96,207 #;%(+=''$-.)&G&$&::'-,C%$:/&F*-G+&@;%&:E-,?'%-+>(*=C%%*()%)-%$-*'@&%)+(;+/%(&+/(:\
+npc6738_gossip34:47,161,229 #%=)($-'.&,I&&-%&-;)&*>&/='<(%@%%?<,F%<&;&&<=<&/$,H'++(&(A$<;$(.+*%)&\
+npc6738_gossip35:88,188,239 #/&&+.%;<:/%%;.*$&:,@&;?A.%>)&-B%($').+&+(,.:/$--'-'&-,A-%'+-$(&%?:&>)'-;'&<=&)%+%-(%:&-\
+npc6738_gossip36:45,137,228,287 #=&%%$):*-,D%*A%%/*%@%&*:.+&%B,J.+(/$'-<AG-%D;,=%%(&)';%/.*$'+%),='+&@$&/-/+(%-++('.&'/\
+npc6738_gossip37:66,143,248 $/%&+.+&'(+)&'(%*,E<@$&*':;%;++C%,=/*'&%<*%+?&.(+A<%$;%&:,A*/$;$&/.&;+.<')$&+%&-=;'.>%+\
+npc6738_gossip38:83,207,241 #'?*%)%%;>)%':A&*,H+.+&$<:-D&=$+:%<-&=&'%)<&,C*+&+&-',A;.'@&&(-(&-/+B\
+npc6738_gossip39:111,241 &)%:.%%.)A'=A*.%&*%-&D&,A<(.&-%:((A&-&)')%>E(''&:%+%;,D:&:<&&;?<&'((<'/.\
+npc6738_gossip4:0 $<.&'*.&.?$'/)\
+npc6738_gossip40:101,171,232,311 $($-(*$)&+:*%&<.%))&-))(.&,H'%<)*'.&B(/%&+&,C)'-$-%/%-&&/'%/,A&/::)*$%;>'-%+-%,F%(*&..$.&%-*\
+npc6738_gossip41:194 #%-.*)%.+%:-&(&&/-(/&:*:+&-($%;/$'/%%(/%)-$$..%$/<,B;&%-&(%%-*/:.:)%)'=%*%)&:/&\
+npc6738_gossip42:131,217 #+-.)+'$:)&+'F(+*&?*(&.*:*;.,>($'/&%+:%%=)$%.**/%&<+,:&/);<&';)'+%:+<&:C-.&:\
+npc6738_gossip43:153,191,328 %'&+&*?&*$;%'+-*+'@)E&./$'':&&+$&<%+%,C*;&%**-,C%-+%(;&'-.))&&/=M&$=%.F('+<,C&(-%+%A:\
+npc6738_gossip5:0 #%?'&.-@%&.%\
+npc6738_gossip6:0 #&/;))A$&@;@&>%$\
+npc6738_gossip7:0 %@+%&.C+-'=\
+npc6738_gossip8:0 #?*&&-$%-'%.A-&-&\
+npc6738_gossip9:0 $%@=%?'&-/&\
+npc6739_gossip1:0 %>'--&%\
+npc6739_gossip10:0 #&-.&&+%$;.;%:$%\
+npc6739_gossip11:0 %<(&&+=))%.\
+npc6739_gossip12:0 $;(&%)#%(&$.*($(%\
+npc6739_gossip13:0 #%;;&('$)*&\
+npc6739_gossip14:0 $:*&&*$$**&%$.$$)($$\
+npc6739_gossip15:0 #/%%($+&\
+npc6739_gossip16:0 %-;+$$+.$<\
+npc6739_gossip17:0 $<-%&*$$*+'%$.$''($%\
+npc6739_gossip18:0 #:%.#%)$%+)$C$%*%\
+npc6739_gossip19:0 %.%%)#%**($$\
+npc6739_gossip2:45 #=&=&(%)$)',A%''&(='%&-&@%&)%\
+npc6739_gossip20:0 $%*$<%-$%:)$%.\
+npc6739_gossip21:0 #;+(*+*$%<&-*$%\
+npc6739_gossip22:0 #&**&%)#%*$#((%))%\
+npc6739_gossip23:0 #%.&*+*%-\
+npc6739_gossip24:0 #%+($:)#&+C$%)$%\
+npc6739_gossip25:0 #%)%;(&B%$%+*%)<%$-\
+npc6739_gossip26:68,146,206 $/)+%#+$**)%+%-'%,O@(&'&#))$$+)-%)%-($.-,C'<(%%*?-%*.$,J'-$'&++&($$+E$&+&$-$$%(&%+&'&*$$*\
+npc6739_gossip27:103,198 %&$+'-*$%(=%'*%'.$%+A%&)%(+&&+,A$%*%%*$/$)+%&&)**$%'$%*;%%'&($(,L*'$&%'&%:(&&@;*%\
+npc6739_gossip28:82,187,276 #E$)&+)<-$-%/-(%($%,H.%(&$-+%-.$$F%++.&-$%.+,V'++*$/C$(%+/-($)&<+,I%$'&.(-++$B+(&*$&*\
+npc6739_gossip29:120,209,236 $:&$/*($.(&*'%'<&/**%)&A*%-'*/,C&<-%M&))$$):$()$$&$$;*,D$(*&&*$,@*(&:**$*$&/%-$$)(:\
+npc6739_gossip3:0 $$&+%;%$(\
+npc6739_gossip30:99,162,253 %;)%--%@=((&$/+/%%(*<,G<%*.*$):*%)&*$$*,?+%*/F;)&&*).%+&*+%(%,E+'%&);?&(&*($+\
+npc6739_gossip31:66,176 #%;%#@*A()%*+$/,>.'&+C%.$(%(:-B.&#*$$'.+$$,QC#P+&.$$(%;($/;%%)%&).$%.)\
+npc6739_gossip32:67,160,212,256 $)%)$&?%;:()%)%-,F%.*&E%(($&*&&*B.<+-%,C&.''-(=%(',M&)$(.I%$,G/*&*%%A+B%(/$&:&($&*%'-\
+npc6739_gossip33:86,174 #/%)<.%&$)-(%E&$%.+&*,C$$**%P'+;(%;)%$*=(,H'$+*C'*.@$%)'(%'-$$+(&S&%'+'.-*%&'*-&-\
+npc6739_gossip34:46,147,214 #%<(($+&.%,L&%+$&-.'%)C%.;&/'%;$$:-,L%;$;&&=B.%:%,F&+))''<$./$&**/&)%\
+npc6739_gossip35:81,165,215 #+%%)*%/A/+%%.-)$%.,G%//-+$/(%*-%'$&(+.$*',F;<$++&)&%),G+$%++)(&%</$:.%)/%%-/$($)%-'$+%-\
+npc6739_gossip36:40,119,198,257 $/%$$%)+)),F%(>$%+($G%%'-*)$$E,C)(&.$&'-.R+&>-,B%$&&(':%..)$&*&(,D(+%@$&;*.+($.*=(%-&&-\
+npc6739_gossip37:58,127,205 %.%%*+)%&()'&('$*,D+<$%)%-)$-))@%,M.'%%%-'%(/$)&)<.$$-#$*,F')$+#%*)$.:*.%'$$($%)K/'-;%*\
+npc6739_gossip38:74,167,195 #(<)%(%%/<(&&-;%),I)+'$$-)(<$?$*+%.)%+%&%(.$,E')$(&(%,CI.';%$')&%)))=\
+npc6739_gossip39:81,169 %'%-($$*'<'/.')$%&%)%.$,I/&*%)$-'&*$)%&&'%/)(%%$+$'$.,C+&.:%%.A:&%'&.&**\
+npc6739_gossip4:44,88,139 $$%&&*%>%'''%,E($''%+(.%(#'$,E%<%&*$';&&%+),C'&%'%;'))\
+npc6739_gossip40:91,145,193,255 %($+))$'%*+(%%/+%''&*()'+%,N'$/((%)&-&+$%(%,F(%*$*$+$+%%-&$-,=$-*.'($%.-&*%))$,F%'>$-*%*$%+(\
+npc6739_gossip41:195 #&+/)(&+*$/+&(&%.+'+&/(/H'-($$C-A(-$%(/$&)$$*+$$+-,D.%%*&&&$*(F<-/($(%+%'%'%.-%\
+npc6739_gossip42:114,200 !+++()&$.(%''H&*)%;'&$+)-(++,I(%&/%$(+$$A'$%+))-$%.(,R%+(-.%&.(')%.;.%-B*:%/\
+npc6739_gossip43:143,177,293 %&&)%+D%(%/%&)*))'>*C&/+$'&.%%+$&/$)%,J*.%%')),F$+)$'-%&++/'%$-/E$#/$+@'&*.,J%')%(&<*\
+npc6739_gossip5:57,93 #++'+-$-%%&'+*%(,@()&+$&$)%,I%$%%**&@&$%*'%%$'%\
+npc6739_gossip6:52,119,148 #%%'(+%?'++*$,E&$)&&%''-&)&%*<%)%'-,A*(&/%'&,=(%&*&:?%\
+npc6739_gossip7:47,106,133 #%%&(*$<'+))%,B&%&'&$''/'(%%)+%($'*,>*)$.%'%,<($%)&<.%\
+npc6739_gossip8:0 #:+%%*(%*+$%)%\
+npc6739_gossip9:0 #$;%&**.$%(%\
+npc6740_gossip1:25 #)$'/(,=%%$&$\
+npc6740_gossip10:0 $%**&&:$%.+.%/$$\
+npc6740_gossip11:0 $.(%$)>((%+\
+npc6740_gossip12:0 #.'$$(#%(%$+<'$'%\
+npc6740_gossip13:0 #%-.$'&$(;$\
+npc6740_gossip14:0 #.'%%(#%()&#%)$$''#%\
+npc6740_gossip15:0 #.%%($*&\
+npc6740_gossip16:0 #*+($$)*#-\
+npc6740_gossip17:0 $-(%$)#%')'$$+$%&'$$\
+npc6740_gossip18:0 #/$-#%'$$*(%B#%)$\
+npc6740_gossip19:0 %)%%'$%(+&$$\
+npc6740_gossip2:32 $.%.%&$&$'%,;%%&%&=%$&)%;#&'&\
+npc6740_gossip20:0 #%)$:$-$$/<$$-\
+npc6740_gossip21:0 #-*&)))$$;%*(#$\
+npc6740_gossip22:0 #%))$$($$)$$'*&)'$\
+npc6740_gossip23:0 #%)%);*%*\
+npc6740_gossip24:0 $%)'$:'$%)B%$'$#\
+npc6740_gossip25:0 #%'%:'$>%#$*'%*<#$)\
+npc6740_gossip26:58,126,176 #.**$$*$++'&*&*($,A=(%(%$(($$*))%(%*'$+*,>';'$$*;*$(.$,B')$&&*(%($$(A$%*%%*$$$'%%(%&%'$#)\
+npc6740_gossip27:86,165 $&$)&+(#%(<%&($%-%$)=%%&$&*&%),@$%)%%(%.%)*%%&'(*$$'$$).$&&%&$',@''#%$&&%.'%%>.($\
+npc6740_gossip28:65,139,206 %A$&&('/+#*%-*'%&$$,@*$&%$*)%**%$?$()+%+$$*(,?%)*($+=%&%)**&$($-(,B$$&%+'*)(%;('&($%(\
+npc6740_gossip29:104,171,191 #.%$**&%+($*'$';&.)*%(&<*%-$)+,A$-*$<&)($$(.$'($$&$%)(,A%')&&)$,*('&;)*%*$&;$-%%(+:\
+npc6740_gossip3:0 $%&+%/%$&\
+npc6740_gossip30:86,141,209 #/'%+(%@:(''$-*.%%)+<,>/%)+*$*+($($*$$),=($*-)))%&()*%)%+)%'%,D*%%%(/=%($+'$)\
+npc6740_gossip31:55,146 !%.$$;(=(($)*$-,<.&%*=$-%'$(:->=%#(#%&++$$,=@#;)&-$#'$:'%/-%$(%%*)$%+'\
+npc6740_gossip32:49,114,156,188 #($'$%.%-.''%'$),=%*&%@$&(#&'%%(.+:)*$,+.-&%-&:%&&,?%($'*;%$,B-)%*&$/*A%&.%%:')$$*%&-\
+npc6740_gossip33:72,140 #.%';/%%%(*($A&#%*-%',/$$*(%>')<'$.*$$)/(,=&$))C%(.A$$($($'+$$*(&@%%'('-*+%&%++%*\
+npc6740_gossip34:32,106,162 #$+'%$(%*$,D%$($$**'%':%)+%-'#:$$/*,=$/%/$%/@.$+$,C%)'&$&-$++$%))+%&$\
+npc6740_gossip35:64,139,180 #*%%()$.;-)$$-)($$+,=%--++$/&%(=$&$&'*-$(&,?-:$**&*&$(,?)$&)+*&%%;+%..%).&$-:$'$(%*'#-'+\
+npc6740_gossip36:34,104,167,215 #-%$#%'-((,A%(;$%)'$?%$(+)'%$A,D('%-$%(+<A(%:*,>%$'%(&/$--'$%*$(,;&'%?%%:(*)'$)*.&&+%&*\
+npc6740_gossip37:49,103,168 %-$%))'$%'('%'&%(,@)/$$)&+(%*((B$,:)&$%$*($(-$)%'<+$$*$$),<'*$-#%*+$:.*-&&$%(#&*<.')/$(\
+npc6740_gossip38:67,160,187 #&;)%&%$/='$&.;%),D(+&$$-)'C%<$++$.)$;$&$&.%,?&:%'%(%,>-*&<%%()&%))):\
+npc6740_gossip39:78,160 &&$-($$)'>&->(($%'$(%>$,:-&)%*$+&&)%)%&&&%/)'&&$*$'$+,?*&+.$%-@.%%'&+%))\
+npc6740_gossip4:36,73,111 $#%%%*%-$&&&',@&$$&$)&?$'#'$,>%:%%(#&.$%$'',='&$($?&()\
+npc6740_gossip40:79,126,175,233 $'$*'*#'%(;&%&+.$'&&('''*%,B'$-('$(%-'*$%'$,@(&+$)%+%)%%.&$+,>%).+(&$$.;%*$)'$,B%'.%)($(%$('\
+npc6740_gossip41:149 #$)-)&%*)$+:&&%%-*&)%-(.-$(&#$-+)&*$$'/%&'#$)*$$*+,>-%$)%'%%))@.+-'%&%:%&$'$-)%\
+npc6740_gossip42:92,148 #'(*((%$*($'&B&('$:&%$('-(*),A&#&)%$'*$$/&#%)('*#%+(,+%)()-%&*(%($+.-$*.(=%+\
+npc6740_gossip43:116,141,253 $'$)$(<%($-%&)*((%>'A%+)$%&-$%($%-$'$,A(+$$''',=%+(%'.%&*++'&$/;C%#.$*B'&).,C%')$(&=*\
+npc6740_gossip44:42 $+($(:%'$-$(,?%+&*%))$(\
+npc6740_gossip5:49,80 %'+%(+%+$%&&)($(,>'(%*%&#'%,D($%&*(&;&#$'&%%#'$\
+npc6740_gossip6:42,96,117 $%%'')$/')(($,A%$%%%$'&;&&%%(/$'$&),>''%.%&%,)&%$'&=/$\
+npc6740_gossip7:43,95,119 #%%&')%>%)(($,@&$&&$$&&+&'&$)+%'$&*,=('&-%&%,/'%%(&::$\
+npc6740_gossip8:0 $.*%%'($))$$)%\
+npc6740_gossip9:0 $%.%%')>$$($\
+npc6741_gossip10:0 $<*&&+$%*-($%?$&)*%%\
+npc6741_gossip11:0 $;%'*%:+\
+npc6741_gossip12:0 %->+$%-;&>\
+npc6741_gossip13:0 $/+&%)$&--(%%-$'()$%\
+npc6741_gossip14:0 #:%-$%)$%.)&@%%.'\
+npc6741_gossip15:0 %:&%+$%+.%%%\
+npc6741_gossip16:0 !%*$C%-$$:)$$.\
+npc6741_gossip17:0 #;+(+-+$%<&-+$%\
+npc6741_gossip18:0 #%-.%&*$%*$%*)(.+&\
+npc6741_gossip19:0 $%/%+./&/\
+npc6741_gossip2:0 '%):%>%%*\
+npc6741_gossip20:0 #&-(%:.$&-G%&*$%\
+npc6741_gossip21:0 #%*&=)$D%%%/(%-+$%.\
+npc6741_gossip22:47,103,161 #%%'&/%?%)''&,A*$'''.)?%)$)%,J&A&()%(;&%'.*,C)'&*&F*+.\
+npc6741_gossip23:62,102 $(*%*.%+%&''-*%),J(*&-%'$(%,M&$&%-+'<&$';(%&%(%\
+npc6741_gossip24:57,124,157 #%%''+%A'+-)$,L($'('%''/&)%&*.%(%(+,C+)';%)',=+%&('D=&\
+npc6741_gossip25:65,144,181 #&&((-&C(.+*%,P($*(&%('='*&&+;&)&(-,I-*);%)(,?*&%((@=&\
+npc6741_gossip26:89,190,257 $=-.%$/$/:*(/(.((,UB-&+&%*-$%.*='*'/($@:,E(=*%&.>/%+:%,I)/%'&.-%+$%+G%'-(%;$$&)&&-(((+$&+\
+npc6741_gossip27:124,239 %'%+)/*$%+B&)+%&:&%;B&&+&*.''-,F%&*$'*&:%*=%('*..$%*$%/>%%(''%-,J*($%&('&;)&&@=+&\
+npc6741_gossip28:80,171,267 #?&(&**>.$.%//($($%,D-$(&%+.%-/$%@&**-&+$%.*,B(++*$:@%'&+:.($*%=.,Q&%(&/(.+-%A--'*%'.\
+npc6741_gossip29:135,233,268 !:%%.+(&/)%-(%)@&;*-&+&D;'.&*=,A&=-&B)+*%%)=$)*%%($%>-,H&**'(<%,A+)'=-+%+%&=%-$%.)D\
+npc6741_gossip3:47 %=&;')&)%)',A&()(*?(%';%A%()&\
+npc6741_gossip30:111,182,271 $;)%-+&F>*('%;-:%&(*?,M/&+<-%+-+%*%.%$.,B*$/:#?*(&+*-%-'+-')&,G-*%'+>C&+%/(&/\
+npc6741_gossip31:69,191 !%/&$@+?))$+*%:,C.'&*B%/$&&*<:DB%%.$%*>:$&,DC$;+&.%$)&E)%<-&&+%&+-$&:+\
+npc6741_gossip32:67,170,215,254 !)%*$'=&=;(*%*&+,B%:*'C&(*$'*''+@:=?/(,A%.'%-(/&(',D%)$(-A$&,E/*'-&%@/I)'<%&>'+$%@''=\
+npc6741_gossip33:103,196 #:%(A;&&$..*%I'$&::&-,G%&/*%I)*;(&=-$&-@*,B&%*)B');?$%+&(%'-%$-(&B%%(*&.*-$&&*;';\
+npc6741_gossip34:41,145,211 #%<''%*&*%,H%%*$&./)%*>%/;&/($?$%=/,H$:$/&&;=/$/%,P%*)*)(<%./$&-++$(&\
+npc6741_gossip35:85,184,232 #-&&)-%:>/-%$:-)$%:,H&;<.-%;(&+A&($()-+&+(,E:.$-.'*&%*,C*$&+-)(%&=-&<+&*;'%/*&*&*%=(&/(=\
+npc6741_gossip36:38,123,204,266 #/%$$%'.*),B&(?%%-(%D%&+:+($%A,H+(&:$&(.;D+$C:,D%%'&('?%<.)$(*&),?()&A$(<-:-(%.+/((/&&;\
+npc6741_gossip37:68,148,232 %:%(--)%&)+)&((%+,G:?$%:&--&.**F&,G-'%%&-)%*:%*&(?/$$/$&-,A*.$/$%--&/?.;'*$&*$&+A:(/<&.\
+npc6741_gossip38:82,194,232 #(=)%(%%<?*%&;=%+,I+/'%$/+*<&A%+-$<>%.%%%);&,D(:&*'-%,G>+'<%%)*&&--*?\
+npc6741_gossip39:100,205 %&%.($%+(?(<B*-%&)&+'=&,D:&-%)%-''-&?%('($=-'&%&-$(&/,@/'.:%%;B;'%)(/&;.\
+npc6741_gossip4:0 $>.&&+)%+*$%+)\
+npc6741_gossip40:96,154,215,291 %'$+')$(&-/($%;-%('%))('+%,T&%.)(&)%/(.%%*%,E*&/$+&/%+&&-'&.,C%.-:()$&.@'+&-*&,F%(<&/-&-&&++\
+npc6741_gossip41:192 #%*-*'&.+%:-%*%&.-(-'/);.&.($%?-+'.#&'>$(*$$-.$%./,A;%%.%'%%-+;:+<*%(&<%(%)&:.&\
+npc6741_gossip42:126,217 #)*+*)'$.)&+(F(+)&B'&%-*/)/.,D($'/&%*.$%F'$%-**/%&>-,A%-+/.%':)&+%:=;%.D->&/\
+npc6741_gossip43:143,177,311 %(&*'+@&(%;$(**()'?)@&/*$&'-%%-%%/&*%,E+-$%(**,D&-*&(:&'/.-(%&;:G%$<&.C&'*;,H&'/&+&D/\
+npc6741_gossip44:0 $)'*-'$\
+npc6741_gossip5:0 #$;&%)+/$&)%\
+npc6741_gossip6:0 #%.-''+$%</<%;%%\
+npc6741_gossip7:0 #;(%&-<*+&;\
+npc6741_gossip8:0 !=*&&*$&)'$/C)&*&\
+npc6741_gossip9:0 #&=<%('%+-&\
+npc6746_gossip1:0 $%%'$$=%(+-\
+npc6746_gossip10:0 #$++'&+$$/-.%:#%\
+npc6746_gossip11:0 #:)%$)E+*$-\
+npc6746_gossip12:0 #;(%%'$$(%#+?'$)$\
+npc6746_gossip13:0 #%.:%'%%(*%\
+npc6746_gossip14:0 #-(&$($$(('%$=$%''$$\
+npc6746_gossip15:0 #:&$)%-'\
+npc6746_gossip16:0 %*;($%).%/\
+npc6746_gossip17:0 #.(%$($$()'$%@$%('$$\
+npc6746_gossip18:0 #:$/#%'$$+*$C$$*%\
+npc6746_gossip19:0 %*%%(#&+/&$$\
+npc6746_gossip2:38 #.%<%($($(%,?$&&$'<'$&+%<$&(%\
+npc6746_gossip20:0 #$*$E$.#%/*$$-\
+npc6746_gossip21:0 #.*(***$$=%*)$%\
+npc6746_gossip22:0 #$**%%(#%)%#)(&))$\
+npc6746_gossip23:0 #$*$**)%+\
+npc6746_gossip24:0 #%)'$.($%*;%$)#$\
+npc6746_gossip25:0 #%)%;'%C$%$+($*:$%-\
+npc6746_gossip26:65,146,200 #/++$$+$.-)&*%-'%,DC*&(%$(*$%*)+%)%:(%.+,@'<($%)=*%)/$,C((&&&*)%(#%)D$&+'$-%#%(%&*&&'($%)\
+npc6746_gossip27:93,180 $&$)'+)#$)<&&($&.$%*<$&($(+&&+,@%%)$%)%.$)+$&&'*-$%($$*.%&&&*$(,@)(&%$'&%:'&%@:)&\
+npc6746_gossip28:73,158,229 #A$(%))?+$+%.+($'$$,C*%'%$+/%.-%$D$*)-%-$%-(,<&)*($-<%'$)+*&$'$+*,G$$%&-&+))$=('&($%(\
+npc6746_gossip29:121,203,234 %/%%**'%-'&*(%(@':+*&(&?+%+%).,H%/*%?'*)#%).%()$%'$%;*,G%))''*%,C*'&.)*$)%&<$-$$)-:\
+npc6746_gossip3:0 #$'+%:$$'\
+npc6746_gossip30:79,134,211 #.'$+(%?;(&&$+)-$%&)/,@*$(-)$).*$)%)$$),@'$*-+>(&%))+%*%++%(%,D*($'(:@&)%-'%*\
+npc6746_gossip31:67,168 $%;$$>+>))$*+$/,B-'%*=%.$($)..>=&#*$$(..$$,E=$D*%+%#'%<'%:.%%(%%**%$/)\
+npc6746_gossip32:61,142,188,228 !($'#'A%:.(*%($-,A%-(%?&'($%(%&(A+:*-$,C&.'&-';%'',F%($(-H$$,D.)%*%%=+B%'-%%/')$$+%&.\
+npc6746_gossip33:85,160 #.%'</%&$*+(%F&$%+.%),E%$*)%B()/'$/)$%(;(,E&%))A'(/D$$(&*$(-$#+(&@&%'*(-*-%&&).%.\
+npc6746_gossip34:38,118,175 $%:'&$)%*%,F%%($&**'$(/%+:%-&$/$$/*,C$/$.'&/>/$-%,C&*(&'';$/.#&+*.%&%\
+npc6746_gossip35:72,153,196 #*%%(*%.=/+%$--($%-,>&//-*$/'%)?%&$&'+.%)',>/=#*)')%%(,>*#&++(&&$/*$:.&(+%%-*%)%($+&$.%+\
+npc6746_gossip36:37,111,178,234 #:%$$$'+)),E$(=$%+($?$%'-*'%$?,H*('-$%)-.B)%:-,>%$&&(%=%.+($&*%),B')%=$&:*+)(%+*:&%-%'-\
+npc6746_gossip37:58,124,197 $-%&++(&&()(&''%*,C-;$%/&-*$+((E%,@*&$%$*($)/$)&(=-#$.$#+,B'*%+$%*)%/<+.&($$*$%):-&*/$(\
+npc6746_gossip38:70,162,188 $'=(%'$%/='%%.;%(,F)+&$$.)):$@$*+$/)%+&&%&/$,B'?%(&)%,'.)&/%$')%%(=(;\
+npc6746_gossip39:76,168 %&$+'$$*&?&.-'*$%&%)%.%,B-&*%/$+'&<$)$'&'%;-'&%$+%'%-,=+&+/$%.>/%%&&.%+)\
+npc6746_gossip4:41,87,134 #$%'%*%>%&'&&,@(%%&&*(;'(#(%,D&;%'($(/&%$*(,@'&$)$?')*\
+npc6746_gossip40:90,147,196,253 #'$+(/$'%*+(%%.+$'''*))'+%,L&$/((%*%:'+$%)$,I(%+$)%-$+%%.&%+,<%*-+'(#%-*%*%(($,C%&.%*)$)%%'(\
+npc6746_gossip41:166 #$(-(($+)$/;&&%%-)'*&-(/;%*'$$;.)'-#%'<%&(#%(+$$*-,A.%$)%&&$*(?//.'$(&.%'%&%.*%\
+npc6746_gossip42:99,163 #(()''%$*'%-&B&('%:&%$+'-(+*,E&$%+%$(+#%;&$$)'(+$%-(,=%*(+.%'.''(%-//$.@);%-\
+npc6746_gossip43:130,161,275 %&$(%)?%($/$')+((&@)D%-*$&&/$%)%%/%(%,B)/%$()(,?%*)%'.%%*--'%%.;E%#:$+A&%)/,F%'+$(&=-\
+npc6746_gossip5:52,84 #(+%)-%+$%&()($(,B')&)%%#'%,F-$%%))&:%$%''%%#($\
+npc6746_gossip6:46,102,130 #$%''*%=&**)$,@&$&&&$''-()$%)*$'%&),?*''<$(&,/'%%'&</%\
+npc6746_gossip7:45,102,128 !%%&'*%>&*(($,A&$'&%$'&/&'%%(.%($'*,?)(%/$'&,:'%%''./%\
+npc6746_gossip8:0 #.+%%(*%).$%*&\
+npc6746_gossip9:0 #$:%%)*@$%(%\
+npc6747_gossip1:0 $&%($%C&&++\
+npc6747_gossip2:22,60,121,160 #&%&(%&,?'%&($&:&(),C*$<%&*)@''+%%'%$,C&%%'>&')&,F&'*)'(C%'#G%&+&%D%&&+/%(\
+npc6747_gossip3:46 $<&?&(%)%)%,A&''''C'%&-&A%((&\
+npc6747_gossip4:47,99,153 #$&'%-&C%'(&&,B'%&&&*(A%)#)%,J&@%')$'=%&%+(,D(&%(%?(++\
+npc6747_gossip5:67,106 $(:&*.%A&&)(++%),@'*'+&'$)%,J:$&%++'A?$%=(&&$)%\
+npc6747_gossip6:56,129,156 !%''(-&B(-++%,B'%(''$((<&*&%*=&)%(+,B**%:&(',()&&-(FA&\
+npc6749_gossip1:15 #.,@#&&)&*%)&%-)\
+npc6749_gossip2:16 !/,@$&)%$/(\
+npc6766_gossip1:17 .,C*=(.+\
+npc6766_gossip1_f:12 !,D-/&&*\
+npc6766_gossip2:0 %$?$(%$%(%*&D@&\
+npc6766_gossip2_f:0 !%<%(%%#(%)/D?&\
+npc6766_gossip3:42 &$+-'*'(/,E%%*%$\
+npc6766_gossip3_f:33 $$)*$(%&/,A$%)%$\
+npc6766_gossip4:0 #:)'::/\
+npc6766_gossip4_f:0 $:/'):.\
+npc6766_gossip5:18 ).,?%%*%+\
+npc6766_gossip5_f:14 #.,=%&*&+\
+npc6766_gossip6:0 %$($&%)\
+npc6766_gossip6_f:0 %&)%&&:\
+npc6766_gossip7:0 )'()\
+npc6766_gossip7_f:0 #'&;\
+npc6766_gossip8:0 %&$(&&&=\
+npc6766_gossip8_f:0 $%$'%&&:\
+npc6771_gossip1:0 !*%&$'*#)$')&-$&*'&$\
+npc6771_gossip1_f:0 %)%&$&*$*$&@&-$'@&%$\
+npc6771_gossip2:20 !%'(%,D%&&)&+&&\
+npc6771_gossip2_f:21 #&&)$,F$&((&*%&\
+npc6771_gossip3:25 %%.'',C&'<\
+npc6771_gossip3_f:23 $%))),@&'.\
+npc6771_gossip4:0 !')()-;*\
+npc6771_gossip4_f:0 #&)((A<;\
+npc6771_gossip5:23 !'*'+,@&'(\
+npc6771_gossip5_f:23 #(*%+,@&&&\
+npc6782_gossip1:0 $'$':\
+npc6790_gossip1:36 #.%+>-,B&&%(%\
+npc6790_gossip10:0 #$+.&'-$$/-/$;$$\
+npc6790_gossip11:0 #:(%%);('$-\
+npc6790_gossip12:0 #;)%%($%*&$-B)%)%\
+npc6790_gossip13:0 #%//%''$)*%\
+npc6790_gossip14:0 #:(%%*$$**($$B$$*($$\
+npc6790_gossip15:0 #;&$*$-'\
+npc6790_gossip16:0 $-;($%)/$:\
+npc6790_gossip17:0 #:*%%)$$**)$%A$'(($%\
+npc6790_gossip18:0 #.%.$$'%$+)$A$$)%\
+npc6790_gossip19:0 #-%&(#%+.%$%\
+npc6790_gossip2:45 $*%;))&)%(&,E%''((@'$&:&A%()'\
+npc6790_gossip20:0 #%*$;%-$$;*$$.\
+npc6790_gossip21:0 #/>()*+$$<%))$$\
+npc6790_gossip22:0 #%+*&%)$$*%$*)&+*%\
+npc6790_gossip23:0 #%+%*<*$.\
+npc6790_gossip24:0 #%*(%C($%*?%%($$\
+npc6790_gossip25:0 #&)%:($D%$$-(%**$$*\
+npc6790_gossip26:66,147,195 #:+-$$+#.-(%*%+)&,EC)%(%#((%$+*<&)%:'$-+,?(/(%%)=)%(-$,<))%&&+)%)%$*F$&-&%.%%$(&%+''&:%%*\
+npc6790_gossip27:105,189 %&%.(.)$$)C%')%'-%%+B%%'$)*&&*,@%$+%%)%-%(-%&%')+$$)$$*/%%&&($(,<+)$%%(&$;(&%C;*%\
+npc6790_gossip28:77,161,239 $C$)&*(?-$+&..($'$$,C+$'&$+.%--$$@%().&.#%+),>'**)$->%(%*-+($(%.*,F%$'&-'-*)%>)''+$&*\
+npc6790_gossip29:122,204,233 #/%$++'$-(&+'%(?'/A)%(&?+%-%)/,A%:+$A'*($$*:$()$$'$%/*,F%(*&(+%,?)(%A++$+$&?%+$$*(>\
+npc6790_gossip3:0 $%&/$:%$(\
+npc6790_gossip30:94,157,236 $:($-*&D<)'&$/+.%%(*=,@?$)/)$*/*%*%*$$),>(%+/-)*''**.%*%-+%'%,C+'$')?>&)%.($*\
+npc6790_gossip31:67,178 #$;$$?*C((%*+$/,?/'&*D%.%'%(@/BA&#+$%&.-$%,@A$:+%-%#'%<($<.&%'%%*:$%.*\
+npc6790_gossip32:58,133,176,215 #($(#'=&/.((%)$*,A%.(&A%''$%)&%(<+.*+%,:$.'&-'=%'',A%)$(+C$&,E.(&*%$/*B%'/%&<&)$$+%&/\
+npc6790_gossip33:93,171 $.%(@:%&%*-)&I&$&..&),D$$-($D')<'%/-$$*=(,@&%*)H&).D%$)&(%'+$$+'&F%%')'-*+%&%*/&-\
+npc6790_gossip34:37,125,190 #%/(&$)&*%,F%%)$'*+'$)<%-/&-'$;$%:-,B%<%/%';A:$.%,H&)('%(/%-.$'**.%&%\
+npc6790_gossip35:72,155,197 !+%%(+%.?-+$$.+($$.,?%/.-+#/($)>%&$&'-/%*',@-<$*)&*%%',@+#(*+('%%:+$:.&).&$-/%'%(%*&$+&*\
+npc6790_gossip36:41,128,196,253 #;%$%$)-+),E%(>%$-(%F&%)--*$%E,I+)&+$&):-:*%=.,@%%'&('A%.-($&)&(,>&)&?$&/)/+($+*+''+%&.\
+npc6790_gossip37:62,129,205 $/%&++/&%()(&''%),E+=$$.&+-$+)*G$,<+(&%$+'$)/$*&(@-$$.$$*,?(+$/$$*+%//-/%'$$)$&)?-&*/%)\
+npc6790_gossip38:71,171,197 #(<)$&%$.>'%%/;%),G(+'$#-*(F%?%)-%.)&.'&$':$,B'*$(&'%,@+)%/$%'(&$)*(:\
+npc6790_gossip39:87,184 &'$+($$*&D(/=()%$'%+%=%,>:&*$*$+'&@&)$&&&%;=&%%%*%($-,C+&-:$%:C/%%&'+%+)\
+npc6790_gossip4:42,88,140 #$%'%+%>%'&&&,B'$%&%+'?&(#)$,C%C$()#(>%&$*(,@)&$)%B'**\
+npc6790_gossip40:86,138,186,242 $'$+(*#($*-(%&-.$''&)()(*&,E&%-((&*%@'+$%)$,;(&*$($-$)%&*'$+,@%**.''$%+:&*$*($,;&(=%+*%*%&*)\
+npc6790_gossip41:172 #%)-*'%**$/*&(%%-*&+&/(..&*'#%;.*'+$%'=%''$$*<#%+/,@:%%+%'%%**>:..($(&=&($'%-+&\
+npc6790_gossip42:111,179 #)*+('&$+(%)&C'))%C(&$+'/'.+,B'$&-%$(+$$?&$$*)(.$%.),.&+(./&'/(')$//;%-B*;'/\
+npc6790_gossip43:127,155,279 %&$($*C$($/%&()((&@(C%**$%&;%$)$%-%(%,B(*%$'((,A%+)%&/%'.-.'%$.;J%$/%*D''*:,E&'*%($A-\
+npc6790_gossip5:56,89 $(-%).$+%&''*+$),?((%*%%$'%,H-%%%*)%=&$%''$%$'$\
+npc6790_gossip6:49,112,138 (%%&')%>'(*)$,C&%('%$'(:))%%)+$'%'*,@*((.&'&,*'&$('C=%\
+npc6790_gossip7:50,110,138 #%%'(+$A'*))$,C&$''%%'&:'(&%)/%'$%),@*(*;%'&,*(%%)'@@%\
+npc6790_gossip8:0 #:+&%)($**$%*&\
+npc6790_gossip9:0 #%:&%)*?%%)%\
+npc6791_gossip1:16,40 !)&),:''''(%$,?$).&/&($&)$'%'(\
+npc6791_gossip10:0 #/)&$)$%))($$<$$('$$\
+npc6791_gossip11:0 $/&%<%-'\
+npc6791_gossip12:0 #-A)$%*/$;\
+npc6791_gossip13:0 #/*&$($&*)($$;$(&'#%\
+npc6791_gossip14:0 #.%.$$($%*(%B%&*$\
+npc6791_gossip15:0 $-&%*$&*/&$%\
+npc6791_gossip16:0 #%*$C$.$%:*%%-\
+npc6791_gossip17:0 !.;(*)*$$/&))$%\
+npc6791_gossip18:0 #&**&%)$%)$%)('+)%\
+npc6791_gossip19:0 #&*$*/-%-\
+npc6791_gossip2:0 $%'?%:$$(\
+npc6791_gossip20:0 #%)($A*$&*A%%($%\
+npc6791_gossip21:0 #%(%;&$?$$%*($*:$%*\
+npc6791_gossip22:42,85,134 &$%'%*%>$'&&',A'%%&%*(<%($($,@&;%()$&/&&%+*,?('$($<(**\
+npc6791_gossip23:50,80 #(+%(-$*%%&(*($(,=''&*$&#'%,E*$%&*)&:%$%&'%$$($\
+npc6791_gossip24:46,108,133 !%&&(*%<'**)$,A%$&&&$(%+&(&&*;%($'+,A.)'.%'&,';%%'&@=%\
+npc6791_gossip25:47,109,136 !%&''*%=')*(%,A'$'&%%'&-((&%)=%(%&),?-('<%'&,('%%(&;>%\
+npc6791_gossip26:69,149,202 #/++%#+$.-*&-&-(&,F=)&(%%')%$-(/()%/)$.-,?(:'%%*/+&).%,B))&&&-*$($$*@%&*&$/($%('%*'&&*$%)\
+npc6791_gossip27:95,191 %&%+(-)#$):&')%&-&$-;$%'$(*&&*,@%%)%&)%/%)/$&&(+.$$($%*+&&&':$),B('$%%''%:'&%;/*%\
+npc6791_gossip28:70,160,232 #A$($**/-$-%.+($&$$,A-$'%$--%-+%%<%++.'<$&/*,>'***$+<$($)+*'$'&-*,B%%''-(+)*%:)('*$'(\
+npc6791_gossip29:111,197,226 !/%&+)'%+'&)'$(-(:)*&('=/%-%*/,@&:*%=)*($%)=%))%$($%:-,C&(+''.&,;*(&;--$;$';%+%%)(@\
+npc6791_gossip3:34 #:%*&'%&$(%,=%'&&':'%&*%:$'(%\
+npc6791_gossip30:81,138,217 #/($-(%>:)'&#-*/$%&):,=<%(-)$).*$)$)$$*,<)$-/'=)'&(*(&+&-+&(%,B+'%')::')%-(%+\
+npc6791_gossip31:63,161 #%/$$<*?()%++%.,=.'&)?%/$'%(:.?<%$)$$'.+$%,>?$/*&-$#($;($;)%%($&**%%+)\
+npc6791_gossip32:52,119,166,205 #($&$&:%..&(%(%),>%-'&=&&($%(&&'/*.)*&,-..'&-';%&',B%'$'+C%&,E/)&+%%:+B''/&%;&)#%-%':\
+npc6791_gossip33:81,155 #.%';>&%$)+'%B&$&++&(,@%$*($@')<'%/+$%)<(,@&%))>')/=$%(%(&'+$$-'&=&$()'-).%&&)+&+\
+npc6791_gossip34:36,120,178 %%:&&$*&(%,B&$*$'**(%':%+-%+'$>$$:*,B$<%:(&.;/%-$,D&((&$&-$.+$'+)+&'%\
+npc6791_gossip35:67,148,191 #)%%'*$-;-*$$:+($%-,>&/;/*$/($)=$&$&'+*&(',=.>$*)&*&$(,?*$%)*&&&$/-%.*&(-%%.+%'%'$*&$-'+\
+npc6791_gossip36:36,109,181,231 #/%$$%&-(),B%);%%*)$A%$'+)'$%?,G*'&.$&(/:F-%@-,/$$'&'&;$/-($&($(,;&)&=$&.)-*($*)+(%-%&*\
+npc6791_gossip37:62,127,201 $/$'+*-%&(*(&('%*,C-=$%.&/+%-))@%,;*(%%%+($)-$*&(=-$$.%$*,?(-$.$%+*%:-..&($%)$&)<.&+:$)\
+npc6791_gossip38:73,171,199 #'<-$'%%.:'%&:>&),G(-'$$-)(=%<$)-%..%<'&$(.%,@(/%)&(%,==)&:%%&*&%))*:\
+npc6791_gossip39:81,176 %&$-($%*';&:=(*$&'%)&/&,=:&+%)%*&'<$)%&''%::'&%%-$($-,A-%+/$%.>/&%('.%-)\
+npc6791_gossip4:0 %/*&$(*$*($%)&\
+npc6791_gossip40:83,138,189,251 $'#+(*#($(+'%'/*%'(&*')'+%,D&%-()%*&<(-$%(%,B''*$(%+%*%&+&%-,@%-+.''$%-/'*%)*%,@&&:%+*$+%%*(\
+npc6791_gossip41:162 #%+-)(%*)$./&'%&-*')'.(/+&*&$$=-'&*#&':%''$$):$$*-,.-%%)&&%&))?.)/'$'&/%'$&%+)&\
+npc6791_gossip42:100,164 !((*')&#*($'%A'*'%@'&$))<(-*,=&$%+&$(+$$;'$$))'*$%-(,/&*'*-%'.*&)%+):%+>(:&+\
+npc6791_gossip43:124,151,255 &%%(%);%'$?$&(*')%<(>$-*#&%:$%*$%:%)',A(+%$'((,?$*)%&-%(++(&%%-.B%$-$*=&&(-,C%&)$'&;-\
+npc6791_gossip5:0 #%/%$()?%%)%\
+npc6791_gossip6:0 #%*+&&+$%.>/%:#%\
+npc6791_gossip7:0 #;(&$*B)(%.\
+npc6791_gossip8:0 #:(&$)$%*%%+=)%)&\
+npc6791_gossip9:0 #%.>&&'$**$\
+npc6807_gossip1:21,47 #)+*,=('''($%,B$)/&<%'$&*$'$''\
+npc6807_gossip10:0 #<*&&*$'-+'$$B$%+*$%\
+npc6807_gossip11:0 %=&&*&;)\
+npc6807_gossip12:0 %.F-$%:?&=\
+npc6807_gossip13:0 #/*%&*$'-*'$%=$()($%\
+npc6807_gossip14:0 #<%:$%*$':*&D$&@&\
+npc6807_gossip15:0 &>&&)$'+.&$%\
+npc6807_gossip16:0 $%+%E%/$&;;$%.\
+npc6807_gossip17:0 #;=)++*$%;'-*$&\
+npc6807_gossip18:0 #%+*%%($%-$%)(%*)$\
+npc6807_gossip19:0 $&.'.=-):\
+npc6807_gossip2:0 $%&:%<%%-\
+npc6807_gossip20:0 $'-)$C-$'*D%&:$%\
+npc6807_gossip21:0 $&/(E)%D'%&.)%;>%%:\
+npc6807_gossip22:42,87,137 '$%&%)%>&''%&,@($%&&-'=(($'%,@%='''$&;&%&-),=*(&(%@(:+\
+npc6807_gossip23:63,95 $(/&+/%.%'()*)$(,C('&*$&$(%,F/$%'+*&=&$&.'&&$)&\
+npc6807_gossip24:59,130,157 '%'()+&A(-++%,C($(('%)'/((%&+;'(&'-,>+((/&(',)='&/(A>%\
+npc6807_gossip25:54,118,145 %&&((*&@'+**$,B&$('&$''-*(&(**%(%(+,@**%:%'&,->&%=(>C&\
+npc6807_gossip26:70,148,217 $:--%%-$.+-&+'+'%,C?*&)%%((%$-(*&*$;)%--,:);*&)/A.)-:$,E'-%'&*-%*$%*A$&-&%-$$%:&&*''%)%$(\
+npc6807_gossip27:105,214 %'%-(.*$$):%()$&.%%+A%%(%):&&+,A&(+&'/&;&+:&'')+.$%)%%+-'&'')%+,?*(*$&)'$<)'%>:+&\
+npc6807_gossip28:76,163,246 $A%(&*)B-$+%--($'$$,@-%(%$+.%//%$>&)*.&-$%+*,=(-))%.<&'%++-'&(&<+,E%$&&.'.*)$<**')$()\
+npc6807_gossip29:135,220,253 %:&%+-)%.)(.'%)='<=-%)(@<'-&+<,:'=/&?&+(%%)/$()$%($%**,D&/)'':&,=)(&<-+%-$&=%-%%)'C\
+npc6807_gossip3:46 %?'.&'%($)&,E&&''(;'$&-$=$&(&\
+npc6807_gossip30:95,159,245 %;)%:+%?<()'$-*/%%((@,?=&):*$)-*%)%+$%-,=+$:/)>*&&))*&<&-+%'%,C-)%&)>?&*&+(%*\
+npc6807_gossip31:72,179 %%>%%C*A((%++%:,>.&'*>%:%(&);:D<&$)$%).-$%,<C%;+&.$$+%C)$=+&%*%&+-%&;*\
+npc6807_gossip32:60,136,187,231 #($'#'<%>:((%)%-,?$/(%@%&'$%)&%(>.:*-$,.::'&.'/&((,E&)$).A%&,J.)'+%%=-C))?&'>(*$%?&(B\
+npc6807_gossip33:103,199 %;%'D<&'%+-('G&$'.:(-,E%%-*$F+*D(&<;$%-C),?($+)C'):A$%)&)%(-$$-('@&%)*'.-.%'&*:&;\
+npc6807_gossip34:43,148,214 '&;)&%)&+$,I%%+$(--'%(='-?&;'%?$%B.,C&<&@%':=/$/%,E&*&'%&=$;+$)+*+&;(\
+npc6807_gossip35:79,177,228 #+&%(.'/@;.$%:+'$%+,>&B;/-%:(&+>&'$()-.&+',B:@%/-'*&%(,?*$&*+.(&%;.$:.&*.%%./&)%*&+'&/(/\
+npc6807_gossip36:43,133,218,276 #=%%$$)/*+,D%)>$'-+&G%%(-+(%%G,I-)(-&)+:<G.'C.,;$%('*'@%/.($&*$),:'*'A%%.///(&-++&&-&&/\
+npc6807_gossip37:71,141,230 $:&&++<&')))%.)%+,C+;$%-(.:&+))F%,@-(&&%.(%*;$+'(B:$$/%%.,@*/%:$'..':*-@'*$%+$&*<:(+='-\
+npc6807_gossip38:72,166,201 #'<)%'$%:>'%&/;&*,D)*'$$-+-:%?#;-$/($:%&$'.$,<*=&)&)&,?=*';&&(+&%*/*>\
+npc6807_gossip39:95,201 '&'.($%+(A)<=**$'($*&;(,@.&-%+&-)'*%+%(%(%<A(&&%-%)%/,A:&-;%%/>/&%''-&+*\
+npc6807_gossip4:0 %=<&&)*&=*%%*)\
+npc6807_gossip40:92,144,210,284 %'$+')#'%(='%'=-$('%)());%,E'$-(($*&<&-$%*&,;?'-$*&>$-%&-'&.,?&/*=*)$%.>&-%+.&,A&':%+)%*&%+(\
+npc6807_gossip41:174 #&-;*'%-*%.:%(%&/-'*'/(:)&*&$$-/*'+$%'<%()$$*+$%-.,.<&$.'(&&.+E;.;(&)&@&)%)%/+&\
+npc6807_gossip42:110,197 #(++'*'$-)%(&?'*($:'&$;).*.-,A)%&/&%+-$%@'$%+;)=%&;),=&+)*.&';.'*%-.=&.A*<'.\
+npc6807_gossip43:154,188,306 %)&+%*B')$A%'*/)+'@*E&-+$&'>%%*$%:&*%,B*/%%(+*,?&*)%'.%(-.+'&%-<E&#;&+C'&(.,A%&*$(&A+\
+npc6807_gossip5:0 %%D(%*+A%%*%\
+npc6807_gossip6:0 #&.=(&<%&;@;&=%&\
+npc6807_gossip7:0 $:=&&-B+*'/\
+npc6807_gossip8:0 #;)%%)#&*&%*@-%*.\
+npc6807_gossip9:0 &%:/%('$);&\
+npc6887_gossip1:62,136,191 #))<%(@'-$(&$*+,@A$&;&;%(&*&>*%+%%'%$,;&%%&<%;<%$%)&*&,?\
+npc6928_gossip1:72 &%%%$'('/;'%'&*&*'*),K'')&%>&)%<$'*\
+npc6928_gossip2:22,61,133,176 %&&%'$&,@)%''%$+&)),G+$/&&-@?((*&&*$%,G%&%)=&))&,K&(+)((/%'$H&'.'&E&)'-?&.\
+npc6928_gossip3:47 $A'/')%(%(',A&''&(<'&&/$@%*)'\
+npc6928_gossip4:57,116,181 &%((&:&B&*('&,F+%&(&.)D&*$*%,H&C&*-$(>&&';-,A*'&*%C*<.\
+npc6928_gossip5:63,105 %(/&*.%-%')(+*&),B(*'+&&$)%,O&$&&*+'>&$&.)%%$(%\
+npc6928_gossip6:56,141,185 #&%'(+&A'..-$,C'$)'&<*)='+&&+>&-&(.,?/-+J')),*-&%+)MD&\
+npc6929_gossip1:78 $%&%%((':>%&((.'+&-+,H'((%&?&(&/$(+\
+npc6929_gossip10:0 #%.C('=$%<D=&@$%\
+npc6929_gossip11:0 $=<%&+G*-&:\
+npc6929_gossip12:0 #=-&&+$%-(%/E-%-'\
+npc6929_gossip13:0 #&;>&.'%*A&\
+npc6929_gossip14:0 #;*&&-$&+*(%$F%$)+$$\
+npc6929_gossip15:0 $D&&+&B:\
+npc6929_gossip16:0 %.G+$&.;%=\
+npc6929_gossip17:0 $;.&&/$&.+($%E%((-%%\
+npc6929_gossip18:0 #<&A%$*%%--$G%%.'\
+npc6929_gossip19:0 $:'&;$&-:;%%\
+npc6929_gossip2:46 $:&=&)%)%)&,B%'('(D'&'<&A&')'\
+npc6929_gossip20:0 #&-%I%;%$?>%%;\
+npc6929_gossip21:0 #:C*--:$%<%+=$%\
+npc6929_gossip22:0 #&.@'&.%&@%&;@):<'\
+npc6929_gossip23:0 #&.&-@;':\
+npc6929_gossip24:0 #&-)%F-$&-J%&.%%\
+npc6929_gossip25:0 #&+&E(&G&$%.*&)>$%/\
+npc6929_gossip26:80,179,253 $<.:$%-$//+'-%.*',GB*&+%%)+%$/*?'*%B)%:.,B)@*%&.D/'-D&,A).%(%-.%*$%+G%'-'$/.$%*&&/''&;%%*\
+npc6929_gossip27:123,242 %(%.):+$%*B%)-%(;%%-C&&)&).'&+,D&%<%&+&:%)@&'&)-/#%)$%+B&&''<%-,B+*/&&+(%=+&%J;>&\
+npc6929_gossip28:92,191,277 #H%*'+)C/%-&//)%($%,H.%(&%-/%./%%A%)+/'@$&.*,>(+*)$/C&(%*.-($(&.+,H%$(&/).-+$?*)'+%&)\
+npc6929_gossip29:141,250,289 $/%%.-'%.)'+'%(A(<<-&*(@>&.&)/,J%?+%A(+*%$+F&*-%$*$%>-,P&++'(?%,F*)'A<.%>%'@%/%%+<?\
+npc6929_gossip3:0 #%(>%N'%(\
+npc6929_gossip30:93,159,260 $:($-*%A<)'&$.*.$%*+<,B@%)-*$).*$*%.$%+,A($/-->-((++:&-&/-%+&,P.)%(*@C'*&=)%.\
+npc6929_gossip31:73,202 #%=%$B*D(+%--$;,=/'&*D&/%(%*A/EG&$?$$(::$%,DC$I.'/$$*%>*$>.'%*&&+>%%;+\
+npc6929_gossip32:63,155,198,228 #($($&>%::()%*$*,F%/(&C&&)$'*&&(B.;/-%,B%;'&/'@&)',++(#''-#$,A:+'-%%=-D&(;%%=(+$%-&+<\
+npc6929_gossip33:94,183 #:%'B:%&%)-(&J&$&-.&*,E$$-+%C(*D)%;-$%-=(,A&%++L(-/C%%*'*%(:$$-)&C&$(+(;+D%'&;:&/\
+npc6929_gossip34:42,140,209 #%<(&$*&/&,E&&-$'+-(%)?%-;&/($;$$/+,J$=%:((;C;$:%,D'+(&'&:%//$&-*/&)&\
+npc6929_gossip35:82,176,222 #-%%).%/@/:%$:-)$%.,?%C;<+$;(%*>%&$()./&*(,:/>$+)'*%%),@*$'--)'%%=-$;*&+;&%.@%*%)%>($-(.\
+npc6929_gossip36:51,152,227,297 #?'%$%(.>+,I%)G%%-+%G%&(.=*%$I,K++'/%&+/.;+%>/,B&$(&)'B%//*$'-%*,H(-&I%&@+:-(&-+<((:&&/\
+npc6929_gossip37:80,164,254 %=&(-.:&'++)')(&-,L:>$%/':<&>*+G&,A.)&%%-)%*;%-&)?/$%/$$-,F)/$/$%.-$;=;C&*$%+$&+:;(?G&-\
+npc6929_gossip38:80,191,226 #(@*%'$%;B(%&/=%),G*-($$/*+;%C$+-%:;%/''$(/$,K(:&)&-%,B@-'F&$(-&&+/*>\
+npc6929_gossip39:106,219 %($.)%%+(A(<>)+%%'%+%F%,O/'-%*%.''<'-$(&(&<B)&'%.%*%:,A.'-<%%:F<%&((B&.+\
+npc6929_gossip4:57,118,180 $$'(&/%F&()&),G)%('&.)@()$-%,M&A&(-%)>'&%-*,D)'&*%C)/-\
+npc6929_gossip40:95,156,206,276 #($+)($'%*<'%%=+$'(&*()(+%,N&%.)*%)&=(-%%)%,I'&*$*%+%+&%:'$-,:%../)($%..'-%**$,F&'=%-+%.&%*)\
+npc6929_gossip41:224 #%+:+)%.+%;B'+%&;.(.'E);:'+($%@--';$&)B%(+$%+;$%./,I;%%/&(%&+-D;D;*%)(@&)&*&:+&\
+npc6929_gossip42:119,196 #)**'(&$+'&)'C()(%F(&$-)/).+,L&$&.%%(-$$@'$%+*(>%$.),<%/):A&)<*'*%/?=%:F-?&/\
+npc6929_gossip43:167,205,349 %(%+%.E&(%B$(*-**&C*D&/.$&'G$&-%%;%+(,F*/%$);),B%--%)/&)//.)&&/=M%#<%-I((-:,H&(/&*&D/\
+npc6929_gossip5:67,103 $);&+:%.%&*)*/&(,A()&-%&$)&,F<%%'+*&A'$%?''&#)$\
+npc6929_gossip6:53,130,162 !&%'(+%@(**+%,D'%(&&%((='*%'*B%+%(-,B*)'A%(',+?&&.)HF)\
+npc6929_gossip7:61,142,189 #&&(*-&E(.-*%,C($)''&((>'*&&-?&*&(-,E/*(I&)),B)&'+(A@&\
+npc6929_gossip8:0 #;-%&--&+B$&-(\
+npc6929_gossip9:0 #%=&&.*G$&<%\
+npc6930_gossip1:67 '$&%%(''-;&%''+'*'+*,=&)(&%;%)&.$(*\
+npc6930_gossip10:0 $%-:''+$%;>/%<$%\
+npc6930_gossip11:0 $:'%&*A)*&:\
+npc6930_gossip12:0 #;)&%+$$*&%->)%:(\
+npc6930_gossip13:0 #&:<%('%**%\
+npc6930_gossip14:0 $/;%%)$%)*-$$.$%)*$%\
+npc6930_gossip15:0 #:%&*%<+\
+npc6930_gossip16:0 $/A-$%-;&=\
+npc6930_gossip17:0 '/-%%+$%)*($$?%'(+$%\
+npc6930_gossip18:0 #:%.$%($%+)%F%%*%\
+npc6930_gossip19:0 %*%%)$%*-&$%\
+npc6930_gossip2:36 #/&-&'%($)&,:%&&&':&%&-%>$''&\
+npc6930_gossip20:0 #%+$A%-$%;*$%.\
+npc6930_gossip21:0 #/+(*+-$%)%*+$%\
+npc6930_gossip22:0 #&-<&%+$%<%$*)%-*%\
+npc6930_gossip23:0 $%+%*<-&-\
+npc6930_gossip24:0 #&-)%@.$(-C%'+$%\
+npc6930_gossip25:0 $%*&;'$B&$&+(%-;$&.\
+npc6930_gossip26:67,149,202 $.*.%#-$..)%*&-(%,E>*&(&$')$%-);&*&;*$/-,/'.*%%-;-%)/%,>(*%'%*+%)$%*?%%*&%/*$$(%&-''&)%%)\
+npc6930_gossip27:101,201 $'%+(.)$%):&()%&-%%-=%&)%)+'&*,?%%*%&)%/%);%&')-+#%)$$*/%&'&.%+,A*))%&'&&=('%><+%\
+npc6930_gossip28:74,165,249 %@$)%**=.$-%.+($($$,>-%(&$+-%--%%?&**-'-$&/+,A&++)%-=&)$-..($)%<+,E%$'&/(/*-$<))'+$'*\
+npc6930_gossip29:152,239,265 $/%$.+&&-'&+($);'<<+&((@;&-&*:,r&>.%A(*($%*:%()%$'$$;*,A&()&'+%,<)''/+*%/%&/%*%%))B\
+npc6930_gossip3:0 %%(.%<%$)\
+npc6930_gossip30:92,163,241 $:)%++&@;)'&$.-.%&(*=,=:&).*%))+$+&+%%+,Q($+.*-)&&)*)&:%++&(&,A+)%&*/?&*%;)$-\
+npc6930_gossip31:59,158 #%:%#=)<()%)+$/,:.'%*>%-%&%(//>;%$-$%'.-$%,@>$G-&.$%(%=)%;*&&+%&++%%?-\
+npc6930_gossip32:57,143,187,237 #($($&<%//((&*%*,=%/*&@'(($')&'*;.;+.%,=&.'&-(;%)(,?&;%+/N%%,?:*&*%%/-@%':$&;(*$%/&*=\
+npc6930_gossip33:80,156 #.$';/%&$)+(%B&$&-+&*,A$$-*$C((>(%/*$%)<(,<'%**@(*==%%*'(%(-$%+(&A&%(+'=++&(&<<&:\
+npc6930_gossip34:35,122,184 #&/'&%)&+$,@%%)$&*-(%(:%./&-($<$%:+,@%<$/&':=/$;&,C'+(('';$//$&-+-&(%\
+npc6930_gossip35:74,165,211 #+%%(+%:;/*%%.-)$$/,=&::<+%<(%)?%'%'(+)'+(,?:<$+*&*&&*,?+#&++((%%/.%:*'*/&%:.%)&+%.($<)-\
+npc6930_gossip36:36,121,198,257 $:$%$$(+)),A%)=%%+)$?$&'-)'$&>,[*)&/$&*/=C.%?.,=%$'&)'=%/.)$&*%),?'-%>%&:*/*)$-**('-&'/\
+npc6930_gossip37:60,131,205 %.%%*+-%&())&''%),B.=%%.&-+%;))D$,B+(%%%+($*.%*%(/-$$/$$+,=(+$-$%**$/(-.%($$*$%)/;(-='*\
+npc6930_gossip38:75,193,221 #'=*$'%%;=(%&/A%),C*+&%$.+(?&>$++%.-$<$'$(.%,e(:%)&)%,/?+&B%%&+%%*<.=\
+npc6930_gossip39:80,185 %&$+($%*&>(.:()%%&%*%/%,B.'+%/%-(&=%)%'%'%::'&*&+%*&.,?.&.:%%/?<&&(':&.+\
+npc6930_gossip4:47,93,144 '#&'%/%?%(&(&,@*%&'%+(<&*#*$,=&?%'+%(;%&%+*,<(&&*&>)+-\
+npc6930_gossip40:86,142,195,261 %(#+(-$'%):)%&/+%'&%)(('*%,C'$.))%)&=&-$%)%,B(&*$*%*$+&%<(%.,;%-).*)#&->&+%*)$,A%'/&**&*&&*)\
+npc6930_gossip41:187 $%*-)(%*-$/:&)&%.*'+':);*)-+$%=-('/$%)=%'+$$++$$-/,@:%%*&'%&*)=//:'%(&;%(%)%.*%\
+npc6930_gossip42:108,192 #**-(*&$+)%(&?&+(%<(&$+*.(.+,?+$&/&%)-$%<($&+)(B%%/-,;&+(-;%'+(&*$.+;%.?+<&-\
+npc6930_gossip43:129,141,249 $'%+$*A%)$;$')*))%@*A&-+$&';$&+$%/%)%,''&$#$$%,&$$)%&/%&+-)'%%.-D&#:%+A&&*/,A%(*%(%=.\
+npc6930_gossip5:51,82 %'+$*-$*%&&)*(%),:'(&*%&#(%,B+$%%)+&/&$&*($&#($\
+npc6930_gossip6:50,117,147 !&%'(+%@'+*)%,?'%((&%('.'(&&*;%)$(+,?**(/%(&,:'&%*(?;&\
+npc6930_gossip7:47,112,148 $%&&'+%='+)*$,>'$('&$''.'(%&*:%)%'+,@*+'>&'&,A+&%'&<A%\
+npc6930_gossip8:0 $<<&%*)%+:%%-(\
+npc6930_gossip9:0 $%<&&(+@$&+%\
+npc7010_gossip1:32 %*&/=,B&.(%A%%)'$';&\
+npc7166_gossip1:0 $%)()$&\
+npc7172_gossip1:66,168,229 #$=&=%%=$%=+%',NH%.+$%*+/'%'/&:'%&.%&>',F:/(-;&$=$'+$&,D%&?-$+%;$+:$'\
+npc7172_gossip10:59,94,171,289 #&%(:.&'-//,R<+&?*,=%(.-$$>+$D.;%%*=%,.:>=>(@.$%C'(//*&)+=,L)&*%%.($-$&).-$$+$$\
+npc7172_gossip11:70,179,223,280 %$%)&+&=-$<$$.#(<&,D&*-':(//-(E&%(&:+)&:?%%,D%+>&'$:,N&/$:.%*($&//&,C;%:>&%\
+npc7172_gossip12:43,139,179,231,285 %?.'A-,?'-<:%'+?:(/+'-%%/=,G&*;&(/',I)../)?<&(,/%(/%+'.%.-$%*,C$*>/'$%+<&/..*\
+npc7172_gossip13:63,221 #%+.$&=)-/&&/,M$*;$.%$+/%C&($%;<-(&)/?%*.%$-.;%'$%.;,G.%+;)?%%=$&).D%(-%*\
+npc7172_gossip14:72,198,254 %&%)$-&=+%:%$.$&<(,H'$):($&-+>(:-I%;(((?-&)@$$,C/'%/'+-&(-,Q%/($*%%:=+$-%&&\
+npc7172_gossip15:35,97,150 #%@>%,I%%'>)/'+(-&(&,M'%'-&&-B%($*&,B'%&<&)/\
+npc7172_gossip2:127,198,286 #(;%$B-;&%B;&%#'*.$%-<$%??),L'+&-''%:=(-&+<%',A+%$D%%;?(/($':&%;),J%<$&::.-;&&<(+\
+npc7172_gossip3:22,130 #,W'+$%(*(*(A;':+%-.$%)$%:=%,L$%'&(':%'($'\
+npc7172_gossip4:57,104,242 $%&%$%:;%:')-$,J(:.'&%+%;,H)@#B*/'=&*$)'/=&$.')-B'-$%.%(,M)(/&'').&%F?:&B&:(;>''A\
+npc7172_gossip5:66,72,151,221 $/.:#&)&%(%&)'+&&*,E,;%:%-$&/%%*.%;&&;;$'-,<&).%.*%.$>.$%-;',@(&'&>#:/$@-%$*''\
+npc7172_gossip6:42,148,262 $&%&;<(%(,G$<%/<(($%/%%)C)%%-::;(&%,G:$$*?'%.%B&%:+&&B&&=%?$&+,E*'B(-&'%+';/.)B%%\
+npc7172_gossip7:35,131,197 #+C)&,H'+-.$&%$.-A''<%&%/++(,P'/>+%=+>//,?(*%D%(<&+>$&)*G&*.$?A';/\
+npc7172_gossip8:144,218 $'&:%%=$(-&%&/&$/*&>%:&&)%%.($'->B(&',K)('&?&:%:;:/',L%%/'&=*'*.%%&*&%B-$&-\
+npc7172_gossip9:92,187,270 #&-'-%:%%.&.P():%:,IF((-'.)%$'-?%*'&$?$:$:,;P''@)('&:.--%$,J%/+(&?C)&.$\
+npc7207_gossip1:0 #(%<\
+npc7230_gossip1:0 '$(-+((D)<&%'--%(\
+npc7232_gossip1:20 $(&((,='%+%\
+npc7232_gossip2:21,60 #(%&,H)($A*%),G'+.\
+npc7311_gossip1:18 !:,D&'(%)%%-\
+npc7311_gossip2:17 !.,D&(&B%%)%&*$*\
+npc7311_gossip4:22 !<,I&((&&-%%*\
+npc7311_gossip5:16 !.,B%%)&<&%+%&*$.\
+npc7312_gossip1:9 #,>&%/->&(#\
+npc7312_gossip2:15,31,46 #-(,:''&,@*$,@%&#'$'%%./\
+npc7315_gossip1:14 #,G'(;$&&%\
+npc7315_gossip2:41 %$&&&$-*(?,C$%&@%&*$*&$\
+npc7363_gossip1:27,214,240,309,320 '.,S%&+).')%-&'B($&(..&)&'%'A((D'$%.$);-('<>+;/*%,@%&(%/$',>&%('(*&&&)%(-&$+(/'',F'',/&%'.&>''(@&(&;(+'\
+npc7363_gossip2:36,103,145 $'&&/%(<,A&(:%*&%($%&$(>%*';,E>$&%':%',M&&*&&'.%<$&'-(/)'>''\
+npc7406_gossip1:90,161,242 #/.@&-@&$&%A($$&.*/%',?%%*.&%+/&$(&(;&(/,M-%$''A%&'(()+;*&<&+,D$')&(+\
+npc7406_gossip2:29,125 $A&&(,C))%'&@$+.&:/$&.%(*-$':(%,D((%'&'\
+npc7410_gossip1:0 (%&-A&%'$%'>)%&<%.\
+npc7410_gossip2:45 '&(&&%'%&':*,G())&$&-(''\
+npc7427_gossip1:0 $%%*?%%'$%'=)%&.%-\
+npc7427_gossip2:54 %(.%-@(+&)-,@&&''&'(\
+npc7505_gossip1:59,154,220 #$)#(+*+;?;.%,<&%.%'*%&*'&($$(:.&&*/$)$+%+&&(,?+*':%.&&))%%&($&))%%,@*%&%+%.%$$)$(:\
+npc7506_gossip1:126,269 #(&+C.&=$%'.+$&-$$/F%&%+$$(;&;*$%,?&'+%%.-=/?=&D&&%))-*<%;C.$'+,H-%&&-%+-&-\
+npc7564_gossip1:29 %+&'$$-&,@%'(=-/$&\
+npc7572_gossip1:93,115 #''%-'&)(%-%%-$'#*=')%*$%))&+$,C&';,C%.D$&-*(&))B&\
+npc7572_gossip2:64,170,248,285 #%%*&$':C$'+$'C%,@%&(%%*<$%+&/<''*$&'&%.$(E$&**$'',/(++A%+$%-*$(&-&($;&,EA#'/%+),>&&*%'&?&/C*\
+npc7572_gossip3:75,180,229,257,298,355 $)*&)@)%>'A%*,T$&'%-$($;K$%-$$-C'&+'&)&+(,J)()(%$E%'(,J$&$--,I$':&I)%,B%/&(?'$/;&',I#/$&*\
+npc7572_gossip4:40,88,178 #&+'--:,H%(.)+)(*:&&$',.)$(#&-$$:)?*($%%'$&:%$)$$&-%'&$&,;')&*+*(@&&&**'%\
+npc7572_gossip5:10,31,69,93,131,169,196 $,@$'&$',C'(-+%*+,G&'$&)$),?(%%$*%(%+%$(*,:)$&%<%&*,K>$'*,C&$%&(\
+npc7572_gossip6:70,110,160,216,266 %)''$&-+$)%/@%')%'&&,B%%(/%'(*%&,G<&'%F+$(&)&%&,+)H/+$(=/',>)%%%'=*+$-%%(,B%.(&-+*%\
+npc7572_gossip7:40,80,140,187,226 $'//$$<%*,?(.-$$/&'),B%+'%&$)$C(#%/($&-,A'(B*$<%(*%,?%-$&&%'>+,AA%&*%((%%:&&.$\
+npc7572_gossip8:45,79,108,168,233 #&&/%%&$<%&&'%,E$%%&'<(%$,D($%:)%$,D)'-)%/$&.'&%(%($,K%$%'=%')<%%-&/&:&,@%'($+%.B'&&-+&E%&$/&+'\
+npc7604_gossip1:10,55 #,A&(&$%%+&-$&&&<,<'&$%'$&%%*&\
+npc7604_gossip2:18 #%%&&%,>%$$'&&\
+npc7604_gossip3:15,36 #+#(,:%'%&$),@:%%$%***'/&&-+/%'+\
+npc7604_gossip4:23,43 #(#/,F%'$&$),>?$%$%()*&.%%+--%&)\
+npc7607_gossip1:23 !&&%((,C(.%&'%'%%*\
+npc7607_gossip2:12,43 !*,>#&')%%&$%$&',@%%'&)%$$'.%%(\
+npc7607_gossip3:15,47 !*,C$%(*&&&$%%&(,<%&&&*%$$(($'(\
+npc7683_gossip1:32 %/%'('&-,=#$%&;+&$\
+npc7714_gossip1:0 $&$($$<%)+)\
+npc7714_gossip10:0 #%+=&(;$&=/;&:$%\
+npc7714_gossip11:0 #/'%%*<)*&.\
+npc7714_gossip12:0 #/(&%)$&)%&-?(%*'\
+npc7714_gossip13:0 #&:<%*&%)<&\
+npc7714_gossip14:0 #/(&%($%)+'$%>$%)*$%\
+npc7714_gossip15:0 $:%%*&;*\
+npc7714_gossip16:0 %-<+$$+/%;\
+npc7714_gossip17:0 #:*%%)$$*+&$%=%'')$%\
+npc7714_gossip18:0 #:%.$$($%.*$B%%+&\
+npc7714_gossip19:0 %-&&;%&):($%\
+npc7714_gossip2:41 #<&:&(%'%(&,>%''&(=&$&+%=%()&\
+npc7714_gossip20:0 #%+%@$-$%=;$%;\
+npc7714_gossip21:0 !.+(+-+%%;&++$%\
+npc7714_gossip22:0 #%-)%&*%%*%$))$+*%\
+npc7714_gossip23:0 $%-%***'*\
+npc7714_gossip24:0 !%*'%A)$&+=$&($&\
+npc7714_gossip25:0 !%)%<'&C%$&-*$*+$$+\
+npc7714_gossip26:73,163,226 $/+.$$+$.<*&+%-(',F?*&)&$'*%%-)=%*&=*%:.,B':*%&->-%+;$,G)+$(&..$+$%*C$'-&%/$$&(&&*&&'*$%*\
+npc7714_gossip27:103,213 &'%+(-*$$)<&'*%&/%%.>%%(%(*&&*,A&%*%&*&;%+.%'')-.$%*$%+<&&''*&-,F*)%%%&'%<(&%B;-%\
+npc7714_gossip28:69,150,234 #>%&&)'=-$*%.-'%'$%,?-$(%%+.%.-%$;%)+.&+$%-),.&-**%.>%(%-.-'%)&/+,F%$&&-(+**%@+)(*%&-\
+npc7714_gossip29:132,217,249 #/%$.+'%.(&-'%(@&;=+&)'A;(-'*:,@%:+&='*($$*:%()$$'$%<.,F'*+&(>',-+(';--%+%'=&-%%)/=\
+npc7714_gossip3:0 $%&/%;%%'\
+npc7714_gossip30:89,147,219 #/($.*&A;(''#.*.$&'';,C:&*.+%)'*%)%-%%-,+)$*-$+*&&*))&.&**%(%,B-'$():@&)%.($+\
+npc7714_gossip31:66,170 !%/%#>+>((%*+%/,D-'%+?%:%(&):.@>%$-$$(//$$,;@$;+&-%#(%>*%<)&&*%&+)%&:+\
+npc7714_gossip32:65,156,201,242 #)$)#'=%:<'(&)&+,E&/*&?%'($&*'&*>/>..%,A&.('-(.&'(,C%)%'+D%&,F:+'+%%?-D')>%&=&+%%<'+=\
+npc7714_gossip33:88,167 #-$'>@&%%*+)%D&#&-.%),B%$-)%A()@'%/*$%*<(,A&%*)A().?$$*&)$'+$$+(&=&%'*'-)+%&%)+&+\
+npc7714_gossip34:38,131,197 #&:''$)&*$,E&%)$&-/($(=&+/%.'$B$%/*,C%;&;)':>/%/$,H&+('((;$./$(+*)%(%\
+npc7714_gossip35:80,173,219 #.&%)-%/=/-%%/-)$%/,?&=:;+%:'&*=%'%&'+/'+),A/?$*)%*&%(,B+$&++*'&&;-%;)&*.&%-.%'%)$+'$-&-\
+npc7714_gossip36:36,115,198,258 #/%%#%&-)),B&(<%%*)%A$&'+*($&A,J:)'/%&);@F-%?.,;%%(&(&B%:/(#&*&(,>(-&?&&<*/-(%.+*((+&'-\
+npc7714_gossip37:67,137,223 %+%'++:%&)*)%('%*,I.=$$*&-+%-)*B&,H.(%&%-($*:%*'(?.$%:%$.,@(-$-$%*+%/+-/&'$%($&*/.&*/%)\
+npc7714_gossip38:76,174,208 #(?*$($&:=(%&/=&(,F*+($%.)*<&?%).%/)%<%%%';%,:)=%)&+%,@.-';&%(<&&*-)>\
+npc7714_gossip39:91,199 &'%+($%*'A':=(+%%'%;&:%,@:&-%+%-&'>&)%'&'&>?(&%&+%(&/,A-&-:$%:>;&&)';&/*\
+npc7714_gossip4:46,97,153 #$&&%-%=%('&),D($''%-)=%)%)%,G&>&(*#':&&&:-,@('%)%C(*.\
+npc7714_gossip40:96,156,207,277 %'$+(;$($):'$&-+%(((*(/(-%,H&$/))&)&=(-%&+%,C'&+%)%+$*%&-&%+,@%-+.(($%.>'.%*+%,D$(<%++$*&%))\
+npc7714_gossip41:183 #%*.*(%-*%.=&'%&/-)-'@(:+%*'$%;-'&-#%(<%()$%*-$$*.,A:$%+&(%%*)>/!;)%(&:%)%'&/-&\
+npc7714_gossip42:109,201 !')*()&$*(%'%H&)(%D'&%+(:(.-,>'$&/&%)/$$@'$%.>*C$&=-,.&.(/@%&/(&*%-:=&/HBA(=\
+npc7714_gossip43:137,170,287 %(%)%)?&($:$'(*(*&?)B%-+$%&<%%*%%/&*&,E)-$%)+),A%-)%&.%&-+)'&%./E%$;$-A('(:,C&'*%(&A-\
+npc7714_gossip5:58,94 #).&*-%.%%'(**%),@'(&+%&$)%,H<$'&-/&<%$&('&&%*%\
+npc7714_gossip6:54,120,152 !%%''+%?'++)%,I'$''%%''.'*&&+;%($'+,A-)&:&'',<*&&((A=&\
+npc7714_gossip7:54,120,150 #&%'(+%=(--+$,E'%('&&''+')&&):%(%'+,B-)';%)&,-)%&*'>>&\
+npc7714_gossip8:0 #;+&%)*%+:%$+(\
+npc7714_gossip9:0 #%.%%(*.$%)%\
+npc7731_gossip1:67 #%&%%'('/:&&''+&)&+*,A(*(&&;&)%/$'+\
+npc7731_gossip10:0 %%-.(&+$%;@;%<$%\
+npc7731_gossip11:0 #<(%&-<*)&:\
+npc7731_gossip12:0 #<(%&($&)&$+<(%*%\
+npc7731_gossip13:0 #%::$(%%))%\
+npc7731_gossip14:0 #;+%&*$%*+'%%@$%)*$%\
+npc7731_gossip15:0 %;&%*&.)\
+npc7731_gossip16:0 $.<*$$*/%=\
+npc7731_gossip17:0 #;+%%*$&++'$%>$(&)$%\
+npc7731_gossip18:0 $:%/$%)$%.(%?$&+%\
+npc7731_gossip19:0 &.%%*$'+.&%%\
+npc7731_gossip2:37 $.&/&(%($)&,:&&(&)<'%&-%>$')'\
+npc7731_gossip20:0 $%*%=%-$%<<%%;\
+npc7731_gossip21:0 #/+(-+*$&)%-+$&\
+npc7731_gossip22:0 #&-:%&)$%*%$)(&+*%\
+npc7731_gossip23:0 #&+%+*-'/\
+npc7731_gossip24:0 #%+($A*$'*B%%)%%\
+npc7731_gossip25:0 #%+%=)%A%$%-(%);%$-\
+npc7731_gossip26:73,154,215 $:*-%#+$.;)'-(-(',E?)%'&$((%$-);&*&<)$.-,:).)$&-?+'-:%,E(*%&&+)%)$%*A$&-'%.%$$)'&<'(&)%%*\
+npc7731_gossip27:104,204 $&%*(.)$$)=%))%'-&%.?%%(&)+'&+,?&%<%&*%/&).%&&(*.$$*$$+.%&'')$+,B))$&%(&%<('&>>+&\
+npc7731_gossip28:70,157,244 #=%'&)';/%+(/+($'#%,>+$(%$+<%-.%$?%(*.%+$&-*,>'-+)$.>&'&*/.'%)&=-,E$$'&-(-*+$<*)%*$&)\
+npc7731_gossip29:124,208,237 #/&$.+'&.)'+)%);&/:*%*'A/&-%*:,;%.+%>)-($%*;%(*$%($%--,C%)*((+%,<+('/--%+%';%.%%).:\
+npc7731_gossip3:0 $$'/%=%%)\
+npc7731_gossip30:85,147,227 $;(%**%?;(''$.*/%%'(=,:>&*.*%)**%(%*$%+,;;$+.+.(&')*(&-%*+%(&,D+)$&*<>'*%.(%-\
+npc7731_gossip31:65,170 #%<%$@*?*)$++%:,-.'%*=%:%)%)./@>%$+$$):-$%,@>$F-&/%$*%>($<+&%)%&+)$%:*\
+npc7731_gossip32:58,138,184,226 #)$)#'<%:/((%*%+,<%/)&?&')$&)&&(:-<)-%,<%/''-(>&'(,@%)$(-K%%,A:)'+&$/-@&(/%%;')$%<%&;\
+npc7731_gossip33:86,162 #:%(<<$&%++(&B&$&-.'),>%$-*%E();'%:*$%)<(,;'$**?')/=$%*&'%(*$%+(&A&&'-(---&''*.&-\
+npc7731_gossip34:39,132,199 #%:('%*&-&,B%&*$%--(%);%.;%/($:$%;-,C%:%;('??;%/%,D&*''&&:%-.$&+*/&(%\
+npc7731_gossip35:77,169,214 $-%%)+%:<;+%$/-($%/,>%;;;-$;(&*=%'$()-*%*(,@.=$-+'*&&),=*$&*-''&$/-%:&&).&&--%(%*$/($.'-\
+npc7731_gossip36:39,120,197,252 #:%$$%).)),D$(@$%-*$?%%'.-*%$C,F+)'/%&):?D*&=-,;%$''(&=%.+)$&+%),:(*&>%%.*.+'%-+*('-&&.\
+npc7731_gossip37:61,130,211 %/$'++)%')*(%('%*,B.=$%/&-*%-)*A%,A-'&%%-*$*;$+&);.$%.$%.,?(+$.$%+*%:(-/%'$$*$%*=/(;:'+\
+npc7731_gossip38:72,177,203 #(=(%(%%:;(&&.<%*,D*+($$/+);&@$+-%/)%>%&%);%,@):&)'+%,'.*&:%&'*&%*<+=\
+npc7731_gossip39:86,186 %&%+($%*(>'/<(*%%&&*&;%,B/&-%*%*'';%*%'&(%<=&%&$-&'%/,?:&-;%&:>:&&((.%=-\
+npc7731_gossip4:42,89,141 $$&'&+%>%'''&,>(%&''*)<&*$)$,>&>%(+$):&&&.*,/*'&*%>)+-\
+npc7731_gossip40:84,136,188,254 $(%+()$($))(%%.+$(&%)(('*%,I'%.)(%(%-&*%%(%,D)&+$)%-$-%%.&%.,<%.+:()%%/;&-%**%,>%):%-;%+%&**\
+npc7731_gossip41:172 #&*-*(%-)%/:&'%&.+&-'.(:(%+'$%>-('-$%'.$')$$+*$%*/,>:%$+%'%$))A:+;(%(&+&($(%.*&\
+npc7731_gossip42:114,194 #(*+(''$+(&)'C'))%A'%%-(/)./,C&$'-%%)+$%=&$%-)*?$&/-,=&-(-.%&/(&*%./<$/A*<%.\
+npc7731_gossip43:137,168,288 %&%)%*?%'%;%'**()'=*@&.+$&';$&+%%:$)&,B)/%%(*),>&-)%'/&&..)(&%/-F%$.%-A'&*:,C%(-%)&=/\
+npc7731_gossip5:55,91 #(-%*-%-$&&(+)&(,?((&-%&$(&,G+$%&*+&;&$%((&%$(%\
+npc7731_gossip6:48,108,136 #%%(&-%?'**)%,>'$''&%'&-&'%&*+%(&(+,=+*$:%(',-)%&)'@:%\
+npc7731_gossip7:45,104,130 #%%''+%/&***$,@'$'&'$(&+&(&%*-%(%&+,=**%.%'&,-(%%(&::%\
+npc7731_gossip8:0 $;+&%)*%-(%%+*\
+npc7731_gossip9:0 #&;&%)+/$%*$\
+npc7733_gossip1:17,52,79,107 *)%,>'%$=$&&)*'',+'$(%#-&*,;*%&%$%&($%,>')'-$$)\
+npc7733_gossip10:0 #&..(&.$&=?<&;%$\
+npc7733_gossip11:0 #=/'&.?*+%;\
+npc7733_gossip12:0 !=*'%*$&+&&-=*%*(\
+npc7733_gossip13:0 #'>>%*&%*-&\
+npc7733_gossip14:0 #;+&&*$%++(%$B$%')$%\
+npc7733_gossip15:0 #?(&*&;+\
+npc7733_gossip16:0 $.>*$%*/&>\
+npc7733_gossip17:0 #>)&&-$%.-)$&C$&'*$$\
+npc7733_gossip18:0 #<%:$$)$%/*%C$&+%\
+npc7733_gossip19:0 %/&&.$%-+&$%\
+npc7733_gossip2:41 $:%.&)%($)&,B%''&':'$&+$<%')&\
+npc7733_gossip20:0 !&.%D%:$&>-$%=\
+npc7733_gossip21:0 !.-)-++$$/&.*$$\
+npc7733_gossip22:0 %&.-''+$'-%%++&-.%\
+npc7733_gossip23:0 $&.&+.:(.\
+npc7733_gossip24:0 #&-($=*$(-=%&/%$\
+npc7733_gossip25:0 $'-&>)&D&$&-)&.<%'/\
+npc7733_gossip26:80,170,232 #=+.$$.$;/)&+)-*(,KA*&)&%)*%%/+;'+&-*%::,/):*%'.>-&-;&,?*+%&'-*%+$%*A$'-'$.%$$(&&;(&&+%&+\
+npc7733_gossip27:114,222 %'&:+:*%$*;&()%&/%%-@%%)&*+''/,@&%+%%+&/$).%''(-/$%)$%/:&&('*$.,F+($%&('%;)&%?<+%\
+npc7733_gossip28:75,164,249 #@$)%*(;.$.&:-)%($%,@-%'&%++%..%%?%)--&-$&.*,<'-+*%/>&'%+--'%'%;.,F%%('-(.+-%=)(%)$%*\
+npc7733_gossip29:127,224,252 !<&%..(&/(&-(%(<%/-*&)&A+&.&+/,A(?/&<(+*$%+?%)+$%($%?*,D%(*'';&,/*(':+-$-%&.%.%%*)@\
+npc7733_gossip3:0 %%':%E%$+\
+npc7733_gossip30:99,159,243 #<)$/*&@=*('$:/;$%(*<,A;%).+%-*+%)%+$&+,-*%:.$=+''**(&*&-+'(%,E+(&&+-='+&/)%-\
+npc7733_gossip31:77,182 $%>%$D+A**%-.$=,=:(&+>%:%'%*//@<%$-$%(:/$&,/C&=:'/%$)$?(%=('%)%%+)%$:*\
+npc7733_gossip32:62,141,194,236 #)$)#&<%::)(&*%+,A%.)&?'')$&*&&*:-;--%,+/;('.(/&((,D%($(-H&&,E;*'-&%=/D>)<%'?(-$%/&(?\
+npc7733_gossip33:97,191 $=&(A<$'%*.(&>.$&/.&+,D%$.)&A*/@(&<-$&=C*,;($+*C(+;=%$*&(&'.$%+(&B'%(*(.-*%'&).&/\
+npc7733_gossip34:48,158,224 #'<)'%+(/',I'&.$'-/)&*/&/;';($>%&?/,J%<%;&&:>/$/&,I'(&'&'/$..#%+*)%(&\
+npc7733_gossip35:83,178,227 #.&%*-%<>;*%%/.)%%/,>';;=/&A)$+B%'$')-'&)),.:=$-+'+&%*,@+$&+.('&%;-%/'&+.&%/-&(&*%+'%.'+\
+npc7733_gossip36:48,131,223,286 #>&%#%*:-.,E&)@%'-+&<&%(--)$&?,G-(':$'(;CJ:'D:,?&%(')(>&<.)$'+%+,<'-&;%&:).+(%--.'&-%'-\
+npc7733_gossip37:65,139,232 %:%&*+)&&**)&('&*,E.=$%<'/*%-)+A%,E;*&%%/*$+<$+'*<:$%;$&:,@*/%.$%++%<-..&($%)$&*;:'-=%+\
+npc7733_gossip38:77,167,200 #(?)%)%$;?($'.>%(,E*+'$$.*):%>$*-%.(%/$%$(.%,;*;&*'+&,;>+&<%%(+&%*+)?\
+npc7733_gossip39:99,207 %)%/)$%-'@(<?)+%&'$*&B&,B;'.%.%.'':%*%(%(&=;(&%%.%'%/,C/':>$&:>;'&)->&A/\
+npc7733_gossip4:45,92,141 $$%(%+%>%'&(),B($&%&+(>&($*$,A&-%')%(<&'%**,>('&($?(++\
+npc7733_gossip40:92,159,212,272 '($-)*#($)+)%):*$('(*()(/%,C:$/((%)&A(.%%+&,F*&-$*&-$-%%-&%+,=%-*/''#&-:%*&*(%,>'*<'./'.''.-\
+npc7733_gossip41:193 $'//*)'-*%:)&)&&=-'-(:):)).($&=/('-#&&>%'*$$+.$%-;,:<&%-''''++:=(=)$(&;&)%(%:+&\
+npc7733_gossip42:152,255 $+(-**&&:*%)'G'.*%?('&;.>/BH,I*$&/&&*/%%F($&-@+;%&A+,D>G*'U''.'')%-//%.A+=&<\
+npc7733_gossip43:141,173,302 %(%+%+?')$<$'+)*)'=*?&.*$''/$&*$&:%*&,B).%%(**,@'.-%(/%'-:)('&:-G%$;%/?(&):,H&(+%)&@.\
+npc7733_gossip5:65,106 $*.%*:$/%&()--'+,>)*'-'&$)&,J&%&%..(=(%'*(&&%*&\
+npc7733_gossip6:54,115,146 !'&))-%:(+.*%,D&$('%%'(*'''&*-%(%&+,=+-(<&)&,*<'&-(C@%\
+npc7733_gossip7:57,120,151 #&&))-&A(++)%,D&$('%$('-(('&-.%(%'+,<+)(;&)(,+<'&*(?B'\
+npc7733_gossip8:0 #>/'&*(%-+$%+-\
+npc7733_gossip9:0 #'>&&+*;$&+%\
+npc7736_gossip1:34 !&)).%&-,C(.+%=&*(&)&\
+npc7736_gossip10:0 !.:%%)$%))($$@$%*(%$\
+npc7736_gossip11:0 #<&&A&:)\
+npc7736_gossip12:0 #+?)$%+/$:\
+npc7736_gossip13:0 !:+%%*$%)*)$$A%&)($%\
+npc7736_gossip14:0 !>%.$$($%-)$E$%*%\
+npc7736_gossip15:0 %<&%*$%*.'%$\
+npc7736_gossip16:0 !%*$C$.$%<=%$/\
+npc7736_gossip17:0 !.?**+*$%=%+-$%\
+npc7736_gossip18:0 !&+>&%+$%+$$)<%-*%\
+npc7736_gossip19:0 #$-%*>+&+\
+npc7736_gossip2:0 #%'/%;%%(\
+npc7736_gossip20:0 !%*)%A-$&-H%%($%\
+npc7736_gossip21:0 !%+&@(%I%%%+:%*<$%.\
+npc7736_gossip22:45,93,148 #$%'%-%?&&&&&,F(%&&&-'>&(#)$,C&?%')$(=%&%+*,D''$)$='**\
+npc7736_gossip23:67,106 $(:%)/$>%&''*;%),C)+&+(&$($,L.$%%+*&>'$%/'%%#(%\
+npc7736_gossip24:53,126,162 !%%('-$A&-*-$,E&%(&&%(&>&*&%*;%)$'+,G*)&F$(&,=(%%+&:/%\
+npc7736_gossip25:49,116,150 !%&&'+%?'***%,A'$&'&$(&='(&$*;$($'+,D**'/$(%,D(%%.':/$\
+npc7736_gossip26:74,160,221 #:+.$$-$.@*&+'+(&,DD*%)%$()$$+)=&)%=($/*,@)>)%%+?.%)/%,B(+%&&+*$)$$*C%&+&%-%$$;&&*&'')%$)\
+npc7736_gossip27:108,209 %'%-).)#%)>%(*$(-%%+>$&(%)-&&+,F%%*%%*%:$(>%&&)+-$$)$$+C&%'&)$),@)(*%%&'$B)'$@<)&\
+npc7736_gossip28:74,164,251 #?$(&*'>-$-%..(%'$$,B.$'&$+:%--%%C%+*-&/$%.*,<&*+)$/B&($-/+'$'&:+,I%%&'/)/**%B))%)$&*\
+npc7736_gossip29:131,222,252 !/&$.+'%-)&*($(?&/<+%*&B;%-&*/,I$;*%<(*)$$+C%)+%$'%$;-,G%)*'(+$,A*'&>*+$/$&:%.$%(+:\
+npc7736_gossip3:40 #'&?&($'$)%,C&&'&'=&%'+%B$))%\
+npc7736_gossip30:97,159,248 #/($**%B;/''$//:$%)*=,B*%).*%*-+&*$+%$+,B(%-/+<*&&**/%+&.+&*%,H-($&*;@&)&.'%+\
+npc7736_gossip31:73,193 #%;%$A+B()%*.%/,E/'&*E%;%'%*?/EB%$+$%(//$$,C>$D;&.%$(%;)$:/&%*%&+.%%:)\
+npc7736_gossip32:60,151,196,238 #($'$&<%:;()%*%*,A%/(&D%(($&*%&)A-;+-$,H%-'%-'?%(&,C%)$(-G%$,G/*'-%$@+D&(:%&='*%$:%(/\
+npc7736_gossip33:90,173 #/%'>/%'%*+)$H&$&-.&+,C$$+*%B'(?)%/+$$*=(,H&$))E&*.C%$*%)$(.$%+(&@%%(+&/*>%&&+-%-\
+npc7736_gossip34:42,135,196 !%.'(#*&.&,L%$*$&*.'%(=%*/%.'$:$$:+,Q$:$:$&/C/$:%,B&))&&'=%//$&+*;%(&\
+npc7736_gossip35:80,171,215 #-%%(.%/?/<$%/-($%-,>&//>*%:(%)C$&$&(..&*(,@.=$++%)&$(,?-#&)-('%$<-%/-%*.%%+<%(%)%-($-'+\
+npc7736_gossip36:38,122,207,271 #/%$$%&-*),E%+E%%-)$B%&&--(%$?,G-*&/%&*:HE*%<+,C%%'&('@%..)$&/%),D'*&=%&=*-+(%+*.'&.%'-\
+npc7736_gossip37:64,134,218 $.$&+*.&%()'%('%*,L.<#%:%.*%;*)B%,?-)&%%-(%):$+&(=.$%-$%+,F(.$/%%*+%.;+:&($%)$&*<@&-<%*\
+npc7736_gossip38:74,190,209 !'=)%&$%/>($&/=%),J).($$.*(G&C$++%/)%B$'%(/%,L')&*&($,$=*&C&$(+&%)-);\
+npc7736_gossip39:88,191 %'%+)$$)'@'/<'*$%'%)%:$,K;&+$+$.('C%*$(&(%:?'&%%-%&$-,>+&-A$%.B:&%(&:&-*\
+npc7736_gossip4:0 #;>%%()%*=$$+'\
+npc7736_gossip40:85,143,194,263 #'$*(($'%)/'$'-+%''&*((')%,K&$-((&)%?&-$%(%,I&&*$-%;%*%%/&$+,:%+-/()#&+>&+%+)$,F&'/%**$+%%*(\
+npc7736_gossip41:183 !%+/))$-+$/=&)%%-+&.%/*.>&+'$$=+)'.$$&=%'($$++#%+-,D:%%)%'%%)'A/;/'%(%:%(%'%+-%\
+npc7736_gossip42:104,175 !))*'(&$+(%'%A&*($?'%%+(/(*+,E&%%.%$'+#%='$$*:(+$&.),:%-)-/%'.'&)%.;;%.E+<&.\
+npc7736_gossip43:147,174,300 $'%)%)B%)$C$')+)*&=(E&.+$&&C$%+$%;%)%,C*.%$()),.%+*%&/%'+-.'%%/;K%#:%+D&'+;,D%(+$(%>-\
+npc7736_gossip5:0 !%=%&**C%%+%\
+npc7736_gossip6:0 !%+='&+$$/?/%;$$\
+npc7736_gossip7:0 #<;%%+A).&.\
+npc7736_gossip8:0 !;*%%)$%)%%+A($+%\
+npc7736_gossip9:0 #%/<$)&%*<%\
+npc7737_gossip1:0 $%%($%>&'**\
+npc7737_gossip10:0 #%*-'&=$%/.:%/$$\
+npc7737_gossip11:0 #;=&%+@))$.\
+npc7737_gossip12:0 #;(%$($%(%$*>($)%\
+npc7737_gossip13:0 #%-/%(%%(/$\
+npc7737_gossip14:0 $.*%%*$$)*&$%+$$''$$\
+npc7737_gossip15:0 #:%%'%+&\
+npc7737_gossip16:0 $*?($$*+$/\
+npc7737_gossip17:0 %/-%%)$%(*'#$>$&(($%\
+npc7737_gossip18:0 #/$-$$'$%+*%?$%)%\
+npc7737_gossip19:0 $.&&+$&*/&%$\
+npc7737_gossip2:35 #.%/%'%'$'%,=&'(&(>'$&=$@%&)&\
+npc7737_gossip20:0 #%*$C%-$$<)$$-\
+npc7737_gossip21:0 #/*()+*$$:%*)$%\
+npc7737_gossip22:0 #%):%%($%(%$)/%*)%\
+npc7737_gossip23:0 #%*%(*+$+\
+npc7737_gossip24:0 #%)($?)$$*@%$'$$\
+npc7737_gossip25:0 #&)%A)&E%$%*)%+-$%+\
+npc7737_gossip26:70,142,192 $.+.$$*$+>(')&*/&,C>(%(%$')%$*(/&($:'$-*,:(;(%$*?)%)-$,<&+%'&+<$($$*?$%+&%-*#%'&&)&%&'$$)\
+npc7737_gossip27:87,181 %&%)'*'$$(=$'($%+%$*A$%($()&%*,:%%>%%(&.%(-%%&')-$$'$$*>$%&&:$(,:)(+&$'&%=&&$;.)$\
+npc7737_gossip28:71,145,233 #B#'%*'>+$*%-;'%%$%,@*$%%$++%++$%>$((+&:#%+(,-'-+)%/?&(%+.-'$)%B+,D$$&&-(.)*%@**&+#&*\
+npc7737_gossip29:113,197,218 #/%%+*&%-&&)'%'=$;*)&)'?:%-%*-,>%;*$@(*($$)?%()$$&$$=),B%()&&*$,**(&=-*$;$&/%-$$)..\
+npc7737_gossip3:0 %$&.%<$$(\
+npc7737_gossip30:85,142,214 #/'%*)&>:''&#-*-$&'(B,?<&(-*%(.)$(%($$),=*$+-+)*%&()+%+%+*$'%,B*(%&)/<&(%+($*\
+npc7737_gossip31:61,155 #$:%#<)@()$**$/,=-'%)@%-%&$(<.?@%#*$$'-+$$,+B$:-'-$$'$<'$:.&$(%%*+%$-(\
+npc7737_gossip32:59,142,184,221 #'$'$&>%::))%)%*,@$:)&@&&)$&)%%)>-:-+%,>%.&&+'<%(',@&($&+B$%,C/*&-%%@*@''/$&/')$$?&&/\
+npc7737_gossip33:68,147 #+$&;=$%$()'$>%#%))%',>$#*($>))D(&/;$$*<',>&$*(@'(.@$$)%($'*$$+'&>%$')&.+;%&%.)&*\
+npc7737_gossip34:34,112,171 #%:&&$(&)%,C%$)#%*)'$(.%)/%='#/$$-*,@$/$.%&.?.$=%,E&)'&%&.%*.$&))-&(%\
+npc7737_gossip35:73,163,206 #+&%(+&.=.+$%.-($%.,=%A<?*%:(%)>%&$&(+/%)&,.+<$+/&)%%',?)$&**('$%;)$..&(*%$-+%&$'$*&$*%)\
+npc7737_gossip36:37,112,191,250 #/%%$$(+)),B%(>$%*)$A$%&-+($$B,D)(&:%&).=BB%D-,.%$)&'&A%/+($&:%(,;'*%@$%;).+($-))&';%&+\
+npc7737_gossip37:60,121,197 #>$%**.%%'*(&('%(,B+:$%-&+*%*()@$,A+(%&$+'%)/$+%)<.$$/$$*,='*$-$%**%/.*-&'$$'$%);*&(/$'\
+npc7737_gossip38:75,173,201 %'=/%&$%->&%%/A%),E)*'$$-;(A%<%)+$-/%;%&$&.$,?';$(%'%,=;(%.%$&(&$(*'.\
+npc7737_gossip39:85,197 '&%+&$$)&B'/=(*%$&%:%@&,.B&.%;&*'&?%+%'%'%:='&.%-$)$.,>>&-B$%.>=%%'&-%*(\
+npc7737_gossip4:40,87,130 ##%'%*%<$(&&&,A($&&&+'B%)$($,A&+$&)#'/&&$+),='&%($>'))\
+npc7737_gossip40:94,148,198,262 $'$*):$'%)<($%.+$''&)(/(;%,D&$+(*%(%=(/$%(%,A*&+#*%.%)%&+&$+,=$+=-'($%+/&.%)(%,@%'>&**$)%%('\
+npc7737_gossip41:176 #%(-*(%*)%-=%'%%.+'=&@'.+%(&$$--+'+$$'<%&)$$+;$$*.,@:%$*&'%%**>/--'$(%:$($'%-.&\
+npc7737_gossip42:114,207 !.**':&$+(%&&C%('%B%%%='/)..,B'$&A%%*.$%?'%$+@(E%%;),.&-(+.%&.(&(%+/A%+A(?%+\
+npc7737_gossip43:121,149,257 %&$)$)?&&$;$&()'(&<'?$-*$%'<$&*$$/$($,@(+$%')',?$*+%&-$&*+.($%+=C%#-$*?%&).,B%&*$(%;*\
+npc7737_gossip5:49,79 #'+$)-$*%%'')($(,=')&)%%#'%,D-$$%)*&:%$%+'%%#($\
+npc7737_gossip6:51,111,139 !%&'(+%A'+*)$,B&$''%$'':&'&%)-$(%&*,@))'A%'&,((&%('B<&\
+npc7737_gossip7:51,110,135 #%%')+%A'*))$,B'$''%%''-&'%%);%($&*,=+'(:$'&,(*%%'&:/%\
+npc7737_gossip8:0 #/-%&((%*/$%*%\
+npc7737_gossip9:0 !%:%&()>$%($\
+npc7744_gossip1:26 #'%;&'$$,=(-&+&)'\
+npc7744_gossip10:0 #%./(&A$%=A=&D$%\
+npc7744_gossip11:0 #=<&'/H<.'>\
+npc7744_gossip12:0 #A-'&+$&-'%.E*&.+\
+npc7744_gossip13:0 %'AM':'&+?&\
+npc7744_gossip14:0 $@+&&+$%+-;$%B$&+>$%\
+npc7744_gossip15:0 #?'&+%<-\
+npc7744_gossip16:0 &/F-%%.;%?\
+npc7744_gossip17:0 %@/'&B$&+.)$%A$(**$$\
+npc7744_gossip18:0 $;%;%%*$&:+%I%&:'\
+npc7744_gossip19:0 '<('/$)-><&'\
+npc7744_gossip2:44 $<&/')%)%)',>&'(''?(&&.%>$((&\
+npc7744_gossip20:0 $%/%L%;$%B?%%=\
+npc7744_gossip21:0 #<B*:/?$%;%.=$&\
+npc7744_gossip22:0 %'<A''-$'-%%*>'<='\
+npc7744_gossip23:0 $%:%-?B(@\
+npc7744_gossip24:0 $%.)%E.$(.E&'/$&\
+npc7744_gossip25:0 #(/(@)%D&$&-*%-@$&<\
+npc7744_gossip26:80,176,254 %<+.%$-$/?+&-'.)',ED-%*%%))%%-*=&*&C-%:-,<-B-%&.AC&-C%,=*.&(*:+%*%$-L&'+'%/:$%;'&/'&(>%'+\
+npc7744_gossip27:143,281 ((%/+<-%%+A&)?%'=&%/D%&+%*A((/,E&&=&&-&=&+C%(&(-?$%+%%*.''((A&?,J-):'&*'%F*'&B>-&\
+npc7744_gossip28:90,183,293 %D%)%**A:%-';>(&)$%,B-%(&%+=$./%$A%*+/&-$%--,;*.--%DD')%+C;($)&?.,F%%''.).-+%A.+(?$&.\
+npc7744_gossip29:154,254,287 $@&&//'%/)'?)%+='J<*%*'E=&-&*<,<&=/&@(-+$%*B%)*%%)%%=.,E&*-&)-&,?-*)B>.%=%(>%.&$+(E\
+npc7744_gossip3:0 '%(;$=&%+\
+npc7744_gossip30:122,197,301 %@)%</'B@+(($;><$&*.L,=A&*<.%*..&*%-%%.,=*%</.;+'(--.&?&..'-',G.+%'/;A'+(/)%.\
+npc7744_gossip31:87,231 $'@%%G+E+*%./&@,?>)(.F&?&-'-@=JE'%/$%*=:%%,;J%?-&:%$*%>(&>.(&+%&-/%%;-\
+npc7744_gossip32:72,179,230,275 $+$*$(@%:;)*&+&:,A&;-'G')-$'+'(*=/G./&,>'<('.(?&)(,A&+%(.H%&,D<+(/&&>.E=)>&'?'-$%?')@\
+npc7744_gossip33:101,197 %;%(@<&'$+.('F'%&//(.,C%$.+&E*+F)&;.$%->),B)&-.H(-;C$%-&(%(.%%.)&D)&+/*=-A&('?@(<\
+npc7744_gossip34:44,151,230 %%<('%-'+&,G&%-$'.:*&*=&-<'/(%C$&<-,C&A&>&'=E<%:%,I'+)(&(B%=:%&;./%(&\
+npc7744_gossip35:89,189,241 %.&&)+%:>:>$%;./$%:,>(?>=.$=(&*=%'$')+-'+(,@;C$-+'*&%*,A-%'-.+'&%?.&:(%*/%%-=%)%(&*'$.&-\
+npc7744_gossip36:42,131,219,288 %;%%$$'.)+,F&*?%%.*%C%%)/-*%%C,H-('/$%(//G:&G=,D&%((*'D%=/+$'+&*,<+.'C%&/-;A+%:+:*&?'':\
+npc7744_gossip37:78,163,252 (;%&-/;&&)+*&/)%-,E<A$%<(/+&/*-H&,E/(&&&/*%*<%+&)</$%:%%-,?*/$/$%..%/-/?&)$%*$'*=@):K'-\
+npc7744_gossip38:94,212,250 $)B>%)%&=C)%%<A&*,F+-(%$/<+H$C$*-%;*%=&&$)<%,B)?'*'-%,@B+'C&%(*&%+:+>\
+npc7744_gossip39:111,240 ''&:-%%-)B+>C--$&)&.&;&,D<(.&?&/((-%<&)&*&>B'('&/%+%:,D>)@@$(?E?&'+(E&A;\
+npc7744_gossip4:55,112,169 '%')&/%C&(('(,C+%'''/)D&)$*$,C&?&(-%(:&&&.+,>)'&(%='*+\
+npc7744_gossip40:105,165,214,285 ''$+(/$(%*.)%'B-$(($*):)<&,F($/(+&+&<(-%%+$,A(&+$)%;%-&&--%),$$&)<))$&.B'/%+*%,C&(<&-.%*&%*)\
+npc7744_gossip41:226 %&/E+)&.+%:=&)&&;+(?)G*;-'-*%%;./'.$%(@$'*$$-@%%.:,=<&%-&(&&/+D;;=)&)&<%)%(&//&\
+npc7744_gossip42:153,266 #-++(>'$/(&('T(+.%J('%:C:*A-,?($&>%%)/$%C+$%/H*G&'@/,?&I/:H&*<+(*%/<@%:I/B)O\
+npc7744_gossip43:175,214,344 '(&+%-C'+$B%(-A.+(@-C&=/%'&>%&-%&:&*&,E.@&%*-*,=%-+$(;&':-.)&&:/G&#;&-A('*.,D%'+$(&>.\
+npc7744_gossip5:62,98 $*/&-.$-&&&*++&),>()&+%&$(%,H+$&%*+&;&$%;'&%$(%\
+npc7744_gossip6:60,137,172 $&'().&A)+--$,D($*''$)(:'+&%-?&*%'/,?./)?%)',)/&&/(CE&\
+npc7744_gossip7:63,137,168 $&'((/&D)/.+%,C($(''&(&>'-'%..$*%'.,?-+%:%(',:)&&*'AC'\
+npc7744_gossip8:0 $>+&%))'+@%&/(\
+npc7744_gossip9:0 %'=''/-H%(@'\
+npc7763_gossip1:13,65,126,203,226 #(,@%%$;%$@&%.$%'%$%,B'%%+%)D$%(#'&$(%%+$'%,<&)%(.%'(*$$/(.$)%<%'*$,D%+(((%,;&%&%'&%\
+npc7763_gossip2:86,141,204,261 $%$*-@%&+%:&?;:$%('%%,G%&%&-)'&&*)@%%*,>(*>):(')&$')$%%-$,@%(&%'($%>)&$.-),D:)B&$&:('*(%()\
+npc7766_gossip1:46 :+%%'&$)*%)$&($,;&*()''\
+npc7766_gossip3:32,79,105 !('$&.&),F'(';/+$$*.,@'&'-%$,E-'&&%;('%&>')(()+\
+npc7770_gossip1:40,77,135,173,227 $%B*.$&(,D%$$&#'%&';$/,>)'$&%)#&%*:+?%%+$(,*$'''(&&'*$-%,>$&%$%$')=$$%%%-%$%%$/%&%,)$%')%*'$%\
+npc7771_gossip1:29 '$.%+%%%#$&$,.$&$($()&)&*)#'$&#&'$*$&%(\
+npc7772_gossip1:0 #$'(?$++%($\
+npc7773_gossip1:42,111 #%*$:'')@,B'=&=&F%%(-&;&$(,=&*;(&+%$I::&&%+\
+npc7775_gossip1:14,29 #-,?%+,?()%)'\
+npc7775_gossip2:22,44,57,78,102,133 #(.,G&'&%%%,C,G$&(&$(,?>'$&$&,<)&*(%%%*,@%(+&:%+;%&+.&&%#&)$\
+npc7775_gossip4:26,119 %&($&'&*,<%*-&'=)$+*)%<*%''$%(&&&-(,J%)':(%*&<&%-($%$&&+%<\
+npc7776_gossip1:23,44 $*%%:%&,+,W&))&-\
+npc7783_gossip1:21,37,58 $&&'&,C,N$&('&,BK'/=$%):$'\
+npc7783_gossip2:60,145 $$%&%:.%.*%$(-%'+,C%%)%<%**'&$*>.&*%&.%-$+,@&%+((*%%(&;)$%+@+&*$+)+=$$+/)$$\
+npc7783_gossip3:65,136 #F$&++(.(%)(%(($&,B$%**&)$$/$)%(<%>:%',?&-%+.@$%.$.*@(':?*%)%\
+npc7783_gossip4:86,155 #'@>%-%'C&&($')&'%$<&%&,@$&%)$'%;'(B%-@%%+%,>%*)$A&-$;'\
+npc7783_gossip5:24,50,77,127 #&)%&;,==&'&%,@%&'%*$+,B&++'&-$%(%+$(,G'%%'@%''$*&&*)&;\
+npc7783_gossip6:37 &%&&%'&&:,L$'@%&%%*''/\
+npc7804_gossip1:n50,91,174,223,268,294 $J%'($&$)($%)),=%()$&*&;))$',/$%((#.%/(&H)/%%''$D&,B+'(&%&>%/&(,F&($=$++$)+,D&*&/%,C+*.$%'%=)%).$%\
+npc7804_gossip3:25,52 $)%)%(',=%).$)%,C=&%-%%($\
+npc7823_gossip1:0 #&&&'%\
+npc7824_gossip1:0 %(&'''\
+npc7852_gossip1:0 $%G&**&-%'*)$A&(&*(()''P\
+npc7852_gossip3:0 !*('$$'%((%-=&&%$'@\
+npc7853_gossip1:62,172,179,198 $(:&/&%%:)$@))(,='.)*$')'&(:/%$)'%<%@%)'/-C),/,;'%'-,<*.\
+npc7853_gossip2:64,181,199,213 #(/&.&&%<*%D()',=(:++%'*'&(:/&$)'%@%>'*(/-A*,:,O'$%),/..\
+npc7866_gossip1:30 $$%$&%'=%',<&'$'%\
+npc7867_gossip1:36 #(*&/(+',B'$&&/'\
+npc7868_gossip1:10,21 %%,;%',;&&$%%\
+npc7870_gossip1:35 #%*'$$&*&'(%&,=.*%+\
+npc7875_gossip1:56 !&).%;$(*)(@,F'.''&.'H&&'+)'(''%)\
+npc7879_gossip1:15 !/,?&%&*)$%./&%%\
+npc7916_gossip1:26 #?,M%.&*'):;**$&$'\
+npc7916_gossip3:59,145,233,270 #;&-=$&*.)<%$,B'$&+%**&&@'($$-&./'%=&,G$+./?+&A%+'.%&((;'%(&,/%&-''('&-,D'%&%&%>%(&\
+npc7918_gossip1:17,40 &,K%$$.&,D)%%&)'(+.%'*;#&&(&;&')\
+npc7937_gossip1:0 #;(+\
+npc7944_gossip1:13 #,G#&$&&.(-<)%&'-+.($\
+npc7944_gossip5:89,169 %%%BD&%%%)>&+-;/$%*,F%%')%)%&*%-;&*=('+<)/,->$%(#'#'+%-D+'(($%$$+)>(:\
+npc7948_gossip1:32,93 $&$*+%$%$*%,>'$%*%%?''$<$%-(%%,G('&>&*:&&%\
+npc7948_gossip2:39,87 #$%'&&:$'%%),G$&/#%'%#&'&$-%;,DC$%%*$%($&)\
+npc7949_gossip1:0 $#%%($**;&$&%.%%\
+npc7949_gossip2:37 %$%'(<%&)*',:.$&$'%):%&$*$$)$:%%+'(/\
+npc7951_gossip1:13,45,85,129 #*,=)%&&.%$:,>%'=$'*')$$),@$&+&?')$%($+,=)$(*$$&%%$--$\
+npc7952_gossip1:26,48,93 %&$&&&-),;%&&%(%$(,:)')(%%)&&<'&%,=(#&$'&%%&(*(&&-.\
+npc7952_gossip2:91 %()<&%(%='+%;%*)>%'/$&;,/'/'$>&'-&&(''.'.:'((?>%\
+npc7953_gossip1:0 $%((&(-+&-B/&'+=&+%\
+npc7953_gossip2:0 $''%'/&%+%%<>*$&'(%-+\
+npc7954_gossip1:0 %$'(''+*%A@-%'+*&)&\
+npc7954_gossip2:64 &&%*'':&&)%$&$'%&%*$?,=''&\
+npc7955_gossip1:8,46 %,:$%&#'''$&$?(,?')($*'\
+npc7955_gossip2:54 #%%%&(%%'%)%(<%%%*#&,A&))#%%>&*;$%%'$&&&%%&\
+npc7955_gossip3:9,36,103 %,;%)'&%&/,=$*$&-;-%)'$&%'%&'%$+-)$,/$'(&/%.$?%&(%&$%$%&\
+npc7998_gossip1:21,54,78,116,133,195 !(()&&,;&-(%%:)$&,<%(%&-&,?%+%'&%-&',J%&&),>';%<)?&*$%+%%.,@?%%%%&)%(?*%'%%\
+npc8018_gossip1:0 $)'%('\
+npc8019_gossip1:0 %&&%((\
+npc8115_gossip1:66 $;)&%($%-%J$$*&%*,D&+B'$*%*$%'=$%%%'-%%'\
+npc8125_gossip1:42 %&&%'+$.%*'+%,;'$)'\
+npc8126_gossip1:10 !,B#%$&&*+-=(%&+*+/(&\
+npc8126_gossip3:60 #%%''$((&*-)?('?,:(&'$+)(%%'\
+npc8140_gossip1:0 #=%**''\
+npc8141_gossip1:0 $':$/()<*%?$%+&$'''\
+npc8141_gossip2:0 #(&*&&/+&\
+npc8142_gossip1:0 %B&(%*'*$''$&'\
+npc8142_gossip2:25 #*$%-$%(,='(:*&'\
+npc8146_gossip1:24 $$&-&%,D\
+npc8153_gossip1:0 !%--'&(;&&'/%*%(\
+npc8306_gossip1:0 #-%$*(<'%'&)&-\
+npc8306_gossip2:49 $.-%A%%.$&;,=&(=&((%((\
+npc8306_gossip3:45 !.&/+(('%/,B%''($%%&'\
+npc8306_gossip4:0 /+()&('\
+npc8308_gossip1:0 $$)($>(%\
+npc8308_gossip2:0 %$)+$$(%:%&\
+npc8320_gossip1:43,51,133 $':&+%$.%),H,=$.:&%:+$*$%(*'#<=;&*',.\
+npc8359_gossip1:15 #,K#'%(&)B%%&(&/)\
+npc8380_gossip1:21,45,186 %=,C'$*>&,:%;;$%)%%=&)&C&%-%>*)(&(=&')''$%;A)$,C%:*'%/\
+npc8399_gossip1:17,40,75 !?,=$%*+.,:$%%&<''&%&$$%$,;#&%&%()%&'$+&%$'$$\
+npc8403_gossip1:0 %+;%\
+npc8416_gossip1:15 %-,>(&('%\
+npc8436_gossip1:12 !),?#%&'('$$&\
+npc8436_gossip2:73,152,233 %%#('&%?%**%$'%;;)&%-,@$($&.&&?%'%+'($<%.$;$%-,<$%&($)'$%&<%$(%%$-%$&)+%%+$%',J$@$)'$&)%\
+npc8441_gossip1:0 %<:*\
+npc8479_gossip1:0 %C)'\
+npc8479_gossip2:41,98,184,223 #()&*%%'&-$,I'.&.%%:D>'+,.?%&%%'%&'#$(&E&*'&+/$&:,G%(><+',D$%#&.*$&\
+npc8496_gossip1:n10,30,99,116,179,227,240,253,269,285 $,?'.'<,'-&''&)*%$&$$%?'&&;*,F((($,;'%'&*%%(''('%(&)**%&+,=%(%$B'(')(.&,?,F,G,M')&,=;*(\
+npc8496_gossip3:13,55,85,106,159 $(,?(+''/$$'$'&&',@=$$(#'*',<$&%'),@$-**&-%(((%%&'$.,<%%&'$&&%\
+npc8509_gossip1:0 $$)(&*%\
+npc8576_gossip1:63,84,155 #'-%(#&/)$$?)%+%*&,B$)%*',=&('&<$&'%B'*'/%.%&,C<%'+B\
+npc8579_gossip1:47,89,120,188,254 #'%=%'%+$(++%),/&%'$%)?*$%(%$$,=&%-%/.,B+$%)%)$')*$(&:%.&'(&(,>$&*#)%%'%&*)$-$=(&+%$+,<&%'%--&\
+npc8579_gossip3:15 %+,>'(%'%(&(;'(&)\
+npc8582_gossip1:0 %+(&\
+npc8586_gossip1:52 %%/&&+%$')*$&/,G(%%\
+npc8609_gossip1:0 #'')(&\
+npc8612_gossip1:26 #&*-'%),;%-'(((%$+\
+npc8659_gossip1:41,64,119,144,214 '$&&(/:%&%*,?%%&&.,A'$-&$%*+'K'),A%*(&&(,BB($&&=-%%(&.&.&%(,B%&%&%.*&=&(%+\
+npc8664_gossip1:38 #&($&-;%*%,B)'%(-\
+npc8696_gossip1:18,48,118 !(%'+,/'%)%%.',D$'&*'--%;&'):'(;/,<$&*'?&*%')&%'-\
+npc8696_gossip2:44 !F($&%$-&&*,A&%)\
+npc8696_gossip3:30 #'+&*$$((,=(%'-$&'%&$\
+npc8696_gossip4:36 #'+$''$(:,E&&(\
+npc8719_gossip1:0 #-('%)')%&+%$$&&%)&@$'\
+npc8736_gossip1:0 %'&-%#'%='-++<&+()'%)\
+npc8736_gossip2:14 %'$%%,/&'&+%\
+npc8737_gossip1:34 &(%*(>.,:%(&)%*'#'(%&*%#*%*$*(\
+npc8737_gossip2:66,86 &$((+(&;%'#'%($?(%$%&&,='$&+&,<$''-&$('+\
+npc8737_gossip3:47,85 #&$&+%)'%)-$+)&%&&,)/(&$+:&$($%,/*&$$'$($(\
+npc8737_gossip4:9,27,58 !',;%'%&',<'+&%+&()$&,+$%)#&%%)''\
+npc8737_gossip5:23,49 !'&((-$,/)&&''$'(,=$'%(')\
+npc8737_gossip6:8,30 &,/&%)''$',:$($+@$\
+npc8737_gossip8:19,45 !)(&&,?%:(*,A;(\
+npc8738_gossip1:13 !,F$&%'&-./A*(&(:)<.\
+npc8767_gossip1:0 &)=+\
+npc8816_gossip1:70 'G(EJ%)=,FA&<'G\
+npc8879_gossip1:23 !@,I%%&$(#%*%\
+npc8879_gossip2:0 $.)%%%)&)%%\
+npc8879_gossip3:94,169,288 #-#);%+'$;)-%%(/$;%&)$?*,D;%'$%($)'<%$%=#%'$$(('$**%,:&E))$%*&(&*%<&$&.-+(%'&/&:%$=,O%)(%/%/+-%')\
+npc8879_gossip4:19,84,148,210 #%%(,F%/(%'/&''&%<$-:',D&&*$A'+/;$&*?',:-?%''&+=$')'%%,J-$'.-&-%*$*(+%\
+npc8879_gossip5:62,94,157 #A%:(%'($%+(&+,N:%&'$&,O+>*%'(&%)'=%''-,A%&'-%'A.$&+&%\
+npc8888_gossip1:16,36 #/,?%%;,C$&&$'$$.%%-\
+npc8888_gossip2:30,86,162 '$&'-%($,C$&+%/$=%)&%($'($&,C'%-$@(+>*%%'$'+%-:,B'.?%)$.)-''.&-&(C&'*\
+npc8888_gossip3:55,109,174,216 %%'/%($-$/'%$($($$(&,;('/-(%<',Z(%?$%+&?'(&()'*(,B&-%%-$%'-':,=))&*'+$&*%%*$-%(-%+%(\
+npc8888_gossip4:81,105,119 #''<.%(&$$&);+@#'$;)$',@'$&%'*,B$&%,?&$'($)$'(&:%(%''$%%*&&*&$(?%;%&*%'D&%?%&\
+npc8931_gossip10:0 #&+<&'+$%;>:&:$$\
+npc8931_gossip11:0 #;(%&*?*(%/\
+npc8931_gossip12:0 #=*%&($%)%$+>(%)(\
+npc8931_gossip13:0 #&;/%(&%))%\
+npc8931_gossip14:0 %/:%&*$%*)($%;$&(($$\
+npc8931_gossip15:0 $.%%'$+'\
+npc8931_gossip16:0 %-A*$$*.%;\
+npc8931_gossip17:0 $.+%%)$%***$%-%&'($$\
+npc8931_gossip18:0 &:%/$$($%+*$@$%)$\
+npc8931_gossip19:0 %<%&($&+-%$%\
+npc8931_gossip2:39 $:%.')%)$(%,=&&(%(:'$&+%<$&(%\
+npc8931_gossip20:0 #&+%D%/#%;*$%-\
+npc8931_gossip21:0 #;<(*+*$%-&-*$$\
+npc8931_gossip22:0 $%-+&$)#&*$$*.'-)$\
+npc8931_gossip23:0 #&+&)*/'-\
+npc8931_gossip24:0 #&+($A)$&+?%&($$\
+npc8931_gossip25:0 #&*&='%A$$&-)$+.$%+\
+npc8931_gossip26:77,155,212 $;*.$%-$.>)&+'*(',J?)%)%$))$%-(;&(%<(%-+,/*<)%%+?-%*.$,=(*%''-.%)$%)A$&*&%-+$$'%&*&&&)%$)\
+npc8931_gossip27:102,207 %&%.(.)$%);&')%&.&$-@$%(%)-&'+,;%&+%&*&;%)=%&')+.$$)$$)<&&''/%+,?+(.$&'&%/('%B:+%\
+npc8931_gossip28:81,167,251 $<%)&:)@+$+&-:)%-$%,A-%'&$+:%.-%$>&))-&*$%+*,>'+*)$->&)%+.-'$('<*,F%$'&-(-)*%<*)&/$&(\
+npc8931_gossip29:125,215,238 $/%%+-'%-('*($(<(;;+&('A:&-%)/,?'</%@(-($%)?&**$%($%/),@&)+&&)%,**(&=**%.%&:%+%$(-/\
+npc8931_gossip3:0 $%(/%>$%(\
+npc8931_gossip30:98,163,241 %;(%-+&@>(('$/./$%+)<,B>%*.*%)*+'*%*$&+,>*%-.())&'))*&*&++%(&,G+'%');>%)%-($*\
+npc8931_gossip31:69,182 #&=$%A*A)(%*+%.,=<('*@%/%(&*;;B<&$+%$):.$%,??$;.&/$$(%;($:*&%)$&)*%$/)\
+npc8931_gossip32:60,137,186,226 #($($&:%:/()&)%*,D%/(&?'')$'*&&(:-/)+%,-/-'&-'<%((,D&)$(+@$%,I.)&-%%;-C'):%&<()$&/%':\
+npc8931_gossip33:91,181 $-%&>:&'%)+(%F'%&-.'*,E$&.+%E()D'&;/$%<?(,:&$**E');?$%(&'%'*$$+(&@&$((&-*/%&&)+%+\
+npc8931_gossip34:41,135,193 #&/)'$/&+%,D&&*$&+.($(:%->&<'$>$$:*,B$:%:$&/;.$-%,H%)'(&'<$/<$&-*+'(&\
+npc8931_gossip35:72,152,202 $-%&(*%./-*%%/*($$+,B%./=)$:($)<%'$&'+(%*',=:<%+/'+&%(,B+$'++('%%..$.'%)-&$--$(%)%)'%/'+\
+npc8931_gossip36:38,116,198,262 $/&%$%(+)),B%(A%$+($?$&'.*($%B,E)('*$&'-=D?&I.,?%%''('>%;.)$&<&*,='*%B$':*/+'%-+/'&-&'.\
+npc8931_gossip37:65,132,214 #;$(**/%&(*)&+'&*,C.;$%-&-+%;**@&,<-'+%%-($):%-&(;.$%-$%+,?(*%.$%++%/:..&'$%)$&*:.&*.%(\
+npc8931_gossip38:81,185,221 #(?-%(%%/=(%':@%+,F*-($$-))A%<%)-$..&>''$(/&,A):&)'*&,D<*&:%&(*&%)*(;\
+npc8931_gossip39:99,202 %&%-'$%-'E'/=()$%(%)&E&,L/&-%;%-''<%)%'&'%;<'%%%+%'$/,@?&/>$%:</&%''>&=+\
+npc8931_gossip4:50,101,151 $$&'%:&=&(''(,E)%&&&:)<'($(%,D&<%')$(-'%&*-,?(&&(%?'(*\
+npc8931_gossip40:95,143,201,260 $'$+(-$'$*;'$%<*%''')(+'A%,F&$-'*%*%/'*%$)%,:;'+$)&+%*&%-&&+,A&-*+('$%+>'+%(($,:&(>%+=&+%&-*\
+npc8931_gossip41:164 #%).)&%*(%-;&($&--(+&.)//&*'$$/+)&-#%':$'($$*/$$)+,:?%%*%&%%*)=.+:)%)&;%'%)%.)%\
+npc8931_gossip42:117,211 #(++'=%$+'$(&B'*'%A(%%*)>-/+,A'$'B%&*/$%E&%$-=(?%%:+,.%:)+C''.(&)%.H:$+H*@';\
+npc8931_gossip43:136,165,284 %(%*%*@%'%/$&**(*'>*?&--#%'>$&-$&/$)%,?(>%%(((,.&-:&'.&'*+*'%&.-C%#:$*?(&*/,I%(*%(&@-\
+npc8931_gossip48:29 #+%&/*,C&'%&&\
+npc8931_gossip5:55,89 $'+%*+$+%&'(*(&(,A'(&*$&$'%,K*$%&+*&/&$&-(%%$'%\
+npc8931_gossip6:53,116,143 #&%'(-%>'+**$,E'$''&$''/((%%*-%)$(+,@+)&/%(&,+:%&+)@;&\
+npc8931_gossip7:53,120,147 #&%()+%>(+-)$,B'$''&%('-((%&+-&($)-,D+)&/%(&,*)%&((;A%\
+npc8931_gossip8:0 $;+%&)(%*:%%+'\
+npc8931_gossip9:0 $%:%%(+>$%)%\
+npc8962_gossip1:34 (&/'.'%%,@&)&$'/')'&>\
+npc8962_gossip2:32 #'%(&)%,Q'$\
+npc8965_gossip1:56 #:+C&''$(*%&&(',;\
+npc8965_gossip2:31 !(%)%*:,B($*&$(&$+''\
+npc9021_gossip1:n39 !(&>&-;,C+*&*.&*\
+npc9021_gossip2:0 Q('\
+npc9021_gossip3:33,67 !)%)/%.,C%'&))&'*,F))&.\
+npc9021_gossip4:26,153,195 $.*-,C-(<%<%<-/)A*&$+&:%&.=)&:$&.,C/).$/)',H%&//*:&+&?'%/.&&/'\
+npc9021_gossip5:25,48,88,133 L%,<%/'%,D;(%%'/(),F-&'-%&&/%*,G&&')(\
+npc9021_gossip6:89,120,191 ]&)&('&--*&'%-::%,C%=)(-,@''-&'-&%;$$=.&'+*,G'-;:&;<%&%%'%;B+'(%$\
+npc9021_gossip7:55,77,100,171,245,305 (%&&+%'*%-A&),E%'%&%*%,<<(,F%&-&$$/%%($%=%%'=.'+&,=':*;%=%&)+-%%*%+%$',@'*'@*(%:@,O%'&%'++(%&--&)\
+npc9021_gossip8:n29,68,93 #+('&&,I/('/'.-,?-*'*$,=(*=&$'&%$;#')%)$&=.&\
+npc9021_gossip9:39,71,117,195,246,310,427 >)-,X&C'%(,G(/<)=%',G);<&(&;A)@',V$&)$$.+$%*-$&.$',A$&(+$%)<(%&&.$<&'-,;%C&%G&$*&&&M+)&B'C%',WN&'=.(@\
+npc9034_gossip1:0 #%(%&)($(%&+%&-\
+npc9035_gossip1:0 ''?A((%&\
+npc9036_gossip1:0 &'=A((&%\
+npc9037_gossip1:43 (%%A-%)$,M$'+*'&.&<\
+npc9037_gossip2:35 %&(%<$'+&,?*&%\
+npc9037_gossip3:25,51,66 %((%(%',?')&++,>*(,='%$=&#&.\
+npc9037_gossip4:24,71,103 'D,A$&%#)&'(%&'%*<,D&'%%%&%&'&)$&,;<$'''%\
+npc9037_gossip5:46 %&'-%.+'(&),E'&&&&+*;'$<\
+npc9038_gossip1:18 !&&&,D&&(&/'$&)%\
+npc9039_gossip1:0 ()B&&.*A(;&/\
+npc9040_gossip1:0 '(O'G(\
+npc9047_gossip1:25,90 #>.%,>&$'&)(&;%%.$''%'&.&,J*)$%\
+npc9076_gossip1:64 #'.C%%%'()'*&&(&)',@&%'%''%&</.%A%))%&*('D&%')'*&*$&:=\
+npc9076_gossip1_pf:70 !&<D%$&((*&*%&('/',B%%'%(&&';..&C%(*$&)&&<%%&(%-&)$&.<\
+npc9077_gossip1:45,137,217 >%%$:$%?,J%*%'.&'''-&%$C'&$.+(A--,>)&*%*)'%+&C%;)&$%*%%,MD'')/&(\
+npc9077_gossip2:77,105,171 #E**)&-$%*$%D$&;$,J-%#*%,LD%(>%)&%-&((*(,G&+-%%:%I&**&.=(('>%\
+npc9077_gossip3:49,107,142,155,194,265 -'/K%-%,E%(-%)%;.$%:.,L(')*(&*,H+,>%-&)$&+(,M)(-)%*=*;-$&*(-,C'(\
+npc9077_gossip4:n51,100,157 )<%&+)'+%),N&-')(%:&$*/$&,?&*>*)%=*-.&,@/\
+npc9077_gossip5:22,71,112,130 %&.,F:%&(*F,U&&-&&&-$%;,C'),G&)-&<%&/\
+npc9080_gossip1:0 %$&(*'\
+npc9087_gossip1:19 #>(,;&(*#%.()-%+%(''$\
+npc9099_gossip1:0 #++%(:)'&%\
+npc9099_gossip2:0 !++)&;''.%&($*%)\
+npc9099_gossip3:0 #+&$'*;$&&$.$'.)-\
+npc9099_gossip4:0 $++-*);$''%*+\
+npc9099_gossip5:17 #+#),>)&*\
+npc9099_gossip6:0 #(*%)/&%(\
+npc9099_gossip7:0 #-+'%%%)&$$((&$-+*%)+)\
+npc9116_gossip1:48 #&++-&(&+*%,J($)%)%%)(%&/>&'(&=$&%'';$<&'\
+npc9117_gossip1:37,111 $'-&-$'%#')&,<&)<%$)'&$&'%%':%&$%'&$$((%%(,?%(%)*%-+$%%)%&$\
+npc9117_gossip2:61 #(%.&%')&*$&.$$:;,C$%&&/%':)%'$(%\
+npc9117_gossip3:43,95,150,184,210,244 #&*+-.+%*,C%.$%)%%$.((+%%)'%,?%&&+>$+)%;%%$*$-,.=(.'%(,A%&)%%$+%,>=*.($(,B%&($(%'*%\
+npc9117_gossip4:42,93,145,177,213,247 #&**+<)%),B&+$&)%%$.()+$%((%,=&%'+=$$&(:($%%),@-*.'$(,B&&)$*<*%,C+*.-$),A&%*%%$+\
+npc9117_gossip5:37,87,161,194,219,250 #%++.(*$(,A$*-$%)$%%-(&-$$(($,.&&(.>$&-&-'@&%%*$*,F+):(%),A%%)%$$*',>*(/(%',C(&(&($$:\
+npc9117_gossip6:67,111,138 %&'<$$'&&$&&%$&/%%#(&%$%&'%%',<%'%')$*-$%$*&&$,@&&&(&$&&',>-&%'$&(\
+npc9118_gossip1:45,62 &:(;'&*(&,G)&(,>$(#&(('$($&('\
+npc9270_gossip1:46,63 !*?%*$%+-'-,<&&$+,<'.%>&%'%+<(<$.(-+%*\
+npc9271_gossip1:13,58,118,135 $&*,/&>&'/$:$*,D%('&'%%>*+-%*&+,C%$=),*$&%%+&$&&&.'\
+npc9272_gossip1:61 #&%(%%&%*$/*%%$'%%+$%%.,?&%&)B#&%%$''&$(%')%=$&&\
+npc9273_gossip1:28,59,128,205 !+/('&,@&(*%';,D'&-=*((&$(*/():(#,?%%''(:&().$@&&&'%%&'.$&,B=;\
+npc9298_gossip1:10,34 !,B&)%%,K(-&--()B''%$*')\
+npc9299_gossip1:0 !H&%'-%\
+npc9299_gossip3:32 %$&'%&%+%),C''&&\
+npc9299_gossip4:25 $-+((,?&(%(&\
+npc9356_gossip1:63 #%%%%&('-)&&'(-&*%)*,C'('%%<&)%.$'*\
+npc9356_gossip10:0 #%+*'&-%$:>/%;$$\
+npc9356_gossip11:0 #;.&%+F)*%.\
+npc9356_gossip12:0 !:(&%*$%)&$.@'%+%\
+npc9356_gossip13:0 #&;;%-'%+<%\
+npc9356_gossip14:0 $/+%%*$$**($%A%$*($%\
+npc9356_gossip15:0 #<&%*&B)\
+npc9356_gossip16:0 %-<*$%+-%:\
+npc9356_gossip17:0 #;+%&*$%)+'$%B$'(*$$\
+npc9356_gossip18:0 #.%-$$'$%+($B$%)%\
+npc9356_gossip19:0 $-&%/$&)/'$%\
+npc9356_gossip2:37 #)%;&'%($)&,>&'(%'<'$';%@$&(&\
+npc9356_gossip20:0 #%-%A%.$%;:%$-\
+npc9356_gossip21:0 !-.*+))$%+&)*$%\
+npc9356_gossip22:0 #&--&&.$%-%$+:(-.%\
+npc9356_gossip23:0 #%.%*>-&.\
+npc9356_gossip24:0 !%+'%;)$&*E%%($$\
+npc9356_gossip25:0 #%*&<)&F%$$**$-:$$-\
+npc9356_gossip26:80,167,229 #:*:$$+$.<+'+&-(',QD)&)%$)+$$-)<&)%>*$/-,:)?*%%+A:%*:$,=(-%''-+%*$$+E$&+&%-+$%)&%=('**$%(\
+npc9356_gossip27:113,201 %'&-(.*$$)>&()%'/%%-A%&)&)>''.,<$&(%%)%/$)+$&&*)+$%($$+/%&&&'$),?)'%%&('$;)&%E>>%\
+npc9356_gossip28:79,174,255 &A%''*'?.#+&/+(%'$$,G.$('$+.%.-%$E%*+-'.$&/*,?'*.)%->%($*--'%($=),D%$'&>(-++$?=(&*$&*\
+npc9356_gossip29:139,224,253 $:&%--'&-('+(%(B'.@+%)'?<&='+;,B%;+$='+($$*>%(+$%&$%<*,C%'*&&;%,>*)';-+$/$'@$.%$):;\
+npc9356_gossip3:0 #%(:%=)%(\
+npc9356_gossip30:91,152,232 $:($**%A:((&#-*/%%')D,?<%*.*$)/*%(%+$$*,=($.-+-)''+(-&+%+-%(%,C+)%'*?A'*%/(%+\
+npc9356_gossip31:69,182 !&:%$?*B()%-*%:,?/'&*A%:%'&)?/DA%$*$$)//$$,?B$:-&.$$)%=)%:+&%*%&)-$%/*\
+npc9356_gossip32:60,143,187,227 !)$(#&>%/.)(&+$-,@%/*'B%''$&*&&*=.:--%,-&.'&-'>%(',A%)$'-F$%,C/-'-%%@.A'(/$&=)+$$='';\
+npc9356_gossip33:94,181 #/%&>/&&$*-)&J&%&-.&*,H%%.+%D)+E(%<*$%->(,/&%+)E'*/>%$)&(%'-$$+('D%$'/&/*;%&&//%+\
+npc9356_gossip34:45,149,212 %%;)&%*&-%,K&&*$(./(%(@&.A&/($A$$;+,C$;&/&';@/$-%,F&-((''@%:/%'++.&(&\
+npc9356_gossip35:73,162,205 #+%&(*%.=.+%%/+)$$-,?%/=@-$<($*>%&$''+/&*',-.=#**&)&%(,?)$&*+)'$%;+%.+&(.%%-:%(%($;'$<(/\
+npc9356_gossip36:40,123,197,256 #:&$$%&-*),G%(A$$-(%E%%(-+($%G,C))&.$&*//C+$G-,/%%'&(&@%/-'$&:%),=')&@%%;(+*(%+*/(%-&&-\
+npc9356_gossip37:63,131,212 %/%%*):%&)*(&)'%),D+;$%.'.;%.*)B$,<+'&%%-*$*/%+&(>.$%/$$-,>)+$:$&+-%/:-/'($%($')</&+;&(\
+npc9356_gossip38:78,188,221 %'?*$(%%/A(%&.@&(,E)+'%$-:)E%>%:+$..&=%%$(:%,A(<%)&+&,?-)&:%$'*&%)=);\
+npc9356_gossip39:94,196 '&%.($&-'B(:<(-%%'%*&@%,@/&+%;%-'&=%)$'&'$/='&-%-%)%-,:;'.;$&.=.&&''?&<*\
+npc9356_gossip4:50,100,156 %$&'&-%@%('*',D)%&'&-(?'($)$,B&@&()$(?&&%-*,>''%($@'++\
+npc9356_gossip40:102,163,220,292 #'$+))$'%)='%'?+$'('-(;)+%,N&%/)(&-&@(-%$*$,C)&+$*%-%-%%.&%-,D&../(($$-C&.%-*%,A%(>%--&-%&+)\
+npc9356_gossip41:206 #'*>*(&+-%.>'*%&/-(='@(/.&+/%$:-:'-$%'?%')#%*<$%+.,@;%%+&)%&++C;/<)&)&A&*%(&/:&\
+npc9356_gossip42:128,223 #)**(/&$:(&>(D&*(%D''%-):*/-,C&$%:$%)-$%C)%%-C)E%%;+,;&J*/A%&:)&)%-B;$;M-C'?\
+npc9356_gossip43:117,148,278 $&%(%)?%'$.$'()'(%<'?%-)$%&;$%)$%-$)$,>)-$%&.(,?%-*%'/&&-.-'&%.<O$$:%+D&'+:,G''+$(&A-\
+npc9356_gossip5:56,92 #(-%*.$-%&&(**%(,@((&+&&#(&,I+$&%++&;&%%-'%&$(%\
+npc9356_gossip6:51,118,152 !%%'(+%?'+*+$,C'$'&&$(':&)&%*=$*%'*,@+()?%(&,<(&%)'B>%\
+npc9356_gossip7:55,123,153 $&%('-&@'-*+%,B'$('&%''/'*%&+.&*%(+,A*)&;%'&,;)&%*(AE&\
+npc9356_gossip8:0 #;-&%)*$*<$%-'\
+npc9356_gossip9:0 #&:&$)*?$%)$\
+npc9459_gossip1:0 ')$+')/%$'\
+npc9460_gossip1:0 #(%%-;+&<%.&%'\
+npc9460_gossip2:61,92 &&*$%?&)+/=%%&)&,;;-$*$,G.)\
+npc9465_gossip1:23,61,122 %@',@%&%'%:&$&%.%*,-&%%:$%<*%=%>($%,B)+\
+npc9465_gossip2:70 ''+=*+&%%&'+&;$&(<%,/%-$%&'+'+(&**$(\
+npc9465_gossip3:18,53,92,137 %-&,?$&$&&/%#&$.%(,:%%%#)'%$'$&('&'(#,;%&.%(*%((%-$,E%%(%(%'+*%(\
+npc9500_gossip1:0 #?%%+\
+npc9500_gossip2:29 #''%(%**,A%&$+('(&)%\
+npc9500_gossip3:43,66 $'?+@%$(,B%%)$(&,B'-%\
+npc9500_gossip4:20 $)*,D/(+&*)&\
+npc9500_gossip5:27 $+;,J.&$&)('\
+npc9501_gossip1:0 %'%+%%@')/.\
+npc9501_gossip10:0 #&.:((/%&>/=&>$%\
+npc9501_gossip11:0 #?)&%.?*+&<\
+npc9501_gossip12:0 #=)&%*$%+'$/C)&-&\
+npc9501_gossip13:0 #&<?%-(&*-%\
+npc9501_gossip14:0 #=-&%*$%+-(%%B$%+-$%\
+npc9501_gossip15:0 %>&&-&;(\
+npc9501_gossip16:0 %/?-$&/<&<\
+npc9501_gossip17:0 #>:&&-$&+-)$&B$())$&\
+npc9501_gossip18:0 #;&;$$)$&/+%M%&+&\
+npc9501_gossip19:0 %;&'-$'-;(%&\
+npc9501_gossip2:42 #.':')%)%)',=(((')<'&&.&@%()&\
+npc9501_gossip20:0 #&/%@$:$%=>$%<\
+npc9501_gossip21:0 !:/*.--$%E&.-$%\
+npc9501_gossip22:0 #&..&&+$&-$$+*'.-&\
+npc9501_gossip23:0 $&:&*;.(/\
+npc9501_gossip24:0 #&.*%G.$&-A%%-%$\
+npc9501_gossip25:0 #%-&<(%F%$%.*&)/$%.\
+npc9501_gossip26:92,192,258 $@/=%$.$;=+'/*/)&,JD+'+(&+.%%/+:(+&?+&>/,))*-&&/B:&*;%,D*-%('.+$*$%-D%&+&&-%$%)&&.'('+%%*\
+npc9501_gossip27:114,224 $'&/*.+#%*>%)*%(/%%/?%&)'*+&(*,?%%+%'+%;'+=&&(*//$&*$%+.&'&'-%-,>.)%&&+'&?*'&D?-&\
+npc9501_gossip28:89,184,278 #G$+'*+B/#/%;/(%)$%,C.&(&%+/&-.%$>&+..&/%%/+,>)-/*$:A'(&+..(%)'/+,H%%('/*/-+$>++&:$&-\
+npc9501_gossip29:154,251,282 $<'%;.'&/(&-*%)@&;@.%*&B>&='*:,N$C-$=(-+%$*=$*+%%($%<.,G%+-'(+&,=-((=-*%+%&+%.$%(*M\
+npc9501_gossip3:0 $%(;%B$%*\
+npc9501_gossip30:97,173,259 $;(%/*&D<*('#/+:$%)(>,>/&*/*%*-+%*&+$%+,U.%./+-*&')*-&-&-+&(&,E-)%&(+A'*&.)%+\
+npc9501_gossip31:70,190 #&;%$A*B))%*-$;,=:&'*<$;%)&)<;CB%$+$%*:/$%,J@$H-(:%$*&D)%=:(&/&'-(%$;-\
+npc9501_gossip32:69,172,227,275 #*%*$&>&:<*+%+%+,C%<*'B()*$'*'(*?;?:-%,C&;('.(A&*),G'.$).K$%,G;+&+%&-+F%(;%%;'*$%-&'/\
+npc9501_gossip33:115,205 #=%)CA(&&-.)(I+%&/;'-,I$%/.&C**<'&;-$%*?),E(%++E));?%%*')%(.$%.)&?(&)+)/++&'&::':\
+npc9501_gossip34:47,152,222 #&;*($+'/&,J'%.$'-.*%)<&.;&;'$>$$<.,J%<&;)(=?:%<%,D(.((('=%;<$&/-P&*&\
+npc9501_gossip35:95,200,256 #/&%+.'=C;:%$<.*$&:,C&>;A:%=*%.A&(%(*+;&+),.=@$..&-'%*,C+$'+/%(&%>-%<+&*;%&/?&)&+%<(%/'+\
+npc9501_gossip36:45,142,220,281 #<'%$%*.)+,H%*B$&.*%D%&*.-+%%C,R*+&.$')/;F+&=-,B%%(&)':$:.*$&/&(,?(+'B%&/+/*(%-)/(&/''.\
+npc9501_gossip37:72,154,232 %<&%---%'++*'((%+,F:A$%-':-$/A:D&,=.(%&$/(%):$*&(;.$$-$$+,=*+%.$%**%//+/&'$%*$%*:=)-;&+\
+npc9501_gossip38:80,189,238 #)?+$*$&/A)%';<&*,C*-(%$/+)=%@%.-%/*&>&'%):$,A(;%.'+%,]?/(?&&)-&'-@-@\
+npc9501_gossip39:104,224 %'%/(%%-(C*;A)+&%'&*'>&,I='-%+%.('?&-%*')&==('+&/%*%:,>:'/;%&;E<'&('/&++\
+npc9501_gossip4:51,103,158 $&'(&/%>%))'',B+%&)&.(=&*$*$,B&A%(*$(<'&&.*,<)'%)%?)+-\
+npc9501_gossip40:89,140,194,271 %($.)+#(%*+)%&/+%('%)(('*%,H'$/('%)&-&+$%)$,A*&+$)&<%-&&.&%+,-&:/;)+$&/:'.&*+%,F')B&-/&-&'.*\
+npc9501_gossip41:212 #&-/+)&-.%/?&)%&/-(.'B)/G%-(%%;-''/$&(?$(+%$-;$%./,A<%%.&'%&-*@<-;('('<%*%)&//&\
+npc9501_gossip42:121,211 $*++))'$.)&)'G&+*&<(&%+)/*..,C*$(.&%*-$%?)%%-.*@%&;*,=%:+;;&';(()&./<%.G.?&/\
+npc9501_gossip43:159,194,338 %(%+&*E&+%:%(*+**'E(D'/-$&(>%&-%&;%*&,E+/$&(-+,>%.-&):&(-//(&%:=M%$<&-E)'.<,F&(-%+'?;\
+npc9501_gossip5:63,100 $*/&+:%.%&'(+*&),?'+'-&&$*%,D'$'%+-'<&$&)'%&$)%\
+npc9501_gossip6:61,133,173 #'')).&A(-+.$,F(%''&&(':()&%+>&*$(-,>.+)D'(',;'&%('B=&\
+npc9501_gossip7:52,117,146 #&&'(+&>'***%,C&$(&&&('<')&%):%($'+,=*(';&(&,.'&%'':;%\
+npc9501_gossip8:0 $>/&&**&+.$&.'\
+npc9501_gossip9:0 #%=&%.-@$&+%\
+npc9502_gossip1:0 %&&(.\
+npc9503_gossip1:21 &%/(,>)%-\
+npc9528_gossip1:47,98 #-*/-.)$:,A:.*%(((-%'-,B$'%('*$'E+-%*&+%:\
+npc9528_gossip2:11,73,105,133,170 #,B%)'*($&A%%%)&*+:%,==&(&-%,B&)%'%.',>&+.**'$)%$,>+&%/$&%#+%&)&*%%\
+npc9528_gossip3:68,159 #&%+&.&'&*'?&/)*$+$,<%&&%&&*(+**&+)$'(;%'*%%&/-&*,;&()&$:*&&(-%%#-%)&%&$)%.%*&$*$'\
+npc9529_gossip1:37,83 #)'-(*'$.,?:-*$(''.$&*,A$&%'%*$'>&*%(&&%:\
+npc9529_gossip2:12,79,113,142,184 #,C&++($&C'%&*&--;&,=A&)%-%,C&*$'&/(,>&..++(%*$%,?-'$:&'%#-%'((*($\
+npc9529_gossip4:7,16,85 ',+%(,+'$$)&$'&()&'&*%;*%%)+'),<$''%%')'\
+npc9529_gossip5:67,160 #'%-%-&'%)'>&/*)%*%,>$*&%&&+(++*&-)$')<%'*%%&/.&+,)&&)($:*&&'=%$$-&)&$'%)%/%+%%*%&\
+npc9540_gossip1:27 #($&#'*&$,B/#)''#($&%'%$(&#\
+npc9543_gossip1:10,36 !,A('&+$%(,>*$/%<*$%$)%&&%)\
+npc9545_gossip1:0 (&B/+%'@(&+B'<(\
+npc9545_gossip1_f:0 &%=.($&A&%'('+'\
+npc9545_gossip2:64 '&<<*%%@%')$%'%,J'*&)&&*+&\
+npc9545_gossip2_f:68 #%:=-&%C%(*$$)%,N')&*&&*+'\
+npc9545_gossip3:84 '%)&%.($+AF;+'&:&,E('%\
+npc9545_gossip3_f:74 &%(&&+($+<F-)&%.&,B'&&\
+npc9545_gossip4:76 $%*=$%*&'-F')$+(%(),A&%'/E';+&&\
+npc9545_gossip4_f:69 #$*;%%+%'+@'($-&%)(,@%$&.D(<*%&\
+npc9545_gossip5:0 '&$*&&)E'/)'**)%/.-\
+npc9545_gossip5_f:0 $%$)%%(;%.(&'(($)&)\
+npc9545_gossip6:0 %&%*&%+E()(*-+%/'-\
+npc9545_gossip6_f:0 $%$'%$(:&(&(()$(&*\
+npc9545_gossip7:22 %)$;,@%(%(\
+npc9545_gossip7_f:18 #($*,@$'%(\
+npc9545_gossip8:0 %>(.\
+npc9545_gossip8_f:0 .:'+\
+npc9547_gossip1:0 '%)+$$<&*A-\
+npc9547_gossip1_f:0 $$&*%$:%+/-\
+npc9547_gossip2:27 !%')(;,?'(\
+npc9547_gossip2_f:25 #%%('.,C((\
+npc9547_gossip3:0 $'+($(%*';&$.&(%'%&%%.+'*\
+npc9547_gossip3_f:0 #&*'$&%(&/&#+%'$%$%%$*)&(\
+npc9547_gossip4:0 %*'+&>)*=&\
+npc9547_gossip4_f:0 $(&*%-')>%\
+npc9554_gossip1:0 #+-&(&\
+npc9554_gossip1_m:0 !)**'&\
+npc9554_gossip2:36 %%(+)$$&-',B%(''(&\
+npc9554_gossip2_m:37 %%)-*%$')(,B$(&'(%\
+npc9554_gossip3:26 #''$)%+),:%((&\
+npc9554_gossip3_m:29 $''$)$++,>*(%%\
+npc9554_gossip4:0 #)+%B\
+npc9554_gossip4_m:0 %)*%;\
+npc9558_gossip1:38,123 #%'%&&%*.*%(,>)%&&$%'@))%%($%+>./'&*',C(&.'**%$'&%-$&'+-$%++$\
+npc9559_gossip1:61,83,172 )%'<()'$()*#%()$$(,D&&+$-,>(.&%%%)$*%%%'$$*:&+.&%*(&*.%,B)&'&)&&*-'&./&&\
+npc9563_gossip1:24 ))'&,G\
+npc9563_gossip10:22,38,52,68,124 $'$$')$,?&(%$,>$''$,<%'(',;%/;%%'&$'$&(&**'),=(-(%<.'&'*(&:)$';%&<'&+)\
+npc9563_gossip11:25,46,63,90 $+'&-,A&)$),C/,C&))+$.,;)%-((&-?\
+npc9563_gossip12:15,30,80,96,113,155,170,205 &),A$%($,=&'$-*'%%$&$+)&%)'*,+&+,?'$'#($,:.%+*$$'-%':,:((,@'>$%%&':&,:=D\
+npc9563_gossip13:49,66,141 $<%%'&.&&%'$$&.,A&)%,A+(&&'%$*/)(&+-)+((&$-,=(&+?&('$*-)(%&\
+npc9563_gossip14:n30,42\
+npc9563_gossip15:13,44,64,105,168 %,D)&='%*,@'$&:,=($(*&-(&<%,>'$(%-&%(((('*#;%.&',?;**:\
+npc9563_gossip16:11,38,73,127,158,188 %&,</$)('%,@%')+%$&($+&',/')')&'+%).&&$$.%,?((%*&':&,:'))+',G.('%&#)%-@%(%%(%:\
+npc9563_gossip17:23,62,108,182,271,288 %(-$'',<:'(&+%%$&),B/*'(%&$%'.$%&&),;%:+'(''%$'%+?'*@/,?&/?&'))%'/$%((((.'$%&%('%&),?&&&$'$,:&&(&\
+npc9563_gossip18:n11,23,88,108,154\
+npc9563_gossip19:12,26,90,105 &),:&',A(:'&-'%#(+;%<(&(),-(%$*,.)%(#\
+npc9563_gossip2:67,94,113,157,185,203 #+'<)''*$*&&<)$:,F%')%'-*,:)%),A%%$$(%..&%++,B&+()*%,@(.',=%%&&'/$%+$*$%*\
+npc9563_gossip20:n23,39\
+npc9563_gossip21:n16,35,42\
+npc9563_gossip22:19,47,64,137,205,229,264,295,303,313,343,368 %/.,.-($%$(%-,;+#),@$'(/&%*&**&)%(':#&)'%+,><+&'B/&$$&%--(%'(,<)&%$($&(,;('$%-'**,D*-%&&'%'(,=,=$,>%$:'*('%,;%''%'%&&&&,/(-(/($)\
+npc9563_gossip3:25,54,127 '@,G-&(D,<'%'(&'%)&$*)&R($(%+,@')'/(&$+\
+npc9563_gossip4:0 %*<((&*&-&$(\
+npc9563_gossip5:22,43 %(--,;&';,@'-)(+>%%)&%#=&;%#%&&\
+npc9563_gossip6:17,49,97 '.,?;($)*'$,A'''&'&:)$(%%+(,A.%*+'-.&-&$('#'\
+npc9563_gossip7:7,22,40,64,116,193,237 %,-&''%,;%/&),-)+%'%+,.&'$%./+&%)&%-+),.&/E&+'?'AG-,?&*'%*&$(&:'&,B'&(&-&\
+npc9563_gossip8:20,65,98,128,164,180 %.'),;%+'%'()$/*%&'%,;&))$&*)($$,>&#&&%$''+$#&%,;')%(>.,E$(,E=@%\
+npc9563_gossip9:11,30,57,88 %,@$&+,C=**,C-(%)&'+,@&($.'-$$-(%(&&;(%?'&(%&(&&%;+%'+($&:&$(.@&>>\
+npc9564_gossip1:47 #%<%&<%(*)&&',<*\
+npc9566_gossip1:50 %%<%&;%'**&'',B*\
+npc9584_gossip1:0 #+$+$%-&%?%'-&+%%&%\
+npc9598_gossip1:70 $(@'?-:*?,V%'-\
+npc9598_gossip2:86 F%)H(-$(*&;-',Z')\
+npc9616_gossip1:17,37,83,107,121 $>&,/$&-%,@&%%%$%)-(:$&)%%'&,.*(&&*$,<%$-$%,+&$.)&%('/&&);))\
+npc9616_gossip2:14,25,38,70,88,113,127,140,147 #&$',>$&$,/%%$,?&%$&:&$%$%%,D$%'&,C;%(;,:+),.%$$&$,:,:&&$&$\
+npc9616_gossip3:19,43,74,94,137 #.%%#&,<%&$'*(%,>&(%(&;(,A$&$%*,A&&%-(-%)%&*&$(,/&.&#&)$%?&$&%&$(\
+npc9616_gossip4:45,83,133 #$))&%%)/'<,D%&$'$)$$'+(-%,=&'(*$@%%)$%*)&,A>\
+npc9618_gossip1:40,56,123,153 #%%($%-)(%++,?&*,A'$+$%$$($%%%%'%?$&%'&*((&',=&(.(%'&%,>&)$%.A&$+&'&(+\
+npc9619_gossip1:21,73,161,235,317 $A,@'<&/%$'%<%/,G)<%$.%$D%+%?&$)$?=$(,A'<*%;(A%%.$'+%+'%,E(&&.+%-%?%/&%&A%&*-&,A%&+%)>)((@**&'\
+npc9619_gossip2:44,127 #'.-&;=,H(>+'E%&&'''=*%(*)&',D''/&)*$%'%'.$-%\
+npc9620_gossip1:27 #M,B&'%('@&B'%%&*#&)#&\
+npc9676_gossip1:0 A'&/%%+&D&?*?-)='&\
+npc9836_gossip1:29,57,105,133,183,219,339 #%%@,M;'%%(,G+(%/%%+&+',M'&*$),K*$($-%);%.+',@$(%$((&*+,H&&(#C'$&+%+H%%)$'*$<%H$A&)*$(,A%%)&)$$C&('\
+npc9976_gossip1:20 !=,F$&'*'+%*'%:)\
+npc9976_gossip2:17 #:,A%&*'%;)\
+npc9977_gossip1:14 !-,>$%&)%.%(%$+'\
+npc9977_gossip2:15 !.,?$%*%$.*\
+npc9980_gossip1:17 !:,B#&'*&+%*'$:)\
+npc9980_gossip2:15 !.,A$&)&%/)\
+npc9981_gossip1:20 $>,B$'++$;*\
+npc9981_gossip2:16 #/,A$%')&)%*'$-)\
+npc9982_gossip1:17 #:,A$&+)$/*\
+npc9984_gossip1:15 #-,@$%'*&.%)&$/'\
+npc9984_gossip2:15 !/,?$&)%$-'\
+npc9985_gossip1:18 !:,C$&'-&:%-&$/(\
+npc9985_gossip2:18 !:,C$'*&$:(\
+npc9987_gossip1:17 #:,A$&(+&/&*+%:(\
+npc9987_gossip2:15 #:,>$&*)$/(\
+npc9988_gossip1:14 %'),:&%'(.$(\
+npc9989_gossip1:17 #:,B#&'*%:%)&$-'\
+npc9989_gossip2:15 !/,?$%*&$.(\
+npc9990_gossip1:38 #<'%($$*,O<*\
+npc9997_gossip1:24,66 $+%%/,?('%'#?)'&'&(,=&-)(%&%)+%\
+"
+local T = setmetatable({}, { __index = function(_, clip)
+    if type(clip) ~= "string" then return nil end
+    local _, at = D:find("\n" .. clip .. ":", 1, true)
+    return at and D:match("^[^\n]*", at + 1) or nil
+end })
 if SpeakStone_RegisterSentenceTimings then
     SpeakStone_RegisterSentenceTimings(addonName, T, 10)
 else
