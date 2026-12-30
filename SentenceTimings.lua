@@ -3,6 +3,7 @@
 -- directions are read aloud; words: one character a word, unpacked by the base add-on's Subtitles.lua.
 local addonName = ...
 local D = "\
+item_go20923_gossip1:50,117 #'.$;'&($%)$$-$,D&(&*</%*&=%$-&&,L&%'&/(>&.&)'%(.'-&\
 npc10043_gossip1:0 #(*&&&\
 npc10043_gossip2:38 %&'++%$&+',D%)&()&\
 npc10043_gossip3:34 %&(%+&-),B-&%%\

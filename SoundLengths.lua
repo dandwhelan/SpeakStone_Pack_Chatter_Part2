@@ -1,4 +1,5 @@
 SpeakStoneSoundLengths_Pack_Chatter_Part2 = {
+    ["item_go20923_gossip1.ogg"] = 18.25,
     ["npc10043_gossip1.ogg"] = 2.07,
     ["npc10043_gossip2.ogg"] = 6.07,
     ["npc10043_gossip3.ogg"] = 4.88,
