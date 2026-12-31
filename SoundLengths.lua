@@ -3410,6 +3410,7 @@ SpeakStoneSoundLengths_Pack_Chatter_Part2 = {
     ["npc18197_gossip1.ogg"] = 3.25,
     ["npc18197_gossip2.ogg"] = 14.76,
     ["npc18197_gossip3.ogg"] = 25.34,
+    ["npc18197_gossip4.ogg"] = 6.67,
     ["npc18200_gossip1.ogg"] = 17.86,
     ["npc18200_gossip2.ogg"] = 31.32,
     ["npc18200_gossip3.ogg"] = 6.03,
